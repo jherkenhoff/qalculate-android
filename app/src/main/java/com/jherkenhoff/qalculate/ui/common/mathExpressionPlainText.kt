@@ -3,7 +3,9 @@ package com.jherkenhoff.qalculate.ui.common
 fun mathExpressionPlainText(
     mathExpressionString: String
 ): String {
-    val tokens = Regex("""<.*?>|(&[a-z]+;)+|([^<&]+)?""").findAll(mathExpressionString)
+    // The trailing `[\s\S]` consumes any character that no other alternative
+    // matches (e.g. a lone `<` or a bare `&`), so nothing is silently dropped.
+    val tokens = Regex("""<.*?>|(&[a-z]+;)|([^<&]+)|[\s\S]""").findAll(mathExpressionString)
 
     return tokens.joinToString("") {
         when (it.value) {
