@@ -75,7 +75,6 @@ From libqalculate:
 * Functions
 * Units
 * Variables and constants
-* Plotting
 * and more...
 
 _For more details about the syntax, and available functions, units, and variables, please consult the [manual](https://qalculate.github.io/manual/)_.
