@@ -12,7 +12,8 @@ data class UndoState<T> (
 }
 
 class UndoManager<T : Any>(
-    private val groupingWindowMs: Long = 400L
+    private val groupingWindowMs: Long = 400L,
+    private val nowMs: () -> Long = { System.currentTimeMillis() }
 ) {
 
     private val _state = MutableStateFlow(UndoState<T>())
@@ -21,14 +22,30 @@ class UndoManager<T : Any>(
     private var pendingSnapshot: T? = null
     private var lastSnapshotTime = 0L
 
+    /**
+     * Publishes a new [UndoState] wrapping fresh deque copies so that every
+     * effective mutation is `!=` the previous value and [StateFlow] re-emits.
+     */
+    private fun updateState(block: (UndoState<T>) -> UndoState<T>) {
+        _state.value = block(_state.value).let {
+            it.copy(
+                undoStack = ArrayDeque(it.undoStack),
+                redoStack = ArrayDeque(it.redoStack)
+            )
+        }
+    }
+
     /** Must be called before applying the actual state change */
     fun snapshot(beforeChange: T) {
-        val now = System.currentTimeMillis()
+        val now = nowMs()
 
         // If this starts a new group
         if (now - lastSnapshotTime > groupingWindowMs) {
             // push previous pending snapshot
-            pendingSnapshot?.let { _state.value.undoStack.addLast(it) }
+            val previous = pendingSnapshot
+            if (previous != null) {
+                updateState { s -> s.copy(undoStack = ArrayDeque(s.undoStack).also { it.addLast(previous) }) }
+            }
             pendingSnapshot = beforeChange
         }
 
@@ -38,35 +55,45 @@ class UndoManager<T : Any>(
         }
 
         lastSnapshotTime = now
-        _state.value.redoStack.clear() // new edits kill redo history
+        updateState { s -> s.copy(redoStack = ArrayDeque()) } // new edits kill redo history
     }
 
     fun undo(currentState: T): T? {
         // Finalize pending snapshot into undo history
-        pendingSnapshot?.let {
-            _state.value.undoStack.addLast(it)
-            pendingSnapshot = null
+        val pending = pendingSnapshot
+        pendingSnapshot = null
+        if (pending != null) {
+            updateState { s -> s.copy(undoStack = ArrayDeque(s.undoStack).also { it.addLast(pending) }) }
         }
 
         if (!_state.value.canUndo) return null
 
-        // Push current to redo
-        _state.value.redoStack.addLast(currentState)
-        return _state.value.undoStack.removeLast()
+        val restored = ArrayDeque(_state.value.undoStack).removeLast()
+        updateState { s ->
+            s.copy(
+                undoStack = ArrayDeque(s.undoStack).also { it.removeLast() },
+                redoStack = ArrayDeque(s.redoStack).also { it.addLast(currentState) }
+            )
+        }
+        return restored
     }
 
     fun redo(currentState: T): T? {
         if (!_state.value.canRedo) return null
 
-        // Push current to undo
-        _state.value.undoStack.addLast(currentState)
-        return _state.value.redoStack.removeLast()
+        val restored = ArrayDeque(_state.value.redoStack).removeLast()
+        updateState { s ->
+            s.copy(
+                undoStack = ArrayDeque(s.undoStack).also { it.addLast(currentState) },
+                redoStack = ArrayDeque(s.redoStack).also { it.removeLast() }
+            )
+        }
+        return restored
     }
 
     fun clear() {
-        _state.value.undoStack.clear()
-        _state.value.redoStack.clear()
         pendingSnapshot = null
-        lastSnapshotTime = 0
+        lastSnapshotTime = 0L
+        updateState { s -> s.copy(undoStack = ArrayDeque(), redoStack = ArrayDeque()) }
     }
 }
