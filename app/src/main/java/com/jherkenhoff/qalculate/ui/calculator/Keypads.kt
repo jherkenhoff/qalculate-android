@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Science
+import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.model.KeyLibrary
 import com.jherkenhoff.qalculate.model.KeyPositionSpec
 import com.jherkenhoff.qalculate.model.KeypadSection
@@ -126,13 +127,13 @@ val secondaryKeypadSection =
 
 val keypads = listOf(
     KeypadDefinition(
-        name = "Basic",
+        nameRes = R.string.keypad_basic,
         icon = Icons.Default.Calculate,
         sections = listOf(basicKeypadSectionExtended, basicKeypadSectionNumpad),
         imeEnabled = false
     ),
     KeypadDefinition(
-        name = "Advanced",
+        nameRes = R.string.keypad_advanced,
         icon = Icons.Default.Science,
         sections = listOf(
             secondaryKeypadSection.copy(aspectRatio = 0.5f),
@@ -141,7 +142,7 @@ val keypads = listOf(
         imeEnabled = false
     ),
     KeypadDefinition(
-        name = "Keyboard",
+        nameRes = R.string.keypad_keyboard,
         icon = Icons.Default.Keyboard,
         sections = listOf(
             primaryKeypadSection.copy(aspectRatio = 0.6f)

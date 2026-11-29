@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -578,10 +579,18 @@ fun KeyLabel(
                 modifier = modifier.padding(4.dp, 0.dp)
             )
 
+        is CalculatorKeyButtonActionLabel.Resource ->
+            Text(
+                text = stringResource(label.resId),
+                color = color,
+                style = style,
+                modifier = modifier.padding(4.dp, 0.dp)
+            )
+
         is CalculatorKeyButtonActionLabel.Icon ->
             Icon(
                 label.icon,
-                label.description,
+                contentDescription = label.descriptionRes?.let { stringResource(it) } ?: label.description,
                 tint = color,
                 modifier = modifier.padding(2.dp).size(style.fontSize.toDp())
             )

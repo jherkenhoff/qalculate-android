@@ -57,7 +57,7 @@ fun SettingsScreenContent(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("Settings")},
+                title = { Text(stringResource(R.string.settings_title))},
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(
@@ -80,16 +80,18 @@ fun SettingsScreenContent(
         ) {
 
             item {
-                SettingsHeading("General")
+                SettingsHeading(stringResource(R.string.settings_general))
             }
 
             item {
+                val dotLabel = stringResource(R.string.settings_dot)
+                val commaLabel = stringResource(R.string.settings_comma)
                 SingleEnumSelectSettingsListItem<UserPreferences.DecimalSeparator>(
-                    "Decimal separator",
+                    stringResource(R.string.settings_decimal_separator),
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.DecimalSeparator.DOT -> "Dot"
-                            UserPreferences.DecimalSeparator.COMMA -> "Comma"
+                            UserPreferences.DecimalSeparator.DOT -> dotLabel
+                            UserPreferences.DecimalSeparator.COMMA -> commaLabel
                         }
                     },
                     currentSelection = userPreferences.decimalSeparator,
@@ -99,14 +101,18 @@ fun SettingsScreenContent(
             }
 
             item {
+                val dotLabel = stringResource(R.string.settings_dot)
+                val timesLabel = stringResource(R.string.settings_times)
+                val asteriskLabel = stringResource(R.string.settings_asterisk)
+                val altDotLabel = stringResource(R.string.settings_alt_dot)
                 SingleEnumSelectSettingsListItem<UserPreferences.MultiplicationSign>(
-                    "Multiplication sign",
+                    stringResource(R.string.settings_multiplication_sign),
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.MultiplicationSign.DOT -> "Dot"
-                            UserPreferences.MultiplicationSign.X -> "Times"
-                            UserPreferences.MultiplicationSign.ASTERISK -> "Asterisk"
-                            UserPreferences.MultiplicationSign.ALTDOT -> "Alt. dot"
+                            UserPreferences.MultiplicationSign.DOT -> dotLabel
+                            UserPreferences.MultiplicationSign.X -> timesLabel
+                            UserPreferences.MultiplicationSign.ASTERISK -> asteriskLabel
+                            UserPreferences.MultiplicationSign.ALTDOT -> altDotLabel
                         }
                     },
                     currentSelection = userPreferences.multiplicationSign,
@@ -115,13 +121,16 @@ fun SettingsScreenContent(
             }
 
             item {
+                val divisionSlashLabel = stringResource(R.string.settings_division_slash)
+                val slashLabel = stringResource(R.string.settings_slash)
+                val divisionLabel = stringResource(R.string.settings_division)
                 SingleEnumSelectSettingsListItem<UserPreferences.DivisionSign>(
-                    "Division sign",
+                    stringResource(R.string.settings_division_sign),
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.DivisionSign.DIVISION_SLASH -> "Division slash"
-                            UserPreferences.DivisionSign.SLASH -> "Slash"
-                            UserPreferences.DivisionSign.DIVISION -> "Division"
+                            UserPreferences.DivisionSign.DIVISION_SLASH -> divisionSlashLabel
+                            UserPreferences.DivisionSign.SLASH -> slashLabel
+                            UserPreferences.DivisionSign.DIVISION -> divisionLabel
                         }
                     },
                     currentSelection = userPreferences.divisionSign,
@@ -132,13 +141,13 @@ fun SettingsScreenContent(
 
 
             item {
-                SettingsHeading("Calculation")
+                SettingsHeading(stringResource(R.string.settings_calculation))
             }
 
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Preserve structure") },
-                    supportingContent = { Text("Preserve the input structure as much as possible") },
+                    headlineContent = { Text(stringResource(R.string.settings_preserve_structure)) },
+                    supportingContent = { Text(stringResource(R.string.settings_preserve_structure_summary)) },
                     trailingContent = {
                         Switch(
                             checked = userPreferences.preserveFormat,
@@ -158,11 +167,11 @@ fun SettingsScreenContent(
             }
 
             item {
-                SettingsHeading("Output")
+                SettingsHeading(stringResource(R.string.settings_output))
             }
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Digit grouping") },
+                    headlineContent = { Text(stringResource(R.string.settings_digit_grouping)) },
                     trailingContent = {
                         Switch(
                             checked = userPreferences.digitGrouping,
@@ -175,8 +184,8 @@ fun SettingsScreenContent(
             }
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Negative exponents") },
-                    supportingContent = { Text("Print A${userPreferences.getMultiplicationSignString()}B⁻¹ instead of A${userPreferences.getDivisionSignString()}B") },
+                    headlineContent = { Text(stringResource(R.string.settings_negative_exponents)) },
+                    supportingContent = { Text(stringResource(R.string.settings_negative_exponents_summary, userPreferences.getMultiplicationSignString(), userPreferences.getDivisionSignString())) },
                     trailingContent = {
                         Switch(
                             checked = userPreferences.negativeExponents,
@@ -195,8 +204,8 @@ fun SettingsScreenContent(
 
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Abbreviate names") },
-                    supportingContent = { Text("Print m instead of meter")},
+                    headlineContent = { Text(stringResource(R.string.settings_abbreviate_names)) },
+                    supportingContent = { Text(stringResource(R.string.settings_abbreviate_names_summary))},
                     trailingContent = {
                         Switch(
                             checked = userPreferences.abbreviateNames,
@@ -209,8 +218,8 @@ fun SettingsScreenContent(
 
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Spacious output") },
-                    supportingContent = { Text("Use more spaces to improve readability")},
+                    headlineContent = { Text(stringResource(R.string.settings_spacious_output)) },
+                    supportingContent = { Text(stringResource(R.string.settings_spacious_output_summary))},
                     trailingContent = {
                         Switch(
                             checked = userPreferences.spaciousOutput,
@@ -222,8 +231,8 @@ fun SettingsScreenContent(
             }
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Allow prefix in denominator") },
-                    supportingContent = { Text("Print km${userPreferences.getDivisionSignString()}ms instead of Mm${userPreferences.getDivisionSignString()}s")},
+                    headlineContent = { Text(stringResource(R.string.settings_allow_prefix_denominator)) },
+                    supportingContent = { Text(stringResource(R.string.settings_allow_prefix_denominator_summary, userPreferences.getDivisionSignString()))},
                     trailingContent = {
                         Switch(
                             checked = userPreferences.useDenominatorPrefix,
@@ -235,8 +244,8 @@ fun SettingsScreenContent(
             }
             item {
                 SegmentedListItem(
-                    headlineContent = { Text("Isolate units") },
-                    supportingContent = { Text("Place units at the end of the result")},
+                    headlineContent = { Text(stringResource(R.string.settings_isolate_units)) },
+                    supportingContent = { Text(stringResource(R.string.settings_isolate_units_summary))},
                     trailingContent = {
                         Switch(
                             checked = userPreferences.placeUnitsSeparately,
@@ -248,7 +257,7 @@ fun SettingsScreenContent(
             }
             item {
                 SingleEnumSelectSettingsListItem<UserPreferences.ExpDisplay>(
-                    "Exp display",
+                    stringResource(R.string.settings_exp_display),
                     enumLabelMap = {
                         when (it) {
                             UserPreferences.ExpDisplay.POWER_OF_10 -> "2.3${userPreferences.getMultiplicationSignString()}10³"
@@ -262,16 +271,22 @@ fun SettingsScreenContent(
                 )
             }
             item {
+                val conciseLabel = stringResource(R.string.settings_interval_concise)
+                val intervalLabel = stringResource(R.string.settings_interval_interval)
+                val plusMinusLabel = stringResource(R.string.settings_interval_plus_minus)
+                val midpointLabel = stringResource(R.string.settings_interval_midpoint)
+                val relativeLabel = stringResource(R.string.settings_interval_relative)
+                val significantDigitsLabel = stringResource(R.string.settings_interval_significant_digits)
                 SingleEnumSelectSettingsListItem<UserPreferences.IntervalDisplay>(
-                    "Interval display",
+                    stringResource(R.string.settings_interval_display),
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.IntervalDisplay.CONCISE -> "Concise"
-                            UserPreferences.IntervalDisplay.INTERVAL -> "Interval"
-                            UserPreferences.IntervalDisplay.PLUSMINUS -> "Plus minus"
-                            UserPreferences.IntervalDisplay.MIDPOINT -> "Midpoint"
-                            UserPreferences.IntervalDisplay.RELATIVE -> "Relative"
-                            UserPreferences.IntervalDisplay.SIGNIFICANT_DIGITS -> "Significant digits"
+                            UserPreferences.IntervalDisplay.CONCISE -> conciseLabel
+                            UserPreferences.IntervalDisplay.INTERVAL -> intervalLabel
+                            UserPreferences.IntervalDisplay.PLUSMINUS -> plusMinusLabel
+                            UserPreferences.IntervalDisplay.MIDPOINT -> midpointLabel
+                            UserPreferences.IntervalDisplay.RELATIVE -> relativeLabel
+                            UserPreferences.IntervalDisplay.SIGNIFICANT_DIGITS -> significantDigitsLabel
                         }
                     },
                     currentSelection = userPreferences.intervalDisplay,

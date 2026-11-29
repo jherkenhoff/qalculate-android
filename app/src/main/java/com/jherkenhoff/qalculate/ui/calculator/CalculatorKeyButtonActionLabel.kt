@@ -7,5 +7,10 @@ sealed class CalculatorKeyButtonActionLabel {
     data class Text(val text: AnnotatedString) : CalculatorKeyButtonActionLabel() {
         constructor(text: String) : this(androidx.compose.ui.text.AnnotatedString(text))
     }
-    data class Icon(val icon: ImageVector, val description: String?) : CalculatorKeyButtonActionLabel()
+    data class Resource(val resId: Int) : CalculatorKeyButtonActionLabel()
+    data class Icon(
+        val icon: ImageVector,
+        val description: String? = null,
+        val descriptionRes: Int? = null
+    ) : CalculatorKeyButtonActionLabel()
 }

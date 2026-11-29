@@ -7,12 +7,13 @@ sealed interface CalculatorAction {
         val label: AnnotatedString,
         val preCursorText: String,
         val postCursorText: String = "",
-        val selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE
+        val selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE,
+        val labelResId: Int? = null
     ) : CalculatorAction {
         enum class SelectionPolicy{REPLACE, SURROUND, PARENTHESES}
 
-        constructor(label: String, preCursorText: String, postCursorText: String = "", selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE)
-                : this(AnnotatedString(label), preCursorText, postCursorText, selectionPolicy)
+        constructor(label: String, preCursorText: String, postCursorText: String = "", selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE, labelResId: Int? = null)
+                : this(AnnotatedString(label), preCursorText, postCursorText, selectionPolicy, labelResId)
 
         constructor(preCursorText: String, postCursorText: String = "", selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE)
                 : this(AnnotatedString(preCursorText), preCursorText, postCursorText, selectionPolicy)
@@ -24,6 +25,9 @@ sealed interface CalculatorAction {
             fun function(label: String, function: String): InsertText {
                 return InsertText(label, preCursorText = "$function(", postCursorText = ")", selectionPolicy = SelectionPolicy.SURROUND)
             }
+            fun function(labelResId: Int, function: String): InsertText {
+                return InsertText(AnnotatedString(""), preCursorText = "$function(", postCursorText = ")", selectionPolicy = SelectionPolicy.SURROUND, labelResId = labelResId)
+            }
             fun function(function: String): InsertText {
                 return function(function, function)
             }
@@ -32,6 +36,9 @@ sealed interface CalculatorAction {
             }
             fun operator(label: String, operator: String): InsertText {
                 return operator(AnnotatedString(label), operator)
+            }
+            fun operator(labelResId: Int, operator: String): InsertText {
+                return InsertText(AnnotatedString(""), preCursorText = operator, selectionPolicy = SelectionPolicy.PARENTHESES, labelResId = labelResId)
             }
             fun operator(operator: String): InsertText {
                 return InsertText(operator, preCursorText = operator, selectionPolicy = SelectionPolicy.PARENTHESES)

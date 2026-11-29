@@ -17,7 +17,7 @@ data class KeypadSection(
 )
 
 data class KeypadDefinition(
-    val name: String,
+    val nameRes: Int,
     val icon: ImageVector,
     val sections: List<KeypadSection>,
     val imeEnabled: Boolean
