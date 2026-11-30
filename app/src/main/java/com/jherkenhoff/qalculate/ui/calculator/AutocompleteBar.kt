@@ -14,8 +14,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 
 @Composable
@@ -30,7 +32,7 @@ fun AutocompleteBar(
         modifier = modifier
     ) {
         IconButton(onClick = onDismiss) {
-            Icon(Icons.Outlined.Close, contentDescription = "Close suggestions")
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_close_suggestions))
         }
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),

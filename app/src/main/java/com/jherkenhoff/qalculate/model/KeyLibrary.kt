@@ -6,6 +6,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
+import com.jherkenhoff.qalculate.R
 
 private fun superscriptSymbol(base: String, superscript: String) : AnnotatedString {
     return buildAnnotatedString {
@@ -139,7 +140,7 @@ object KeyLibrary {
     )
     val RETURN = CalcKey.Default(
         clickAction = CalculatorAction.SubmitCalculation,
-        longClickAction = CalculatorAction.InsertText("ans"),
+        longClickAction = CalculatorAction.InsertText("ans", "ans", labelResId = R.string.key_ans),
         role = KeyRole.SYSTEM
     )
     val BACKSPACE = CalcKey.Default(clickAction = CalculatorAction.DeleteChars(-1), role = KeyRole.SYSTEM)
@@ -164,11 +165,11 @@ object KeyLibrary {
     )
     val OPERATOR_COMPLEX = CalcKey.Selector(
         listOf(
-            CalculatorAction.InsertText.function("Abs.", "abs"),
-            CalculatorAction.InsertText.function("Arg.", "arg"),
-            CalculatorAction.InsertText.function("Real", "re"),
-            CalculatorAction.InsertText.function("Imag.", "im"),
-            CalculatorAction.InsertText.function("Conj.", "conj")
+            CalculatorAction.InsertText.function(R.string.key_abs, "abs"),
+            CalculatorAction.InsertText.function(R.string.key_arg, "arg"),
+            CalculatorAction.InsertText.function(R.string.key_real, "re"),
+            CalculatorAction.InsertText.function(R.string.key_imag, "im"),
+            CalculatorAction.InsertText.function(R.string.key_conj, "conj")
         ),
         2,
         role = KeyRole.OPERATOR
@@ -229,11 +230,11 @@ object KeyLibrary {
 
     val calcKeyImperialLength = CalcKey.Selector(
         listOf(
-            CalculatorAction.InsertText.operator("thou"),
-            CalculatorAction.InsertText.operator("in"),
-            CalculatorAction.InsertText.operator("ft"),
-            CalculatorAction.InsertText.operator("yd"),
-            CalculatorAction.InsertText.operator("mile"),
+            CalculatorAction.InsertText.operator(R.string.unit_thou, "thou"),
+            CalculatorAction.InsertText.operator(R.string.unit_inch, "in"),
+            CalculatorAction.InsertText.operator(R.string.unit_foot, "ft"),
+            CalculatorAction.InsertText.operator(R.string.unit_yard, "yd"),
+            CalculatorAction.InsertText.operator(R.string.unit_mile, "mile"),
         ),
         1,
         role= KeyRole.OPERATOR
@@ -241,10 +242,10 @@ object KeyLibrary {
 
     val calcKeyImperialWeight = CalcKey.Selector(
         listOf(
-            CalculatorAction.InsertText.operator("gr"),
-            CalculatorAction.InsertText.operator("oz"),
-            CalculatorAction.InsertText.operator("lb"),
-            CalculatorAction.InsertText.operator("stone"),
+            CalculatorAction.InsertText.operator(R.string.unit_grain, "gr"),
+            CalculatorAction.InsertText.operator(R.string.unit_ounce, "oz"),
+            CalculatorAction.InsertText.operator(R.string.unit_pound, "lb"),
+            CalculatorAction.InsertText.operator(R.string.unit_stone, "stone"),
         ),
         2,
         role= KeyRole.OPERATOR
@@ -252,13 +253,13 @@ object KeyLibrary {
 
     val SI_PREFIX = CalcKey.Selector(
         listOf(
-            CalculatorAction.InsertText.operator("Giga", "G"),
-            CalculatorAction.InsertText.operator("Mega", "M"),
-            CalculatorAction.InsertText.operator("Kilo", "k"),
-            CalculatorAction.InsertText.operator("Milli", "m"),
-            CalculatorAction.InsertText.operator("Micro", "µ"),
-            CalculatorAction.InsertText.operator("Nano", "n"),
-            CalculatorAction.InsertText.operator("Pico", "p"),
+            CalculatorAction.InsertText.operator(R.string.unit_giga, "G"),
+            CalculatorAction.InsertText.operator(R.string.unit_mega, "M"),
+            CalculatorAction.InsertText.operator(R.string.unit_kilo, "k"),
+            CalculatorAction.InsertText.operator(R.string.unit_milli, "m"),
+            CalculatorAction.InsertText.operator(R.string.unit_micro, "µ"),
+            CalculatorAction.InsertText.operator(R.string.unit_nano, "n"),
+            CalculatorAction.InsertText.operator(R.string.unit_pico, "p"),
         ),
         2,
         role= KeyRole.OPERATOR
@@ -276,18 +277,18 @@ object KeyLibrary {
 
     val SI_UNITS = CalcKey.Selector(
         listOf(
-            CalculatorAction.InsertText.operator("Ampere", "A"),
-            CalculatorAction.InsertText.operator("Gram", "g"),
-            CalculatorAction.InsertText.operator("Joule", "J"),
-            CalculatorAction.InsertText.operator("Kelvin", "K"),
-            CalculatorAction.InsertText.operator("Liter", "l"),
-            CalculatorAction.InsertText.operator("Meter", "m"),
-            CalculatorAction.InsertText.operator("Newton", "N"),
-            CalculatorAction.InsertText.operator("Ohm", "Ω"),
-            CalculatorAction.InsertText.operator("Pascal", "Pa"),
-            CalculatorAction.InsertText.operator("Seconds", "s"),
-            CalculatorAction.InsertText.operator("Volt", "V"),
-            CalculatorAction.InsertText.operator("Watt", "W"),
+            CalculatorAction.InsertText.operator(R.string.unit_ampere, "A"),
+            CalculatorAction.InsertText.operator(R.string.unit_gram, "g"),
+            CalculatorAction.InsertText.operator(R.string.unit_joule, "J"),
+            CalculatorAction.InsertText.operator(R.string.unit_kelvin, "K"),
+            CalculatorAction.InsertText.operator(R.string.unit_liter, "l"),
+            CalculatorAction.InsertText.operator(R.string.unit_meter, "m"),
+            CalculatorAction.InsertText.operator(R.string.unit_newton, "N"),
+            CalculatorAction.InsertText.operator(R.string.unit_ohm, "Ω"),
+            CalculatorAction.InsertText.operator(R.string.unit_pascal, "Pa"),
+            CalculatorAction.InsertText.operator(R.string.unit_second, "s"),
+            CalculatorAction.InsertText.operator(R.string.unit_volt, "V"),
+            CalculatorAction.InsertText.operator(R.string.unit_watt, "W"),
         ),
         5,
         role= KeyRole.OPERATOR

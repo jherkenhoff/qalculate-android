@@ -426,7 +426,7 @@ private fun Menu(
         )
         HorizontalDivider()
         DropdownMenuItem(
-            text = { Text("Delete") },
+            text = { Text(stringResource(R.string.action_delete)) },
             leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
             onClick = { onDismissRequest(); onAction(CalculatorAction.DeleteCalculation(calculationId)) }
         )

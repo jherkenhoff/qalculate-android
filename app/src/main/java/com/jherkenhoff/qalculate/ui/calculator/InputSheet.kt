@@ -101,7 +101,7 @@ fun InputSheet(
             IconButton(onClick = onMenuClick) {
                 Icon(
                     imageVector = Icons.Filled.Menu,
-                    contentDescription = "Open navigation menu"
+                    contentDescription = stringResource(R.string.open_navigation_menu)
                 )
             }
             Spacer(Modifier.weight(1f))

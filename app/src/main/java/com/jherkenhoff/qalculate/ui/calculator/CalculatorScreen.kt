@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -203,10 +204,13 @@ fun CalculatorScreenContent(
                 .background(MaterialTheme.colorScheme.background)
         ) {
 
+            val keypadTabItems = ArrayList<Pair<ImageVector, String>>(keypads.size)
+            for (keypad in keypads) {
+                keypadTabItems.add(Pair(keypad.icon, stringResource(keypad.nameRes)))
+            }
+
             TabPanel(
-                tabItems = keypads.map {
-                    Pair(it.icon, it.name)
-                },
+                tabItems = keypadTabItems,
                 activeTabItemIndex = activeKeypadIndex,
                 collapse = internalAutocompleteResult.items.isNotEmpty(),
                 onTabClicked = onActiveKeypadIndexChanged,

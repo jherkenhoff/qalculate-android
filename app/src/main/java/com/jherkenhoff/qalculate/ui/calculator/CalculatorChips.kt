@@ -17,8 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.model.UserPreferences
 import com.jherkenhoff.qalculate.ui.common.SingleEnumSelectDialog
 
@@ -33,6 +35,27 @@ fun CalculatorChips(
     var approximationModeDialogOpen by remember { mutableStateOf(false) }
     var numericalDisplayModeDialogOpen by remember { mutableStateOf(false) }
     var numberFractionFormatDialogOpen by remember { mutableStateOf(false) }
+
+    val angleUnitTitle = stringResource(R.string.chip_angle_unit)
+    val degreesLabel = stringResource(R.string.chip_degrees)
+    val radiansLabel = stringResource(R.string.chip_radians)
+    val gradiansLabel = stringResource(R.string.chip_gradians)
+    val approximationTitle = stringResource(R.string.chip_approximation_mode)
+    val alwaysExactLabel = stringResource(R.string.chip_always_exact)
+    val tryExactLabel = stringResource(R.string.chip_try_exact)
+    val approximateLabel = stringResource(R.string.chip_approximate)
+    val numericalDisplayTitle = stringResource(R.string.chip_numerical_display)
+    val normalLabel = stringResource(R.string.chip_normal)
+    val scientificLabel = stringResource(R.string.chip_scientific)
+    val engineeringLabel = stringResource(R.string.chip_engineering)
+    val fractionFormatTitle = stringResource(R.string.chip_fraction_format)
+    val decimalLabel = stringResource(R.string.chip_decimal)
+    val decimalExactLabel = stringResource(R.string.chip_decimal_exact)
+    val fractionalLabel = stringResource(R.string.chip_fractional)
+    val combinedLabel = stringResource(R.string.chip_combined)
+    val percentLabel = stringResource(R.string.chip_percent)
+    val permilleLabel = stringResource(R.string.chip_permille)
+    val permyriadLabel = stringResource(R.string.chip_permyriad)
 
     Row(
         modifier,
@@ -83,11 +106,11 @@ fun CalculatorChips(
 
     if (angleUnitDialogOpen) {
         SingleEnumSelectDialog<UserPreferences.AngleUnit>(
-            "Angle unit",
+            angleUnitTitle,
             enumLabelMap = { when (it) {
-                UserPreferences.AngleUnit.DEGREES -> "Degrees"
-                UserPreferences.AngleUnit.RADIANS -> "Radians"
-                UserPreferences.AngleUnit.GRADIANS -> "Gradians"
+                UserPreferences.AngleUnit.DEGREES -> degreesLabel
+                UserPreferences.AngleUnit.RADIANS -> radiansLabel
+                UserPreferences.AngleUnit.GRADIANS -> gradiansLabel
             }},
             currentSelection = userPreferences.angleUnit,
             onSelect = { onUserPreferencesChanged(userPreferences.copy(angleUnit = it)) },
@@ -97,11 +120,11 @@ fun CalculatorChips(
 
     if (approximationModeDialogOpen) {
         SingleEnumSelectDialog<UserPreferences.ApproximationMode>(
-            "Approximation mode",
+            approximationTitle,
             enumLabelMap = { when (it) {
-                UserPreferences.ApproximationMode.EXACT -> "Always exact"
-                UserPreferences.ApproximationMode.TRY_EXACT -> "Try exact"
-                UserPreferences.ApproximationMode.APPROXIMATE -> "Approximate"
+                UserPreferences.ApproximationMode.EXACT -> alwaysExactLabel
+                UserPreferences.ApproximationMode.TRY_EXACT -> tryExactLabel
+                UserPreferences.ApproximationMode.APPROXIMATE -> approximateLabel
             }},
             currentSelection = userPreferences.approximationMode,
             onSelect = { onUserPreferencesChanged(userPreferences.copy(approximationMode = it)) },
@@ -111,11 +134,11 @@ fun CalculatorChips(
 
     if (numericalDisplayModeDialogOpen) {
         SingleEnumSelectDialog<UserPreferences.NumericalDisplayMode>(
-            "Numerical display",
+            numericalDisplayTitle,
             enumLabelMap = { when (it) {
-                UserPreferences.NumericalDisplayMode.NORMAL -> "Normal"
-                UserPreferences.NumericalDisplayMode.SCIENTIFIC -> "Scientific"
-                UserPreferences.NumericalDisplayMode.ENGINEERING -> "Engineering"
+                UserPreferences.NumericalDisplayMode.NORMAL -> normalLabel
+                UserPreferences.NumericalDisplayMode.SCIENTIFIC -> scientificLabel
+                UserPreferences.NumericalDisplayMode.ENGINEERING -> engineeringLabel
             }},
             currentSelection = userPreferences.numericalDisplayMode,
             onSelect = { onUserPreferencesChanged(userPreferences.copy(numericalDisplayMode = it)) },
@@ -125,15 +148,15 @@ fun CalculatorChips(
 
     if (numberFractionFormatDialogOpen) {
         SingleEnumSelectDialog<UserPreferences.NumberFractionFormat>(
-            "Number fraction format",
+            fractionFormatTitle,
             enumLabelMap = { when (it) {
-                UserPreferences.NumberFractionFormat.FRACTION_DECIMAL -> "Decimal"
-                UserPreferences.NumberFractionFormat.FRACTION_DECIMAL_EXACT -> "Decimal exact"
-                UserPreferences.NumberFractionFormat.FRACTION_FRACTIONAL -> "Fractional"
-                UserPreferences.NumberFractionFormat.FRACTION_COMBINED -> "Combined"
-                UserPreferences.NumberFractionFormat.FRACTION_PERCENT -> "Percent"
-                UserPreferences.NumberFractionFormat.FRACTION_PERMILLE -> "Permille"
-                UserPreferences.NumberFractionFormat.FRACTION_PERMYRIAD -> "Permyriad"
+                UserPreferences.NumberFractionFormat.FRACTION_DECIMAL -> decimalLabel
+                UserPreferences.NumberFractionFormat.FRACTION_DECIMAL_EXACT -> decimalExactLabel
+                UserPreferences.NumberFractionFormat.FRACTION_FRACTIONAL -> fractionalLabel
+                UserPreferences.NumberFractionFormat.FRACTION_COMBINED -> combinedLabel
+                UserPreferences.NumberFractionFormat.FRACTION_PERCENT -> percentLabel
+                UserPreferences.NumberFractionFormat.FRACTION_PERMILLE -> permilleLabel
+                UserPreferences.NumberFractionFormat.FRACTION_PERMYRIAD -> permyriadLabel
             }},
             currentSelection = userPreferences.numberFractionFormat,
             onSelect = { onUserPreferencesChanged(userPreferences.copy(numberFractionFormat = it)) },
