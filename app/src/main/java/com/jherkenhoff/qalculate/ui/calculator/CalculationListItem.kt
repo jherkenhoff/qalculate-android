@@ -74,7 +74,7 @@ import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.UserPreferences
 import com.jherkenhoff.qalculate.ui.PreviewData
 import com.jherkenhoff.qalculate.ui.common.AdaptiveLeadTrailRow
-import com.jherkenhoff.qalculate.ui.common.mathExpressionFormatter
+import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
 import kotlinx.coroutines.awaitCancellation
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -193,14 +193,14 @@ fun ReorderableCollectionItemScope.ActiveCalculationListItem(
                     }
                     HorizontalDivider()
                     Text(
-                        mathExpressionFormatter(parsed),
+                        mathExpressionAnnotatedString(parsed),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(6.dp))
 
                     AutoSizeText(
-                        text = mathExpressionFormatter(result),
+                        text = mathExpressionAnnotatedString(result),
                         alignment = Alignment.CenterEnd,
                         style = MaterialTheme.typography.displayMedium,
                         minTextSize = 14.sp,
@@ -301,7 +301,7 @@ fun PassiveCalculationListItem(
                     },
                     trailing = {
                         Text(
-                            mathExpressionFormatter(result),
+                            mathExpressionAnnotatedString(result),
                             textAlign = TextAlign.End,
                             modifier = Modifier
                                 .padding(vertical = 8.dp)

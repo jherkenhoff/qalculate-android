@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.model.UserPreferences
-import com.jherkenhoff.qalculate.ui.common.mathExpressionFormatter
+import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import kotlinx.coroutines.awaitCancellation
 
 
@@ -111,7 +111,7 @@ fun InputSheet(
             )
         }
         AutoSizeText(
-            text = mathExpressionFormatter(resultString),
+            text = mathExpressionAnnotatedString(resultString),
             alignment = Alignment.CenterEnd,
             style = MaterialTheme.typography.displayMedium,
             minTextSize = 14.sp,
@@ -173,7 +173,7 @@ fun InputSheet(
         )
 
         Text(
-            mathExpressionFormatter(parsedString, color=true),
+            mathExpressionAnnotatedString(parsedString, color=true),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier
                 .padding(horizontal = 16.dp)

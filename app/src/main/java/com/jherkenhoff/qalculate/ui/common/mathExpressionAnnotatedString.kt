@@ -1,0 +1,91 @@
+package com.jherkenhoff.qalculate.ui.common
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.unit.em
+
+/**
+ * Resolved span colors for the four colors libqalculate emits in its HTML output.
+ */
+data class MathExpressionSpanColors(
+    val red: Color,
+    val teal: Color,
+    val olive: Color,
+    val green: Color,
+)
+
+@Composable
+fun mathExpressionAnnotatedString(
+    text: String,
+    color: Boolean = true
+): AnnotatedString {
+    val colorScheme = MaterialTheme.colorScheme
+    return mathExpressionAnnotatedString(
+        text = text,
+        colors = if (color) MathExpressionSpanColors(
+            red = colorScheme.error,
+            teal = colorScheme.primary,
+            olive = colorScheme.secondary,
+            green = colorScheme.tertiary,
+        ) else null,
+    )
+}
+
+// The trailing `[\s\S]` consumes any character that no other alternative
+// matches (e.g. a lone `<` or a bare `&`), so nothing is silently dropped.
+private val mathExpressionTokens = Regex("""<.*?>|(&[a-z]+;)|([^<&]+)|[\s\S]""")
+
+/**
+ * Pure (non-composable) core of [mathExpressionAnnotatedString]: tokenizes libqalculate's
+ * HTML-tagged output into an [AnnotatedString].
+ *
+ * @param text HTML-tagged expression as produced by libqalculate.
+ * @param colors resolved palette for the four libqalculate span colors, or `null`
+ *   to drop span markup without applying any color.
+ */
+fun mathExpressionAnnotatedString(
+    text: String,
+    colors: MathExpressionSpanColors?
+): AnnotatedString {
+    // TODO: Implement <small> tags. (Apparently only used for base designation? https://github.com/Qalculate/libqalculate/blob/21f28b27bf99dc6d9f3325c4960a92ec9ee8934d/libqalculate/MathStructure-print.cc#L3604 )
+
+    return buildAnnotatedString {
+        var openSpans = 0
+
+        for (token in mathExpressionTokens.findAll(text)) {
+            when (token.value) {
+                "<i>" -> pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
+                "</i>" -> pop()
+                "<span style=\"color:#800000\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.red)) }
+                "<span style=\"color:#005858\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.teal)) }
+                "<span style=\"color:#585800\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.olive)) }
+                "<span style=\"color:#008000\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.green)) }
+                "</span>" -> if (openSpans > 0) { openSpans--; pop() }
+                "<sup>" -> pushStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.7.em))
+                "</sup>" -> pop()
+                "<sub>" -> pushStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = 0.7.em))
+                "</sub>" -> pop()
+                "<small>" -> pushStyle(SpanStyle(fontSize = 0.7.em))
+                "</small>" -> pop()
+                "&nbsp;" -> append("")
+                "&lt;" -> append("<")
+                "&gt;" -> append(">")
+                "&amp;" -> append("&")
+                else -> when {
+                    // A span tag with a color outside the libqalculate palette: strip it, but
+                    // push a no-op style so the matching `</span>` pop stays balanced.
+                    token.value.startsWith("<span") && token.value.endsWith(">") ->
+                        colors?.let { openSpans++; pushStyle(SpanStyle()) }
+                    else -> append(token.value)
+                }
+            }
+        }
+
+    }
+}
