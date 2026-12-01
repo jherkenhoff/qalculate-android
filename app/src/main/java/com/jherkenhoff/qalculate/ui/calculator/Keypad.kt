@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeypadSection
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 
 @Composable
@@ -61,6 +61,6 @@ fun Keypad(
 private fun DefaultPreview() {
     Keypad(
         emptyList(),
-        CalcActionLabelMapper(UserPreferences.Default)
+        CalcActionLabelMapper(Settings.Default)
     )
 }

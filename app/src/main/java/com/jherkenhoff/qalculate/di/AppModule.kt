@@ -9,7 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.jherkenhoff.libqalculate.Calculator
 import com.jherkenhoff.qalculate.data.CalculatorRepository
-import com.jherkenhoff.qalculate.data.UserPreferencesRepository
+import com.jherkenhoff.qalculate.data.SettingsRepository
 import com.jherkenhoff.qalculate.data.database.QalculateDatabase
 import com.jherkenhoff.qalculate.data.database.dao.CalculationHistoryItemDao
 import com.jherkenhoff.qalculate.data.repository.CalculationListRepository
@@ -44,7 +44,7 @@ class AppModule {
 
     @Provides
     @Singleton
-    fun provideUserPreferenceDataStore(@ApplicationContext context: Context): DataStore<Preferences> {
+    fun provideSettingDataStore(@ApplicationContext context: Context): DataStore<Preferences> {
         return context.dataStore
     }
 
@@ -67,8 +67,8 @@ class AppModule {
 
     @Provides
     @Singleton
-    fun provideCalculatorRepository(userPreferencesRepository: UserPreferencesRepository): CalculatorRepository {
-        return CalculatorRepository(userPreferencesRepository, provideAppScope())
+    fun provideCalculatorRepository(settingsRepository: SettingsRepository): CalculatorRepository {
+        return CalculatorRepository(settingsRepository, provideAppScope())
     }
 
 }

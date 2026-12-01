@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jherkenhoff.qalculate.R
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.SegmentedListItem
 
 
@@ -38,8 +38,8 @@ fun SettingsScreen(
     onNavigateUp: () -> Unit = {}
 ) {
     SettingsScreenContent(
-        userPreferences = viewModel.userPreferences.collectAsStateWithLifecycle().value,
-        onUserPreferenceChange = viewModel::updateUserPreferences,
+        settings = viewModel.settings.collectAsStateWithLifecycle().value,
+        onSettingChange = viewModel::updateSettings,
         onNavigateUp = onNavigateUp,
     )
 }
@@ -47,8 +47,8 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreenContent(
-    userPreferences: UserPreferences,
-    onUserPreferenceChange: (UserPreferences) -> Unit = {},
+    settings: Settings,
+    onSettingChange: (Settings) -> Unit = {},
     onNavigateUp: () -> Unit = {}
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
@@ -84,48 +84,48 @@ fun SettingsScreenContent(
             }
 
             item {
-                SingleEnumSelectSettingsListItem<UserPreferences.DecimalSeparator>(
+                SingleEnumSelectSettingsListItem<Settings.DecimalSeparator>(
                     "Decimal separator",
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.DecimalSeparator.DOT -> "Dot"
-                            UserPreferences.DecimalSeparator.COMMA -> "Comma"
+                            Settings.DecimalSeparator.DOT -> "Dot"
+                            Settings.DecimalSeparator.COMMA -> "Comma"
                         }
                     },
-                    currentSelection = userPreferences.decimalSeparator,
-                    onSelect = { onUserPreferenceChange(userPreferences.copy(decimalSeparator = it)) },
+                    currentSelection = settings.decimalSeparator,
+                    onSelect = { onSettingChange(settings.copy(decimalSeparator = it)) },
                     top = true
                 )
             }
 
             item {
-                SingleEnumSelectSettingsListItem<UserPreferences.MultiplicationSign>(
+                SingleEnumSelectSettingsListItem<Settings.MultiplicationSign>(
                     "Multiplication sign",
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.MultiplicationSign.DOT -> "Dot"
-                            UserPreferences.MultiplicationSign.X -> "Times"
-                            UserPreferences.MultiplicationSign.ASTERISK -> "Asterisk"
-                            UserPreferences.MultiplicationSign.ALTDOT -> "Alt. dot"
+                            Settings.MultiplicationSign.DOT -> "Dot"
+                            Settings.MultiplicationSign.X -> "Times"
+                            Settings.MultiplicationSign.ASTERISK -> "Asterisk"
+                            Settings.MultiplicationSign.ALTDOT -> "Alt. dot"
                         }
                     },
-                    currentSelection = userPreferences.multiplicationSign,
-                    onSelect = { onUserPreferenceChange(userPreferences.copy(multiplicationSign = it)) }
+                    currentSelection = settings.multiplicationSign,
+                    onSelect = { onSettingChange(settings.copy(multiplicationSign = it)) }
                 )
             }
 
             item {
-                SingleEnumSelectSettingsListItem<UserPreferences.DivisionSign>(
+                SingleEnumSelectSettingsListItem<Settings.DivisionSign>(
                     "Division sign",
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.DivisionSign.DIVISION_SLASH -> "Division slash"
-                            UserPreferences.DivisionSign.SLASH -> "Slash"
-                            UserPreferences.DivisionSign.DIVISION -> "Division"
+                            Settings.DivisionSign.DIVISION_SLASH -> "Division slash"
+                            Settings.DivisionSign.SLASH -> "Slash"
+                            Settings.DivisionSign.DIVISION -> "Division"
                         }
                     },
-                    currentSelection = userPreferences.divisionSign,
-                    onSelect = { onUserPreferenceChange(userPreferences.copy(divisionSign = it)) },
+                    currentSelection = settings.divisionSign,
+                    onSelect = { onSettingChange(settings.copy(divisionSign = it)) },
                     bottom = true
                 )
             }
@@ -141,10 +141,10 @@ fun SettingsScreenContent(
                     supportingContent = { Text("Preserve the input structure as much as possible") },
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.preserveFormat,
+                            checked = settings.preserveFormat,
                             onCheckedChange = {
-                                onUserPreferenceChange(
-                                    userPreferences.copy(
+                                onSettingChange(
+                                    settings.copy(
                                         preserveFormat = it
                                     )
                                 )
@@ -165,8 +165,8 @@ fun SettingsScreenContent(
                     headlineContent = { Text("Digit grouping") },
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.digitGrouping,
-                            onCheckedChange = { onUserPreferenceChange(userPreferences.copy(digitGrouping = it)) }
+                            checked = settings.digitGrouping,
+                            onCheckedChange = { onSettingChange(settings.copy(digitGrouping = it)) }
                         )
                     },
                     colors = ListItemDefaults.colors().copy(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -176,13 +176,13 @@ fun SettingsScreenContent(
             item {
                 SegmentedListItem(
                     headlineContent = { Text("Negative exponents") },
-                    supportingContent = { Text("Print A${userPreferences.getMultiplicationSignString()}B⁻¹ instead of A${userPreferences.getDivisionSignString()}B") },
+                    supportingContent = { Text("Print A${settings.getMultiplicationSignString()}B⁻¹ instead of A${settings.getDivisionSignString()}B") },
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.negativeExponents,
+                            checked = settings.negativeExponents,
                             onCheckedChange = {
-                                onUserPreferenceChange(
-                                    userPreferences.copy(
+                                onSettingChange(
+                                    settings.copy(
                                         negativeExponents = it
                                     )
                                 )
@@ -199,8 +199,8 @@ fun SettingsScreenContent(
                     supportingContent = { Text("Print m instead of meter")},
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.abbreviateNames,
-                            onCheckedChange = { onUserPreferenceChange(userPreferences.copy(abbreviateNames = it)) }
+                            checked = settings.abbreviateNames,
+                            onCheckedChange = { onSettingChange(settings.copy(abbreviateNames = it)) }
                         )
                     },
                     colors = ListItemDefaults.colors().copy(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -213,8 +213,8 @@ fun SettingsScreenContent(
                     supportingContent = { Text("Use more spaces to improve readability")},
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.spaciousOutput,
-                            onCheckedChange = { onUserPreferenceChange(userPreferences.copy(spaciousOutput = it)) }
+                            checked = settings.spaciousOutput,
+                            onCheckedChange = { onSettingChange(settings.copy(spaciousOutput = it)) }
                         )
                     },
                     colors = ListItemDefaults.colors().copy(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -223,11 +223,11 @@ fun SettingsScreenContent(
             item {
                 SegmentedListItem(
                     headlineContent = { Text("Allow prefix in denominator") },
-                    supportingContent = { Text("Print km${userPreferences.getDivisionSignString()}ms instead of Mm${userPreferences.getDivisionSignString()}s")},
+                    supportingContent = { Text("Print km${settings.getDivisionSignString()}ms instead of Mm${settings.getDivisionSignString()}s")},
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.useDenominatorPrefix,
-                            onCheckedChange = { onUserPreferenceChange(userPreferences.copy(useDenominatorPrefix = it)) }
+                            checked = settings.useDenominatorPrefix,
+                            onCheckedChange = { onSettingChange(settings.copy(useDenominatorPrefix = it)) }
                         )
                     },
                     colors = ListItemDefaults.colors().copy(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -239,43 +239,43 @@ fun SettingsScreenContent(
                     supportingContent = { Text("Place units at the end of the result")},
                     trailingContent = {
                         Switch(
-                            checked = userPreferences.placeUnitsSeparately,
-                            onCheckedChange = { onUserPreferenceChange(userPreferences.copy(placeUnitsSeparately = it)) }
+                            checked = settings.placeUnitsSeparately,
+                            onCheckedChange = { onSettingChange(settings.copy(placeUnitsSeparately = it)) }
                         )
                     },
                     colors = ListItemDefaults.colors().copy(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
                 )
             }
             item {
-                SingleEnumSelectSettingsListItem<UserPreferences.ExpDisplay>(
+                SingleEnumSelectSettingsListItem<Settings.ExpDisplay>(
                     "Exp display",
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.ExpDisplay.POWER_OF_10 -> "2.3${userPreferences.getMultiplicationSignString()}10³"
-                            UserPreferences.ExpDisplay.LOWERCASE_E -> "2.3e3"
-                            UserPreferences.ExpDisplay.UPPERCASE_E -> "2.3E3"
+                            Settings.ExpDisplay.POWER_OF_10 -> "2.3${settings.getMultiplicationSignString()}10³"
+                            Settings.ExpDisplay.LOWERCASE_E -> "2.3e3"
+                            Settings.ExpDisplay.UPPERCASE_E -> "2.3E3"
                         }
                     },
-                    currentSelection = userPreferences.expDisplay,
-                    onSelect = { onUserPreferenceChange(userPreferences.copy(expDisplay = it)) },
+                    currentSelection = settings.expDisplay,
+                    onSelect = { onSettingChange(settings.copy(expDisplay = it)) },
                     bottom = true
                 )
             }
             item {
-                SingleEnumSelectSettingsListItem<UserPreferences.IntervalDisplay>(
+                SingleEnumSelectSettingsListItem<Settings.IntervalDisplay>(
                     "Interval display",
                     enumLabelMap = {
                         when (it) {
-                            UserPreferences.IntervalDisplay.CONCISE -> "Concise"
-                            UserPreferences.IntervalDisplay.INTERVAL -> "Interval"
-                            UserPreferences.IntervalDisplay.PLUSMINUS -> "Plus minus"
-                            UserPreferences.IntervalDisplay.MIDPOINT -> "Midpoint"
-                            UserPreferences.IntervalDisplay.RELATIVE -> "Relative"
-                            UserPreferences.IntervalDisplay.SIGNIFICANT_DIGITS -> "Significant digits"
+                            Settings.IntervalDisplay.CONCISE -> "Concise"
+                            Settings.IntervalDisplay.INTERVAL -> "Interval"
+                            Settings.IntervalDisplay.PLUSMINUS -> "Plus minus"
+                            Settings.IntervalDisplay.MIDPOINT -> "Midpoint"
+                            Settings.IntervalDisplay.RELATIVE -> "Relative"
+                            Settings.IntervalDisplay.SIGNIFICANT_DIGITS -> "Significant digits"
                         }
                     },
-                    currentSelection = userPreferences.intervalDisplay,
-                    onSelect = { onUserPreferenceChange(userPreferences.copy(intervalDisplay = it)) },
+                    currentSelection = settings.intervalDisplay,
+                    onSelect = { onSettingChange(settings.copy(intervalDisplay = it)) },
                     bottom = true
                 )
             }
@@ -299,5 +299,5 @@ fun SettingsHeading(
 @Preview
 @Composable
 private fun DefaultPreview() {
-    SettingsScreenContent(UserPreferences())
+    SettingsScreenContent(Settings())
 }

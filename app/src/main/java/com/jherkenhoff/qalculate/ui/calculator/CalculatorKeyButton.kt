@@ -63,7 +63,7 @@ import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.CalcKey
 import com.jherkenhoff.qalculate.model.KeyLibrary
 import com.jherkenhoff.qalculate.model.KeyRole
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -593,8 +593,8 @@ fun KeyLabel(
 @Composable
 private fun SingleCalcActionDefaultCalculatorKeyButtonPreview() {
     Row(Modifier.height(54.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        CalculatorKeyButton(KeyLibrary.NUMBER_0, CalcActionLabelMapper(UserPreferences.Default), Modifier.weight(1f))
-        CalculatorKeyButton(KeyLibrary.BACKSPACE, CalcActionLabelMapper(UserPreferences.Default), Modifier.weight(1f))
-        CalculatorKeyButton(KeyLibrary.NUMBER_PI, CalcActionLabelMapper(UserPreferences.Default), Modifier.weight(1f))
+        CalculatorKeyButton(KeyLibrary.NUMBER_0, CalcActionLabelMapper(Settings.Default), Modifier.weight(1f))
+        CalculatorKeyButton(KeyLibrary.BACKSPACE, CalcActionLabelMapper(Settings.Default), Modifier.weight(1f))
+        CalculatorKeyButton(KeyLibrary.NUMBER_PI, CalcActionLabelMapper(Settings.Default), Modifier.weight(1f))
     }
 }

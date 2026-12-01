@@ -9,11 +9,11 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.ui.calculator.CalculatorKeyButtonActionLabel
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.calculator.CalculatorKeyButtonActionLabel.*
 
 class CalcActionLabelMapper (
-    private val userPreferences: UserPreferences
+    private val settings: Settings
 ) {
     operator fun invoke(action: CalculatorAction) : CalculatorKeyButtonActionLabel {
         return when (action) {
@@ -42,9 +42,9 @@ class CalcActionLabelMapper (
                 else
                     Icon(Icons.AutoMirrored.Filled.Redo, "Redo")
             }
-            is CalculatorAction.InsertDivisionSymbol -> Text(userPreferences.getDivisionSignString())
-            is CalculatorAction.InsertMultiplicationSymbol -> Text(userPreferences.getMultiplicationSignString())
-            is CalculatorAction.InsertDecimalSymbol -> Text(userPreferences.getDecimalSeparatorString())
+            is CalculatorAction.InsertDivisionSymbol -> Text(settings.getDivisionSignString())
+            is CalculatorAction.InsertMultiplicationSymbol -> Text(settings.getMultiplicationSignString())
+            is CalculatorAction.InsertDecimalSymbol -> Text(settings.getDecimalSeparatorString())
             is CalculatorAction.StoreAsVariable -> Text("→ ${action.name}")
             is CalculatorAction.AddCalculation -> if (action.direction == CalculatorAction.AddCalculation.Direction.ABOVE) Text("Add above") else Text("Add below")
             is CalculatorAction.DeleteCalculation -> Text("Delete")

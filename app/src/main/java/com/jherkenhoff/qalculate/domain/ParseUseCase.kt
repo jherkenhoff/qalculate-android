@@ -11,17 +11,17 @@ import com.jherkenhoff.libqalculate.NumberFractionFormat
 import com.jherkenhoff.libqalculate.ParseOptions
 import com.jherkenhoff.libqalculate.PrintOptions
 import com.jherkenhoff.qalculate.data.CalculatorRepository
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import javax.inject.Inject
 
 class ParseUseCase @Inject constructor(
     private val calculatorRepository: CalculatorRepository
 ) {
-    operator fun invoke(input: String, userPreferences: UserPreferences): String {
-        val parseOptions = userPreferences.getParseOptions()
+    operator fun invoke(input: String, settings: Settings): String {
+        val parseOptions = settings.getParseOptions()
         parseOptions.preserve_format = true
 
-        val printOptions = userPreferences.getPrintOptions()
+        val printOptions = settings.getPrintOptions()
         printOptions.preserve_format = true
         printOptions.negative_exponents = true
         printOptions.abbreviate_names   = false

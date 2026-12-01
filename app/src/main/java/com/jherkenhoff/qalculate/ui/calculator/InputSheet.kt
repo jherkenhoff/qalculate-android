@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import kotlinx.coroutines.awaitCancellation
 
@@ -62,11 +62,11 @@ fun InputSheet(
     parsedString: String,
     resultString: String,
     autocompleteResult: AutocompleteResult,
-    userPreferences: UserPreferences,
+    settings: Settings,
     modifier: Modifier = Modifier,
     onValueChange: (TextFieldValue) -> Unit = {},
     onSubmit: (String) -> Unit = {},
-    onUserPreferencesChanged: (UserPreferences) -> Unit = {},
+    onSettingsChanged: (Settings) -> Unit = {},
     onMenuClick: () -> Unit = {},
     interceptKeyboard: Boolean = false,
 ) {
@@ -106,8 +106,8 @@ fun InputSheet(
             }
             Spacer(Modifier.weight(1f))
             CalculatorChips(
-                userPreferences = userPreferences,
-                onUserPreferencesChanged = onUserPreferencesChanged
+                settings = settings,
+                onSettingsChanged = onSettingsChanged
             )
         }
         AutoSizeText(
@@ -193,7 +193,7 @@ private fun DefaultPreview() {
         "SpeedOfLight",
         "299.792 458 Km/ms",
         AutocompleteResult(),
-        userPreferences = UserPreferences(),
+        settings = Settings(),
     )
 }
 
@@ -205,7 +205,7 @@ private fun AutocompleteContextPreview() {
         "2 gigahertz × planck",
         "1.325 214 03 yJ",
         AutocompleteResult("planck", TextRange(8, 14)),
-        userPreferences = UserPreferences(),
+        settings = Settings(),
     )
 }
 
@@ -217,6 +217,6 @@ private fun PlaceholderPreview() {
         "0",
         "0",
         AutocompleteResult(),
-        userPreferences = UserPreferences(),
+        settings = Settings(),
     )
 }

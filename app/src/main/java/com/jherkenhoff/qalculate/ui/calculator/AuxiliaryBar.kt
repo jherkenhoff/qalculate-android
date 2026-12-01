@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 
 @Composable
@@ -227,7 +227,7 @@ private fun CalculationSnappedPreview() {
     AuxiliaryBar(
         autocompleteResult = AutocompleteResult(),
         auxiliaryActions = emptyList(),
-        calcActionLabelMapper = CalcActionLabelMapper(UserPreferences()),
+        calcActionLabelMapper = CalcActionLabelMapper(Settings()),
         isCalculationSnapped = true
     )
 }
@@ -238,7 +238,7 @@ private fun CalculationNotSnappedPreview() {
     AuxiliaryBar(
         autocompleteResult = AutocompleteResult(),
         auxiliaryActions = emptyList(),
-        calcActionLabelMapper = CalcActionLabelMapper(UserPreferences()),
+        calcActionLabelMapper = CalcActionLabelMapper(Settings()),
         isCalculationSnapped = false
     )
 }

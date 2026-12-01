@@ -14,7 +14,7 @@ import com.jherkenhoff.libqalculate.Unit
 import com.jherkenhoff.libqalculate.Variable
 import com.jherkenhoff.libqalculate.libqalculate
 import com.jherkenhoff.libqalculate.libqalculateConstants
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +28,7 @@ import java.net.URL
 import javax.inject.Inject
 
 class CalculatorRepository @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val settingsRepository: SettingsRepository,
     private val appScope: CoroutineScope
 ) {
     private val calc = Calculator()
@@ -50,10 +50,10 @@ class CalculatorRepository @Inject constructor(
 
         calc.addVariable(ans)
 
-        userPreferencesRepository.userPreferencesFlow.onEach {
+        settingsRepository.settingsFlow.onEach {
             when (it.decimalSeparator) {
-                UserPreferences.DecimalSeparator.DOT -> calc.useDecimalPoint()
-                UserPreferences.DecimalSeparator.COMMA -> calc.useDecimalComma()
+                Settings.DecimalSeparator.DOT -> calc.useDecimalPoint()
+                Settings.DecimalSeparator.COMMA -> calc.useDecimalComma()
             }
         }.launchIn(appScope)
 

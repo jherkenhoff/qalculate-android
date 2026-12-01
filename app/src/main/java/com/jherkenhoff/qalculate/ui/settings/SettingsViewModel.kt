@@ -2,15 +2,15 @@ package com.jherkenhoff.qalculate.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jherkenhoff.qalculate.data.UserPreferencesRepository
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.data.SettingsRepository
+import com.jherkenhoff.qalculate.model.Settings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-interface UserPreferencesCallbacks {
+interface SettingsCallbacks {
     fun onSyncUnitsChanged(newValue: Boolean) {}
     fun onAbbreviateNamesChanged(newValue: Boolean) {}
     fun onNegativeExponentsChanged(newValue: Boolean) {}
@@ -19,18 +19,18 @@ interface UserPreferencesCallbacks {
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    val userPreferences = userPreferencesRepository.userPreferencesFlow.stateIn(
+    val settings = settingsRepository.settingsFlow.stateIn(
         viewModelScope,
         WhileSubscribed(5000),
-        UserPreferences()
+        Settings()
     )
 
-    fun updateUserPreferences(userPreferences: UserPreferences) {
+    fun updateSettings(settings: Settings) {
         viewModelScope.launch {
-            userPreferencesRepository.updateUserPreferences(userPreferences)
+            settingsRepository.updateSettings(settings)
         }
     }
 }

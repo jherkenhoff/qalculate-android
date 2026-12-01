@@ -32,7 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.PreviewData
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -87,12 +87,12 @@ fun CalculationList(
     activeCalculationParsed: String,
     activeCalculationResult: String,
     interceptKeyboard: Boolean,
-    userPreferences: UserPreferences,
+    settings: Settings,
     modifier: Modifier = Modifier,
     padding: Dp = 0.dp,
     onActiveCalculationChanged: (Long) -> Unit = {},
     onActiveCalculationInputChange: (TextFieldValue) -> Unit = {},
-    onUserpreferencesChanged: (UserPreferences) -> Unit = {},
+    onSettingsChanged: (Settings) -> Unit = {},
     onCalculationDragged: (Int, Int) -> Unit = { fromIdx, toIdx -> },
     onCalculationDragStopped: () -> Unit = {},
     onAction: (CalculatorAction) -> Unit = {}
@@ -196,12 +196,12 @@ fun CalculationList(
                                         interceptKeyboard,
                                         this@SharedTransitionLayout,
                                         this@AnimatedContent,
-                                        userPreferences = userPreferences,
+                                        settings = settings,
                                         onInputChange = onActiveCalculationInputChange,
                                         onClick = { coroutineScope.launch {
                                             calculationListState.animateScrollToActiveCalculation()
                                         }},
-                                        onUserpreferencesChanged = onUserpreferencesChanged,
+                                        onSettingsChanged = onSettingsChanged,
                                         onDragStopped = onCalculationDragStopped,
                                         onAction = onAction,
                                         modifier = Modifier.padding(vertical = 2.dp)
@@ -243,7 +243,7 @@ private fun DefaultPreview() {
         activeCalculationParsed = "1+1",
         activeCalculationResult = "2",
         interceptKeyboard = false,
-        userPreferences = UserPreferences(),
+        settings = Settings(),
         onActiveCalculationChanged = { calculationListData = calculationListData.copy(activeCalculationId = it) }
     )
 }

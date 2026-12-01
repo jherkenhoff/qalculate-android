@@ -64,7 +64,7 @@ import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.UndoState
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.PreviewData
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
@@ -95,8 +95,8 @@ fun CalculatorScreen(
         activeCalculationData = viewModel.activeCalculationData.collectAsStateWithLifecycle().value,
         calculationListData = viewModel.calculationListData.collectAsStateWithLifecycle().value,
         activeKeypadIndex = viewModel.activeKeypadIndex.collectAsStateWithLifecycle().value,
-        userPreferences = viewModel.userPreferences.collectAsStateWithLifecycle().value,
-        onUserPreferencesChanged = viewModel::updateUserPreferences,
+        settings = viewModel.settings.collectAsStateWithLifecycle().value,
+        onSettingsChanged = viewModel::updateSettings,
         onAction = viewModel::handleAction,
         undoState = viewModel.undoState.collectAsStateWithLifecycle().value,
         onInputFieldValueChange = { viewModel.updateInput(it, true) },
@@ -130,8 +130,8 @@ fun Modifier.shrinkHeightAbsolute(shrinkPx: Int): Modifier = this.then(
 fun CalculatorScreenContent(
     activeCalculationData: ActiveCalculationData,
     activeKeypadIndex: Int,
-    userPreferences: UserPreferences,
-    onUserPreferencesChanged : (UserPreferences) -> Unit,
+    settings: Settings,
+    onSettingsChanged : (Settings) -> Unit,
     calculationListData: CalculationListData,
     undoState: UndoState<TextFieldValue>,
     onAction: (CalculatorAction) -> Unit = { },
@@ -167,7 +167,7 @@ fun CalculatorScreenContent(
             0.dp
     )
 
-    val calcActionLabelMapper = remember(userPreferences) { CalcActionLabelMapper(userPreferences) }
+    val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings) }
 
     LaunchedEffect(activeCalculationData.id) {
         calculationListState.animateScrollToActiveCalculation()
@@ -185,8 +185,8 @@ fun CalculatorScreenContent(
                 },
                 actions = {
                     CalculatorChips(
-                        userPreferences,
-                        onUserPreferencesChanged = onUserPreferencesChanged
+                        settings,
+                        onSettingsChanged = onSettingsChanged
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -219,7 +219,7 @@ fun CalculatorScreenContent(
                             CalculatorAction.TraverseHistory(-1),
                             CalculatorAction.TraverseHistory(+1),
                         ),
-                        calcActionLabelMapper = CalcActionLabelMapper(userPreferences),
+                        calcActionLabelMapper = CalcActionLabelMapper(settings),
                         isCalculationSnapped = !calculationListState.isFreeScrolling,
                         onAction = onAction,
                         onAutocompleteClick = onAutocompleteClick,
@@ -248,8 +248,8 @@ fun CalculatorScreenContent(
                         activeCalculationResult = activeCalculationData.result,
                         padding = padding,
                         interceptKeyboard = !keypads[activeKeypadIndex].imeEnabled,
-                        userPreferences = userPreferences,
-                        onUserpreferencesChanged = onUserPreferencesChanged,
+                        settings = settings,
+                        onSettingsChanged = onSettingsChanged,
                         onActiveCalculationChanged = onActiveCalculationChanged,
                         onActiveCalculationInputChange = onInputFieldValueChange,
                         onCalculationDragged = onCalculationReorder,
@@ -310,8 +310,8 @@ private fun DefaultPreview() {
             ),
             calculationListData = CalculationListData(PreviewData.calculationList, 0),
             activeKeypadIndex = activeKeypadIndex,
-            userPreferences = UserPreferences(),
-            onUserPreferencesChanged = {},
+            settings = Settings(),
+            onSettingsChanged = {},
             undoState = UndoState<TextFieldValue>(),
             onActiveKeypadIndexChanged = { activeKeypadIndex = it }
         )
@@ -335,8 +335,8 @@ private fun SingleCalculationPreview() {
             ),
             activeKeypadIndex = activeKeypadIndex,
             calculationListData = CalculationListData(PreviewData.calculationList.slice(0..0), 0),
-            userPreferences = UserPreferences(),
-            onUserPreferencesChanged = {},
+            settings = Settings(),
+            onSettingsChanged = {},
             undoState = UndoState<TextFieldValue>(),
             onActiveKeypadIndexChanged = { activeKeypadIndex = it }
         )

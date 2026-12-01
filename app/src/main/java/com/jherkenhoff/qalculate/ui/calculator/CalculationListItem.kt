@@ -71,7 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.PreviewData
 import com.jherkenhoff.qalculate.ui.common.AdaptiveLeadTrailRow
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
@@ -110,11 +110,11 @@ fun ReorderableCollectionItemScope.ActiveCalculationListItem(
     interceptKeyboard: Boolean,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
-    userPreferences: UserPreferences,
+    settings: Settings,
     modifier: Modifier = Modifier,
     onInputChange: (TextFieldValue) -> Unit = {},
     onClick: () -> Unit = {},
-    onUserpreferencesChanged: (UserPreferences) -> Unit = {},
+    onSettingsChanged: (Settings) -> Unit = {},
     onDragStopped: () -> Unit = {},
     onAction: (CalculatorAction) -> Unit = {}
 ) {
@@ -447,7 +447,7 @@ private fun Menu(
 //                interceptKeyboard = true,
 //                sharedTransitionScope = this@SharedTransitionLayout,
 //                animatedVisibilityScope = this@AnimatedVisibility,
-//                userPreferences = UserPreferences()
+//                settings = Settings()
 //            )
 //        }
 //    }
@@ -495,7 +495,7 @@ private fun PassivePreview() {
 //                        interceptKeyboard = true,
 //                        sharedTransitionScope = this@SharedTransitionLayout,
 //                        animatedVisibilityScope = this@AnimatedContent,
-//                        userPreferences = UserPreferences()
+//                        settings = Settings()
 //                    )
 //                else
 //                    PassiveCalculationListItem(

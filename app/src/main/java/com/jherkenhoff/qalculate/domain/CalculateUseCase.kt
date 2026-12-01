@@ -12,15 +12,15 @@ import com.jherkenhoff.libqalculate.NumberFractionFormat
 import com.jherkenhoff.libqalculate.ParseOptions
 import com.jherkenhoff.libqalculate.PrintOptions
 import com.jherkenhoff.qalculate.data.CalculatorRepository
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import javax.inject.Inject
 
 class CalculateUseCase @Inject constructor(
     private val calculatorRepository: CalculatorRepository
 ) {
-    operator fun invoke(input: String, userPreferences: UserPreferences, format: Boolean = true): String {
-        val evaluationOptions = userPreferences.getEvaluationOptions()
-        val printOptions = userPreferences.getPrintOptions()
+    operator fun invoke(input: String, settings: Settings, format: Boolean = true): String {
+        val evaluationOptions = settings.getEvaluationOptions()
+        val printOptions = settings.getPrintOptions()
 
         return calculatorRepository.calculateAndPrint(
             input,

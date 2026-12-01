@@ -4,7 +4,7 @@ import com.jherkenhoff.libqalculate.EvaluationOptions
 import com.jherkenhoff.libqalculate.ParseOptions
 import com.jherkenhoff.libqalculate.PrintOptions
 
-data class UserPreferences(
+data class Settings(
     val activeKeypadIndex: Int = 0,
     val decimalSeparator: DecimalSeparator = DecimalSeparator.DOT,
     val angleUnit: AngleUnit = AngleUnit.RADIANS,
@@ -24,7 +24,7 @@ data class UserPreferences(
     val digitGrouping: Boolean = true
 ) {
     companion object {
-        val Default = UserPreferences()
+        val Default = Settings()
     }
 
     enum class DecimalSeparator {DOT, COMMA}

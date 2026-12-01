@@ -19,14 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.SingleEnumSelectDialog
 
 @Composable
 fun CalculatorChips(
-    userPreferences: UserPreferences,
+    settings: Settings,
     modifier: Modifier = Modifier,
-    onUserPreferencesChanged: (UserPreferences) -> Unit = {},
+    onSettingsChanged: (Settings) -> Unit = {},
 ) {
 
     var angleUnitDialogOpen by remember { mutableStateOf(false) }
@@ -40,40 +40,40 @@ fun CalculatorChips(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Chip(
-            text =when (userPreferences.angleUnit) {
-                UserPreferences.AngleUnit.DEGREES -> "DEG"
-                UserPreferences.AngleUnit.RADIANS -> "RAD"
-                UserPreferences.AngleUnit.GRADIANS -> "GRA"
+            text =when (settings.angleUnit) {
+                Settings.AngleUnit.DEGREES -> "DEG"
+                Settings.AngleUnit.RADIANS -> "RAD"
+                Settings.AngleUnit.GRADIANS -> "GRA"
             },
             onClick = { angleUnitDialogOpen = true }
         )
         Chip(
             text =
-                when (userPreferences.numericalDisplayMode) {
-                    UserPreferences.NumericalDisplayMode.NORMAL -> "NORM"
-                    UserPreferences.NumericalDisplayMode.SCIENTIFIC -> "SCI"
-                    UserPreferences.NumericalDisplayMode.ENGINEERING -> "ENG"
+                when (settings.numericalDisplayMode) {
+                    Settings.NumericalDisplayMode.NORMAL -> "NORM"
+                    Settings.NumericalDisplayMode.SCIENTIFIC -> "SCI"
+                    Settings.NumericalDisplayMode.ENGINEERING -> "ENG"
                 },
             onClick = { numericalDisplayModeDialogOpen = true }
         )
         Chip(
             text =
-                when (userPreferences.numberFractionFormat) {
-                    UserPreferences.NumberFractionFormat.FRACTION_DECIMAL -> "0.00"
-                    UserPreferences.NumberFractionFormat.FRACTION_DECIMAL_EXACT -> "0.00"
-                    UserPreferences.NumberFractionFormat.FRACTION_FRACTIONAL -> "1/2"
-                    UserPreferences.NumberFractionFormat.FRACTION_COMBINED -> "1+1/2"
-                    UserPreferences.NumberFractionFormat.FRACTION_PERCENT -> "%"
-                    UserPreferences.NumberFractionFormat.FRACTION_PERMILLE -> "‰"
-                    UserPreferences.NumberFractionFormat.FRACTION_PERMYRIAD -> "‱"
+                when (settings.numberFractionFormat) {
+                    Settings.NumberFractionFormat.FRACTION_DECIMAL -> "0.00"
+                    Settings.NumberFractionFormat.FRACTION_DECIMAL_EXACT -> "0.00"
+                    Settings.NumberFractionFormat.FRACTION_FRACTIONAL -> "1/2"
+                    Settings.NumberFractionFormat.FRACTION_COMBINED -> "1+1/2"
+                    Settings.NumberFractionFormat.FRACTION_PERCENT -> "%"
+                    Settings.NumberFractionFormat.FRACTION_PERMILLE -> "‰"
+                    Settings.NumberFractionFormat.FRACTION_PERMYRIAD -> "‱"
                 },
             onClick = { numberFractionFormatDialogOpen = true }
         )
         Chip(
-            text = when (userPreferences.approximationMode) {
-                UserPreferences.ApproximationMode.EXACT -> "EXACT"
-                UserPreferences.ApproximationMode.TRY_EXACT -> "EXACT"
-                UserPreferences.ApproximationMode.APPROXIMATE -> "APPROX"
+            text = when (settings.approximationMode) {
+                Settings.ApproximationMode.EXACT -> "EXACT"
+                Settings.ApproximationMode.TRY_EXACT -> "EXACT"
+                Settings.ApproximationMode.APPROXIMATE -> "APPROX"
             },
             onClick = { approximationModeDialogOpen = true },
             highlight = true
@@ -82,61 +82,61 @@ fun CalculatorChips(
 
 
     if (angleUnitDialogOpen) {
-        SingleEnumSelectDialog<UserPreferences.AngleUnit>(
+        SingleEnumSelectDialog<Settings.AngleUnit>(
             "Angle unit",
             enumLabelMap = { when (it) {
-                UserPreferences.AngleUnit.DEGREES -> "Degrees"
-                UserPreferences.AngleUnit.RADIANS -> "Radians"
-                UserPreferences.AngleUnit.GRADIANS -> "Gradians"
+                Settings.AngleUnit.DEGREES -> "Degrees"
+                Settings.AngleUnit.RADIANS -> "Radians"
+                Settings.AngleUnit.GRADIANS -> "Gradians"
             }},
-            currentSelection = userPreferences.angleUnit,
-            onSelect = { onUserPreferencesChanged(userPreferences.copy(angleUnit = it)) },
+            currentSelection = settings.angleUnit,
+            onSelect = { onSettingsChanged(settings.copy(angleUnit = it)) },
             onDismissRequest = { angleUnitDialogOpen = false }
         )
     }
 
     if (approximationModeDialogOpen) {
-        SingleEnumSelectDialog<UserPreferences.ApproximationMode>(
+        SingleEnumSelectDialog<Settings.ApproximationMode>(
             "Approximation mode",
             enumLabelMap = { when (it) {
-                UserPreferences.ApproximationMode.EXACT -> "Always exact"
-                UserPreferences.ApproximationMode.TRY_EXACT -> "Try exact"
-                UserPreferences.ApproximationMode.APPROXIMATE -> "Approximate"
+                Settings.ApproximationMode.EXACT -> "Always exact"
+                Settings.ApproximationMode.TRY_EXACT -> "Try exact"
+                Settings.ApproximationMode.APPROXIMATE -> "Approximate"
             }},
-            currentSelection = userPreferences.approximationMode,
-            onSelect = { onUserPreferencesChanged(userPreferences.copy(approximationMode = it)) },
+            currentSelection = settings.approximationMode,
+            onSelect = { onSettingsChanged(settings.copy(approximationMode = it)) },
             onDismissRequest = { approximationModeDialogOpen = false }
         )
     }
 
     if (numericalDisplayModeDialogOpen) {
-        SingleEnumSelectDialog<UserPreferences.NumericalDisplayMode>(
+        SingleEnumSelectDialog<Settings.NumericalDisplayMode>(
             "Numerical display",
             enumLabelMap = { when (it) {
-                UserPreferences.NumericalDisplayMode.NORMAL -> "Normal"
-                UserPreferences.NumericalDisplayMode.SCIENTIFIC -> "Scientific"
-                UserPreferences.NumericalDisplayMode.ENGINEERING -> "Engineering"
+                Settings.NumericalDisplayMode.NORMAL -> "Normal"
+                Settings.NumericalDisplayMode.SCIENTIFIC -> "Scientific"
+                Settings.NumericalDisplayMode.ENGINEERING -> "Engineering"
             }},
-            currentSelection = userPreferences.numericalDisplayMode,
-            onSelect = { onUserPreferencesChanged(userPreferences.copy(numericalDisplayMode = it)) },
+            currentSelection = settings.numericalDisplayMode,
+            onSelect = { onSettingsChanged(settings.copy(numericalDisplayMode = it)) },
             onDismissRequest = { numericalDisplayModeDialogOpen = false }
         )
     }
 
     if (numberFractionFormatDialogOpen) {
-        SingleEnumSelectDialog<UserPreferences.NumberFractionFormat>(
+        SingleEnumSelectDialog<Settings.NumberFractionFormat>(
             "Number fraction format",
             enumLabelMap = { when (it) {
-                UserPreferences.NumberFractionFormat.FRACTION_DECIMAL -> "Decimal"
-                UserPreferences.NumberFractionFormat.FRACTION_DECIMAL_EXACT -> "Decimal exact"
-                UserPreferences.NumberFractionFormat.FRACTION_FRACTIONAL -> "Fractional"
-                UserPreferences.NumberFractionFormat.FRACTION_COMBINED -> "Combined"
-                UserPreferences.NumberFractionFormat.FRACTION_PERCENT -> "Percent"
-                UserPreferences.NumberFractionFormat.FRACTION_PERMILLE -> "Permille"
-                UserPreferences.NumberFractionFormat.FRACTION_PERMYRIAD -> "Permyriad"
+                Settings.NumberFractionFormat.FRACTION_DECIMAL -> "Decimal"
+                Settings.NumberFractionFormat.FRACTION_DECIMAL_EXACT -> "Decimal exact"
+                Settings.NumberFractionFormat.FRACTION_FRACTIONAL -> "Fractional"
+                Settings.NumberFractionFormat.FRACTION_COMBINED -> "Combined"
+                Settings.NumberFractionFormat.FRACTION_PERCENT -> "Percent"
+                Settings.NumberFractionFormat.FRACTION_PERMILLE -> "Permille"
+                Settings.NumberFractionFormat.FRACTION_PERMYRIAD -> "Permyriad"
             }},
-            currentSelection = userPreferences.numberFractionFormat,
-            onSelect = { onUserPreferencesChanged(userPreferences.copy(numberFractionFormat = it)) },
+            currentSelection = settings.numberFractionFormat,
+            onSelect = { onSettingsChanged(settings.copy(numberFractionFormat = it)) },
             onDismissRequest = { numberFractionFormatDialogOpen = false }
         )
     }
@@ -168,7 +168,7 @@ fun Chip(
 @Preview(showBackground = true)
 private fun DefaultPreview() {
     CalculatorChips(
-        userPreferences = UserPreferences(),
-        onUserPreferencesChanged = {}
+        settings = Settings(),
+        onSettingsChanged = {}
     )
 }

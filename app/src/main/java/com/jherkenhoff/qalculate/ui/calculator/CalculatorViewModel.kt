@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jherkenhoff.qalculate.data.AutocompleteRepository
 import com.jherkenhoff.qalculate.data.CalculatorRepository
-import com.jherkenhoff.qalculate.data.UserPreferencesRepository
+import com.jherkenhoff.qalculate.data.SettingsRepository
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItemData
 import com.jherkenhoff.qalculate.data.repository.CalculationListRepository
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
@@ -19,7 +19,7 @@ import com.jherkenhoff.qalculate.domain.ParseUseCase
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.UndoManager
-import com.jherkenhoff.qalculate.model.UserPreferences
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +54,7 @@ class CalculatorViewModel @Inject constructor(
     private val parseUseCase: ParseUseCase,
     private val calculateUseCase: CalculateUseCase,
     private val autocompleteUseCase: AutocompleteUseCase,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val settingsRepository: SettingsRepository,
     private val autocompleteRepository: AutocompleteRepository,
     private val calculationListRepository: CalculationListRepository,
     private val calculatorRepository: CalculatorRepository
@@ -107,13 +107,13 @@ class CalculatorViewModel @Inject constructor(
         }
     }
 
-    val userPreferences = userPreferencesRepository.userPreferencesFlow.stateIn(
+    val settings = settingsRepository.settingsFlow.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
-        UserPreferences()
+        Settings()
     )
 
-    val activeCalculationData = combine(_activeCalculationInput, userPreferences, autocompleteRepository.trie) { activeCalculationInput, userPreferences, autocompleteTrie ->
+    val activeCalculationData = combine(_activeCalculationInput, settings, autocompleteRepository.trie) { activeCalculationInput, settings, autocompleteTrie ->
         val autocompleteResult = if (activeCalculationInput.doAutocomplete)
             autocompleteUseCase(autocompleteTrie, activeCalculationInput.input)
         else
@@ -122,8 +122,8 @@ class CalculatorViewModel @Inject constructor(
         ActiveCalculationData(
             id = activeCalculationInput.id,
             input = activeCalculationInput.input,
-            parsed = parseUseCase(activeCalculationInput.input.text, userPreferences),
-            result = calculateUseCase(activeCalculationInput.input.text, userPreferences),
+            parsed = parseUseCase(activeCalculationInput.input.text, settings),
+            result = calculateUseCase(activeCalculationInput.input.text, settings),
             autocompleteResult = autocompleteResult
         )
     }.onEach {
@@ -180,12 +180,12 @@ class CalculatorViewModel @Inject constructor(
         initialValue = CalculationListData(emptyList(), null)
     )
 
-    val activeKeypadIndex = userPreferences.map{
+    val activeKeypadIndex = settings.map{
         it.activeKeypadIndex
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
-        UserPreferences().activeKeypadIndex
+        Settings().activeKeypadIndex
     )
 
     private val undoManager = UndoManager<TextFieldValue>()
@@ -195,8 +195,8 @@ class CalculatorViewModel @Inject constructor(
     val autocompleteDismissed = _autocompleteDismissed.asStateFlow()
 
     fun setActiveKeypadIndex(i: Int) {
-        updateUserPreferences(
-            userPreferences.value.copy(activeKeypadIndex = i)
+        updateSettings(
+            settings.value.copy(activeKeypadIndex = i)
         )
     }
 
@@ -246,9 +246,9 @@ class CalculatorViewModel @Inject constructor(
         }
     }
 
-    fun updateUserPreferences(userPreferences: UserPreferences) {
+    fun updateSettings(settings: Settings) {
         viewModelScope.launch {
-            userPreferencesRepository.updateUserPreferences(userPreferences)
+            settingsRepository.updateSettings(settings)
         }
     }
 
@@ -326,9 +326,9 @@ class CalculatorViewModel @Inject constructor(
             is CalculatorAction.MoveCursor -> moveCursor(action.nChars)
             is CalculatorAction.TraverseHistory -> traverseHistory(action.nEntries)
             is CalculatorAction.StoreAsVariable -> null
-            is CalculatorAction.InsertDecimalSymbol -> insertText(userPreferences.value.getDecimalSeparatorString())
-            is CalculatorAction.InsertDivisionSymbol -> insertText(userPreferences.value.getDivisionSignString())
-            is CalculatorAction.InsertMultiplicationSymbol -> insertText(userPreferences.value.getMultiplicationSignString())
+            is CalculatorAction.InsertDecimalSymbol -> insertText(settings.value.getDecimalSeparatorString())
+            is CalculatorAction.InsertDivisionSymbol -> insertText(settings.value.getDivisionSignString())
+            is CalculatorAction.InsertMultiplicationSymbol -> insertText(settings.value.getMultiplicationSignString())
             is CalculatorAction.AddCalculation -> insertCalculation(action.referenceId, action.direction)
             is CalculatorAction.DeleteCalculation -> deleteCalculation(action.id)
         }
