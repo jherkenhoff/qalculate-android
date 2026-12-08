@@ -419,6 +419,17 @@ class CalculatorViewModel @Inject constructor(
         updateInput(TextFieldValue(input), doAutocomplete)
     }
 
+    /**
+     * Collapses the input selection to its start (if any). Selection-only changes do not
+     * create an undo snapshot (see [updateInput]), so this is undo-neutral.
+     */
+    fun clearInputSelection() {
+        val input = _activeCalculationInput.value.input
+        if (!input.selection.collapsed) {
+            updateInput(input.copy(selection = TextRange(input.selection.start)))
+        }
+    }
+
     fun clearInput() {
         updateInput("")
     }

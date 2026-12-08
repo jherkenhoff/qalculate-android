@@ -6,6 +6,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,11 +30,14 @@ fun QalculateApp() {
 
         val coroutineScope = rememberCoroutineScope()
         val keyboardController = LocalSoftwareKeyboardController.current
+        val focusManager = LocalFocusManager.current
         val drawerState = rememberDrawerState(
             initialValue = DrawerValue.Closed,
             confirmStateChange = {
                 if (it == DrawerValue.Open) {
                     keyboardController?.hide()
+                    calculatorViewModel.clearInputSelection()
+                    focusManager.clearFocus()
                 }
                 true
             }
@@ -62,6 +66,7 @@ fun QalculateApp() {
             QalculateNavGraph(
                 calculatorViewModel = calculatorViewModel,
                 navController = navController,
+                isModalDrawerOpen = drawerState.isOpen,
                 openDrawer = { coroutineScope.launch { drawerState.open() } },
                 onNavigateUp = { navController.popBackStack() }
             )

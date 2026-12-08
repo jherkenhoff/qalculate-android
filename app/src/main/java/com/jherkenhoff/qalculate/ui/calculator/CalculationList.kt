@@ -83,6 +83,7 @@ fun rememberCalculationListState(): CalculationListState {
 fun CalculationList(
     calculationListData: CalculationListData,
     calculationListState: CalculationListState,
+    isModalDrawerOpen: Boolean = false,
     activeCalculationInput: TextFieldValue,
     activeCalculationParsed: String,
     activeCalculationResult: String,
@@ -196,6 +197,7 @@ fun CalculationList(
                                         interceptKeyboard,
                                         this@SharedTransitionLayout,
                                         this@AnimatedContent,
+                                        isModalDrawerOpen = isModalDrawerOpen,
                                         settings = settings,
                                         onInputChange = onActiveCalculationInputChange,
                                         onClick = { coroutineScope.launch {

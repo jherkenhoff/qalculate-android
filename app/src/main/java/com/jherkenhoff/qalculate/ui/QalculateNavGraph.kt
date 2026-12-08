@@ -31,6 +31,7 @@ fun QalculateNavGraph(
     calculatorViewModel: CalculatorViewModel,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    isModalDrawerOpen: Boolean = false,
     openDrawer: () -> Unit = {},
     onNavigateUp: () -> Unit = {},
     startDestination: NavDestinations.Calculator = NavDestinations.Calculator,
@@ -43,6 +44,7 @@ fun QalculateNavGraph(
         composable<NavDestinations.Calculator> {
             CalculatorScreen(
                 viewModel = calculatorViewModel,
+                isModalDrawerOpen = isModalDrawerOpen,
                 openDrawer = openDrawer,
                 openSettings = { navController.navigate(NavDestinations.Settings) },
             )

@@ -74,6 +74,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CalculatorScreen(
     viewModel: CalculatorViewModel = viewModel(),
+    isModalDrawerOpen: Boolean = false,
     openDrawer: () -> Unit = { },
     openSettings: () -> Unit = { }
 ) {
@@ -93,6 +94,7 @@ fun CalculatorScreen(
 
     CalculatorScreenContent(
         activeCalculationData = viewModel.activeCalculationData.collectAsStateWithLifecycle().value,
+        isModalDrawerOpen = isModalDrawerOpen,
         calculationListData = viewModel.calculationListData.collectAsStateWithLifecycle().value,
         activeKeypadIndex = viewModel.activeKeypadIndex.collectAsStateWithLifecycle().value,
         settings = viewModel.settings.collectAsStateWithLifecycle().value,
@@ -129,6 +131,7 @@ fun Modifier.shrinkHeightAbsolute(shrinkPx: Int): Modifier = this.then(
 @Composable
 fun CalculatorScreenContent(
     activeCalculationData: ActiveCalculationData,
+    isModalDrawerOpen: Boolean = false,
     activeKeypadIndex: Int,
     settings: Settings,
     onSettingsChanged : (Settings) -> Unit,
@@ -243,6 +246,7 @@ fun CalculatorScreenContent(
                     CalculationList(
                         calculationListData = calculationListData,
                         calculationListState = calculationListState,
+                        isModalDrawerOpen = isModalDrawerOpen,
                         activeCalculationInput = activeCalculationData.input,
                         activeCalculationParsed = activeCalculationData.parsed,
                         activeCalculationResult = activeCalculationData.result,

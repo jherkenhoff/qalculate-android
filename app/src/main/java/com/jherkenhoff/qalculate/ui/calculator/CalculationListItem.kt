@@ -110,6 +110,7 @@ fun ReorderableCollectionItemScope.ActiveCalculationListItem(
     interceptKeyboard: Boolean,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
+    isModalDrawerOpen: Boolean = false,
     settings: Settings,
     modifier: Modifier = Modifier,
     onInputChange: (TextFieldValue) -> Unit = {},
@@ -172,6 +173,7 @@ fun ReorderableCollectionItemScope.ActiveCalculationListItem(
                             value = input,
                             onValueChange = onInputChange,
                             interceptKeyboard = interceptKeyboard,
+                            isModalDrawerOpen = isModalDrawerOpen,
                             onSubmit = {},
                             modifier = Modifier.weight(1f)
                         )
@@ -346,6 +348,7 @@ private fun InputField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     interceptKeyboard: Boolean,
+    isModalDrawerOpen: Boolean = false,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -354,8 +357,10 @@ private fun InputField(
 
     val placeholderVisible by remember { derivedStateOf { value.text.isEmpty() } }
 
-    LaunchedEffect(true) {
-        focusRequester.requestFocus()
+    // Focus on first composition (app start) and re-focus after the modal drawer closes
+    // (focus was cleared in QalculateApp.confirmStateChange, which does not auto-restore).
+    LaunchedEffect(isModalDrawerOpen) {
+        if (!isModalDrawerOpen) focusRequester.requestFocus()
     }
 
     Box(
