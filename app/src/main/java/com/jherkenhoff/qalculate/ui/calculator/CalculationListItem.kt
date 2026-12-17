@@ -174,7 +174,7 @@ fun ReorderableCollectionItemScope.ActiveCalculationListItem(
                             onValueChange = onInputChange,
                             interceptKeyboard = interceptKeyboard,
                             isModalDrawerOpen = isModalDrawerOpen,
-                            onSubmit = {},
+                            onSubmit = { onAction(CalculatorAction.SubmitCalculation) },
                             modifier = Modifier.weight(1f)
                         )
                         Box(Modifier.width(40.dp)) {
@@ -389,7 +389,7 @@ private fun InputField(
                     imeAction = ImeAction.Send,
                     keyboardType = KeyboardType.Ascii
                 ),
-                keyboardActions = KeyboardActions { onSubmit() },
+                keyboardActions = KeyboardActions(onSend = { onSubmit() }),
                 cursorBrush = SolidColor(LocalContentColor.current),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                     color = MaterialTheme.colorScheme.onSurface
