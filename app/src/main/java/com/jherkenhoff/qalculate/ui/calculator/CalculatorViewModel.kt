@@ -2,9 +2,6 @@ package com.jherkenhoff.qalculate.ui.calculator
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.getSelectedText
-import androidx.compose.ui.text.input.getTextAfterSelection
-import androidx.compose.ui.text.input.getTextBeforeSelection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jherkenhoff.qalculate.data.AutocompleteRepository
@@ -15,9 +12,11 @@ import com.jherkenhoff.qalculate.data.repository.CalculationListRepository
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.domain.AutocompleteUseCase
 import com.jherkenhoff.qalculate.domain.CalculateUseCase
+import com.jherkenhoff.qalculate.domain.InputReducer
 import com.jherkenhoff.qalculate.domain.ParseUseCase
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
+import com.jherkenhoff.qalculate.model.SelectionPolicy
 import com.jherkenhoff.qalculate.model.UndoManager
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
@@ -33,7 +32,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import javax.inject.Inject
-import kotlin.math.absoluteValue
 
 data class ActiveCalculationInput(
     val id: Long?,
@@ -319,16 +317,24 @@ class CalculatorViewModel @Inject constructor(
 
     fun handleAction(action: CalculatorAction) {
         when (action) {
-            is CalculatorAction.InsertText -> insertText(action)
-            is CalculatorAction.DeleteChars -> removeChars(action.nChars)
+            is CalculatorAction.InsertText -> edit {
+                InputReducer.insert(it, action.preCursorText, action.postCursorText, action.selectionPolicy)
+            }
+            is CalculatorAction.DeleteChars -> edit { InputReducer.delete(it, action.nChars) }
             is CalculatorAction.SubmitCalculation -> submitActiveCalculation()
             is CalculatorAction.ClearAll -> clearInput()
-            is CalculatorAction.MoveCursor -> moveCursor(action.nChars)
+            is CalculatorAction.MoveCursor -> edit { InputReducer.moveCursor(it, action.nChars) }
             is CalculatorAction.TraverseHistory -> traverseHistory(action.nEntries)
             is CalculatorAction.StoreAsVariable -> null
-            is CalculatorAction.InsertDecimalSymbol -> insertText(settings.value.getDecimalSeparatorString())
-            is CalculatorAction.InsertDivisionSymbol -> insertText(settings.value.getDivisionSignString())
-            is CalculatorAction.InsertMultiplicationSymbol -> insertText(settings.value.getMultiplicationSignString())
+            is CalculatorAction.InsertDecimalSymbol -> edit {
+                InputReducer.insert(it, settings.value.getDecimalSeparatorString())
+            }
+            is CalculatorAction.InsertDivisionSymbol -> edit {
+                InputReducer.insert(it, settings.value.getDivisionSignString(), selectionPolicy = SelectionPolicy.PARENTHESES)
+            }
+            is CalculatorAction.InsertMultiplicationSymbol -> edit {
+                InputReducer.insert(it, settings.value.getMultiplicationSignString(), selectionPolicy = SelectionPolicy.PARENTHESES)
+            }
             is CalculatorAction.AddCalculation -> insertCalculation(action.referenceId, action.direction)
             is CalculatorAction.DeleteCalculation -> deleteCalculation(action.id)
         }
@@ -386,16 +392,6 @@ class CalculatorViewModel @Inject constructor(
             _activeCalculationInput.update { it.copy(input = redoState, doAutocomplete = false) }
     }
 
-    fun moveCursor(chars: Int) {
-        val newCursorPosition =
-            (_activeCalculationInput.value.input.selection.end + chars).coerceIn(
-                0,
-                _activeCalculationInput.value.input.text.length
-            )
-
-        updateInput(_activeCalculationInput.value.input.copy(selection = TextRange(newCursorPosition)))
-    }
-
     fun updateInput(input: TextFieldValue, doAutocomplete: Boolean = false) {
         val textChanged = input.text != _activeCalculationInput.value.input.text
         if (textChanged)
@@ -426,7 +422,7 @@ class CalculatorViewModel @Inject constructor(
     fun clearInputSelection() {
         val input = _activeCalculationInput.value.input
         if (!input.selection.collapsed) {
-            updateInput(input.copy(selection = TextRange(input.selection.start)))
+            edit { InputReducer.collapseSelectionToStart(it) }
         }
     }
 
@@ -434,116 +430,18 @@ class CalculatorViewModel @Inject constructor(
         updateInput("")
     }
 
-    fun insertText(action: CalculatorAction.InsertText) {
-        val maxChars = _activeCalculationInput.value.input.text.length
-        val textBeforeSelection =
-            _activeCalculationInput.value.input.getTextBeforeSelection(maxChars)
-        val selectedText = _activeCalculationInput.value.input.getSelectedText()
-        val textAfterSelection =
-            _activeCalculationInput.value.input.getTextAfterSelection(maxChars)
-
-        with(action) {
-            if (selectedText.isNotEmpty()) {
-                val newText = when (selectionPolicy) {
-                    CalculatorAction.InsertText.SelectionPolicy.REPLACE -> "$textBeforeSelection$preCursorText$postCursorText$textAfterSelection"
-                    CalculatorAction.InsertText.SelectionPolicy.SURROUND -> "$textBeforeSelection$preCursorText$selectedText$postCursorText$textAfterSelection"
-                    CalculatorAction.InsertText.SelectionPolicy.PARENTHESES -> "$textBeforeSelection($selectedText)$preCursorText$postCursorText$textAfterSelection"
-                }
-
-                val newSelection = when (selectionPolicy) {
-                    CalculatorAction.InsertText.SelectionPolicy.REPLACE -> TextRange(
-                        textBeforeSelection.length + preCursorText.length
-                    )
-
-                    CalculatorAction.InsertText.SelectionPolicy.SURROUND -> TextRange(
-                        textBeforeSelection.length,
-                        newText.length - textAfterSelection.length
-                    )
-
-                    CalculatorAction.InsertText.SelectionPolicy.PARENTHESES -> TextRange(newText.length - postCursorText.length - textAfterSelection.length)
-                }
-
-                updateInput(
-                    TextFieldValue(
-                        text = newText,
-                        selection = newSelection
-                    )
-                )
-            } else {
-                updateInput(
-                    TextFieldValue(
-                        text = "$textBeforeSelection$preCursorText$postCursorText$textAfterSelection",
-                        selection = TextRange(textBeforeSelection.length + preCursorText.length)
-                    )
-                )
-            }
-        }
-    }
-
-    fun replaceRange(range: TextRange, preCursorText: String, postCursorText: String = "") {
-        val newText = _activeCalculationInput.value.input.text.replaceRange(
-            range.start,
-            range.end,
-            "$preCursorText$postCursorText"
-        )
-        val newCursorPosition = range.start + preCursorText.length
-
-        updateInput(
-            TextFieldValue(
-                text = newText,
-                selection = TextRange(newCursorPosition)
-            )
-        )
-    }
-
-    fun insertText(preCursorText: String, postCursorText: String = "") {
-        val maxChars = _activeCalculationInput.value.input.text.length
-        val textBeforeSelection =
-            _activeCalculationInput.value.input.getTextBeforeSelection(maxChars)
-        val textAfterSelection =
-            _activeCalculationInput.value.input.getTextAfterSelection(maxChars)
-        val newText = "$textBeforeSelection$preCursorText$postCursorText$textAfterSelection"
-        val newCursorPosition = textBeforeSelection.length + preCursorText.length
-
-        updateInput(
-            TextFieldValue(
-                text = newText,
-                selection = TextRange(newCursorPosition)
-            )
-        )
-    }
-
-    fun removeChars(nChars: Int) {
-        val maxChars = _activeCalculationInput.value.input.text.length
-        var textBeforeSelection =
-            _activeCalculationInput.value.input.getTextBeforeSelection(maxChars).text
-        var textAfterSelection =
-            _activeCalculationInput.value.input.getTextAfterSelection(maxChars).text
-
-        if (_activeCalculationInput.value.input.selection.length == 0) {
-            if (nChars > 0) {
-                textAfterSelection = textAfterSelection.drop(nChars.absoluteValue)
-            } else if (nChars < 0) {
-                textBeforeSelection = textBeforeSelection.dropLast(nChars.absoluteValue)
-            }
-        }
-
-        val newText = "$textBeforeSelection$textAfterSelection"
-        val newCursorPosition = textBeforeSelection.length
-
-        updateInput(
-            TextFieldValue(
-                text = newText,
-                selection = TextRange(newCursorPosition)
-            )
-        )
-    }
+    /** Applies a pure [InputReducer] transform to the current input via [updateInput]. */
+    private fun edit(transform: (TextFieldValue) -> TextFieldValue) =
+        updateInput(transform(_activeCalculationInput.value.input))
 
     fun acceptAutocomplete(autocompleteItem: AutocompleteItem) {
-        replaceRange(
-            activeCalculationData.value.autocompleteResult.contextRange,
-            autocompleteItem.typeBeforeCursor,
-            autocompleteItem.typeAfterCursor
-        )
+        edit {
+            InputReducer.replaceRange(
+                it,
+                activeCalculationData.value.autocompleteResult.contextRange,
+                autocompleteItem.typeBeforeCursor,
+                autocompleteItem.typeAfterCursor
+            )
+        }
     }
 }

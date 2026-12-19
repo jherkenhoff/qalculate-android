@@ -9,8 +9,6 @@ sealed interface CalculatorAction {
         val postCursorText: String = "",
         val selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE
     ) : CalculatorAction {
-        enum class SelectionPolicy{REPLACE, SURROUND, PARENTHESES}
-
         constructor(label: String, preCursorText: String, postCursorText: String = "", selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE)
                 : this(AnnotatedString(label), preCursorText, postCursorText, selectionPolicy)
 
