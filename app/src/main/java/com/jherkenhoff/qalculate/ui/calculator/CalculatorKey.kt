@@ -1,7 +1,7 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,8 +45,9 @@ fun CalculatorKey(
     onClick: () -> Unit,
     colors: KeyColors,
     modifier: Modifier = Modifier,
-    shiftLabel: String? = null,
+    shiftLabel: AnnotatedString? = null,
     contentDescription: String? = null,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -70,12 +72,13 @@ fun CalculatorKey(
                 .offset(y = if (pressed) 1.dp else 0.dp)
                 .keySurface(container, KeyShape)
                 .clip(KeyShape)
-                .clickable(
+                .combinedClickable(
                     interactionSource = interaction,
                     indication = null,        // the darkening above is the feedback
                     role = Role.Button,
                     onClickLabel = contentDescription,
                     onClick = onClick,
+                    onLongClick = onLongClick,
                 ),
             contentAlignment = Alignment.Center,
         ) { content() }
@@ -89,7 +92,7 @@ fun CalculatorKey(
     onClick: () -> Unit,
     colors: KeyColors,
     modifier: Modifier = Modifier,
-    shiftLabel: String? = null,
+    shiftLabel: AnnotatedString? = null,
 ) = CalculatorKey(onClick, colors, modifier, shiftLabel, contentDescription = null) {
     Text(
         text = text,
@@ -116,9 +119,9 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         modifier = Modifier.background(c.panel).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        CalculatorKey("7", {}, c.number, Modifier.weight(1f), shiftLabel = "CPLX")
-        CalculatorKey("×", {}, c.operator, Modifier.weight(1f), shiftLabel = "►BIN")
-        CalculatorKey("sin", {}, c.function, Modifier.weight(1f), shiftLabel = "sin⁻¹")
-        CalculatorKey("✓", {}, c.equals, Modifier.weight(1f), shiftLabel = "=,<,>")
+        CalculatorKey("7", {}, c.number, Modifier.weight(1f), shiftLabel = AnnotatedString("CPLX"))
+        CalculatorKey("×", {}, c.operator, Modifier.weight(1f), shiftLabel = AnnotatedString("►BIN"))
+        CalculatorKey("sin", {}, c.function, Modifier.weight(1f), shiftLabel = AnnotatedString("sin⁻¹"))
+        CalculatorKey("✓", {}, c.equals, Modifier.weight(1f), shiftLabel = AnnotatedString("=,<,>"))
     }
 }

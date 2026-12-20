@@ -264,14 +264,9 @@ object KeyLibrary {
         role= KeyRole.OPERATOR
     )
 
-    val VARIABLE_SELECTOR = CalcKey.Selector(
-        listOf(
-            CalculatorAction.InsertText(label="X", preCursorText = "x"),
-            CalculatorAction.InsertText(label="Y", preCursorText = "y"),
-            CalculatorAction.InsertText(label="Z", preCursorText = "z"),
-        ),
-        0,
-        role= KeyRole.OPERATOR
+    val VARIABLE_SELECTOR = CalcKey.Default(
+        clickAction = CalculatorAction.InsertText(label="X", preCursorText = "x"),
+        role = KeyRole.OPERATOR
     )
 
     val SI_UNITS = CalcKey.Selector(

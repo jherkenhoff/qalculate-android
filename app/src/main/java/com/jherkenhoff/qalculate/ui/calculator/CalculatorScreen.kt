@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
@@ -164,12 +165,6 @@ fun CalculatorScreenContent(
 
     val calculationListState = rememberCalculationListState()
 
-    val keypadBottomExtraPadding by animateDpAsState(if (WindowInsets.isImeVisible)
-            6.dp
-        else
-            0.dp
-    )
-
     val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings) }
 
     LaunchedEffect(activeCalculationData.id) {
@@ -203,95 +198,50 @@ fun CalculatorScreenContent(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
+                .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-
-            TabPanel(
-                tabItems = keypads.map {
-                    Pair(it.icon, it.name)
-                },
-                activeTabItemIndex = activeKeypadIndex,
-                collapse = internalAutocompleteResult.items.isNotEmpty(),
-                onTabClicked = onActiveKeypadIndexChanged,
-                trailingContent = {
-                    AuxiliaryBar(
-                        internalAutocompleteResult,
-                        auxiliaryActions = listOf(
-                            CalculatorAction.MoveCursor(-1),
-                            CalculatorAction.MoveCursor(+1),
-                            CalculatorAction.TraverseHistory(-1),
-                            CalculatorAction.TraverseHistory(+1),
-                        ),
-                        calcActionLabelMapper = CalcActionLabelMapper(settings),
-                        isCalculationSnapped = !calculationListState.isFreeScrolling,
-                        onAction = onAction,
-                        onAutocompleteClick = onAutocompleteClick,
-                        onAutocompleteDismiss = { autocompleteDismissed = true },
-                        onScrollToActiveCalculationClick = {
-                            scope.launch {
-                                calculationListState.animateScrollToActiveCalculation()
-                            }
-                        },
-                        onScrollToLastCalculationClick = {
-                            scope.launch {
-                                onActiveCalculationChanged(calculationListData.items.last().id)
-                                calculationListState.animateScrollToLastCalculation()
-                            }
-                        },
-                    )
-                },
-                topContent = { padding ->
-                    val fadeHeightPx = padding.toFloatPx()
-
-                    CalculationList(
-                        calculationListData = calculationListData,
-                        calculationListState = calculationListState,
-                        isModalDrawerOpen = isModalDrawerOpen,
-                        activeCalculationInput = activeCalculationData.input,
-                        activeCalculationParsed = activeCalculationData.parsed,
-                        activeCalculationResult = activeCalculationData.result,
-                        padding = padding,
-                        interceptKeyboard = !keypads[activeKeypadIndex].imeEnabled,
-                        settings = settings,
-                        onSettingsChanged = onSettingsChanged,
-                        onActiveCalculationChanged = onActiveCalculationChanged,
-                        onActiveCalculationInputChange = onInputFieldValueChange,
-                        onCalculationDragged = onCalculationReorder,
-                        onCalculationDragStopped = onCalculationReorderFinished,
-                        onAction = onAction,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 6.dp)
-                            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                            .drawWithContent {
-                                drawContent()
-                                drawRect(
-                                    brush = Brush.verticalGradient(
-                                        0f to Color.White,
-                                        1f to Color.Transparent,
-                                        startY = size.height - fadeHeightPx,
-                                        endY = size.height
-                                    ), blendMode = BlendMode.DstIn
-                                )
-                            },
-                    )
-                },
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) {
-                Column {
-                    AnimatedVisibility(keypadVisible) {
-                        Keypad(
-                            keypads[activeKeypadIndex].sections,
-                            calcActionLabelMapper,
-                            onKeyAction = onAction,
-                            modifier = Modifier.padding(
-                                top = 6.dp,
-                                bottom = WindowInsets.safeContent.getBottom(localDensity).toDp() + keypadBottomExtraPadding
-                            )
+            CalculationList(
+                calculationListData = calculationListData,
+                calculationListState = calculationListState,
+                isModalDrawerOpen = isModalDrawerOpen,
+                activeCalculationInput = activeCalculationData.input,
+                activeCalculationParsed = activeCalculationData.parsed,
+                activeCalculationResult = activeCalculationData.result,
+                interceptKeyboard = !keypads[activeKeypadIndex].imeEnabled,
+                settings = settings,
+                onSettingsChanged = onSettingsChanged,
+                onActiveCalculationChanged = onActiveCalculationChanged,
+                onActiveCalculationInputChange = onInputFieldValueChange,
+                onCalculationDragged = onCalculationReorder,
+                onCalculationDragStopped = onCalculationReorderFinished,
+                onAction = onAction,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 6.dp)
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                0f to Color.White,
+                                1f to Color.Transparent,
+                                startY = size.height - 40,
+                                endY = size.height
+                            ), blendMode = BlendMode.DstIn
                         )
-                    }
-                }
-            }
+                    },
+            )
+            Keypad(
+                keypads[activeKeypadIndex].sections,
+                calcActionLabelMapper,
+                onKeyAction = onAction,
+                modifier = Modifier
+                    .padding(
+                        top = 6.dp,
+                        bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
+                    )
+            )
         }
     }
 }

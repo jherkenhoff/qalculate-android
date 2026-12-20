@@ -128,14 +128,14 @@ val keypads = listOf(
     KeypadDefinition(
         name = "Basic",
         icon = Icons.Default.Calculate,
-        sections = listOf(basicKeypadSectionExtended, basicKeypadSectionNumpad),
+        sections = listOf(basicKeypadSectionExtended.copy(aspectRatio = 0.8f), basicKeypadSectionNumpad),
         imeEnabled = false
     ),
     KeypadDefinition(
         name = "Advanced",
         icon = Icons.Default.Science,
         sections = listOf(
-            secondaryKeypadSection.copy(aspectRatio = 0.5f),
+            secondaryKeypadSection.copy(aspectRatio = 0.9f),
             primaryKeypadSection.copy(aspectRatio = 0.9f)
         ),
         imeEnabled = false
