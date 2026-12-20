@@ -2,10 +2,26 @@ package com.jherkenhoff.qalculate.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Palette derived from the Qalculate! icon (magenta gradient #D4279F -> #FA3DA3 plus greys).
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Magenta / pink
+val Magenta500 = Color(0xFFFA3DA3)      // icon gradient (light end) - equals key, primary
+val Magenta600 = Color(0xFFD4279F)      // icon gradient (dark end)
+val Magenta700 = Color(0xFFB01F86)      // result text on light display
+val Magenta800 = Color(0xFFA31D7C)      // memory / conversion keys
+val Magenta900 = Color(0xFF8A1668)      // shift labels on the light theme
+val Pink200 = Color(0xFFFFC2E3)         // shift key, shift labels on the dark theme
+val Pink100 = Color(0xFFFFE3F3)
+
+// Greys (icon greys: #4D4D4D, #CDCDCD, #F2F2F2)
+val Grey950 = Color(0xFF1A1A1A)
+val Grey900 = Color(0xFF262626)
+val Grey850 = Color(0xFF2E2E2E)
+val Grey800 = Color(0xFF4D4D4D)
+val Grey750 = Color(0xFF5A5A5A)
+val Grey700 = Color(0xFF666666)
+val Grey300 = Color(0xFFCDCDCD)
+val Grey250 = Color(0xFFD9D9D9)
+val Grey100 = Color(0xFFF5F5F5)
+val Grey50 = Color(0xFFF2F2F2)
+val White = Color(0xFFFFFFFF)

@@ -25,7 +25,7 @@ fun QalculateApp() {
 
     val calculatorViewModel: CalculatorViewModel = hiltViewModel()
 
-    QalculateTheme(dynamicColor = true) {
+    QalculateTheme() {
         val navController = rememberNavController()
 
         val coroutineScope = rememberCoroutineScope()
