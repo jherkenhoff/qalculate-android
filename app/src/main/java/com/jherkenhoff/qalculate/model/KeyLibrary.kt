@@ -71,7 +71,7 @@ object KeyLibrary {
     val FUNCTION_LN = CalcKey.Default(
         clickAction = CalculatorAction.InsertText.function("ln"),
         longClickAction = CalculatorAction.InsertText.function("log"),
-        role = KeyRole.OPERATOR
+        role = KeyRole.FUNCTION
     )
 
     val BRACKET_OPEN = CalcKey.Default(
@@ -115,7 +115,7 @@ object KeyLibrary {
     )
     val OPERATOR_SQRT = CalcKey.Default(
         clickAction = CalculatorAction.InsertText.function("√", "sqrt"),
-        role = KeyRole.OPERATOR
+        role = KeyRole.FUNCTION
     )
 
     val OPERATOR_PLUS_MINUS = CalcKey.Default(
@@ -140,17 +140,17 @@ object KeyLibrary {
     val RETURN = CalcKey.Default(
         clickAction = CalculatorAction.SubmitCalculation,
         longClickAction = CalculatorAction.InsertText("ans"),
-        role = KeyRole.SYSTEM
+        role = KeyRole.PRIMARY
     )
-    val BACKSPACE = CalcKey.Default(clickAction = CalculatorAction.DeleteChars(-1), role = KeyRole.SYSTEM)
-    val CLEAR_ALL = CalcKey.Default(clickAction = CalculatorAction.ClearAll, role = KeyRole.SYSTEM)
+    val BACKSPACE = CalcKey.Default(clickAction = CalculatorAction.DeleteChars(-1), role = KeyRole.DESTRUCTIVE)
+    val CLEAR_ALL = CalcKey.Default(clickAction = CalculatorAction.ClearAll, role = KeyRole.DESTRUCTIVE)
 
-    val FUNCTION_INTEGRAL = CalcKey.Default(clickAction = CalculatorAction.InsertText.function("∫", "integral"), role = KeyRole.OPERATOR)
-    val FUNCTION_DIFFERENTIAL = CalcKey.Default(clickAction = CalculatorAction.InsertText.function("dx", "diff"), role = KeyRole.OPERATOR)
+    val FUNCTION_INTEGRAL = CalcKey.Default(clickAction = CalculatorAction.InsertText.function("∫", "integral"), role = KeyRole.FUNCTION)
+    val FUNCTION_DIFFERENTIAL = CalcKey.Default(clickAction = CalculatorAction.InsertText.function("dx", "diff"), role = KeyRole.FUNCTION)
     val FUNCTION_SUM = CalcKey.Default(
         clickAction = CalculatorAction.InsertText.function("Σ", "sum"),
         longClickAction = CalculatorAction.InsertText.function("Π", "product"),
-        role = KeyRole.OPERATOR
+        role = KeyRole.FUNCTION
     )
     val NUMBER_INFINITY = CalcKey.Default(
         clickAction = CalculatorAction.InsertText("∞"),
@@ -201,17 +201,17 @@ object KeyLibrary {
     val FUNCTION_SIN = CalcKey.Default(
         clickAction = CalculatorAction.InsertText.function("sin"),
         longClickAction = CalculatorAction.InsertText.function(superscriptSymbol("sin", "-1"), "asin"),
-        role = KeyRole.OPERATOR
+        role = KeyRole.FUNCTION
     )
     val FUNCTION_COS = CalcKey.Default(
         clickAction = CalculatorAction.InsertText.function("cos"),
         longClickAction = CalculatorAction.InsertText.function(superscriptSymbol("cos", "-1"), "acos"),
-        role = KeyRole.OPERATOR
+        role = KeyRole.FUNCTION
     )
     val FUNCTION_TAN = CalcKey.Default(
         clickAction = CalculatorAction.InsertText.function("tan"),
         longClickAction = CalculatorAction.InsertText.function(superscriptSymbol("tan", "-1"), "atan"),
-        role = KeyRole.OPERATOR
+        role = KeyRole.FUNCTION
     )
 
     val calcKeySiLength = CalcKey.Selector(

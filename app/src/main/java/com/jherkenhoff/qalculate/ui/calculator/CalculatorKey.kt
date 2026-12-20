@@ -68,7 +68,7 @@ fun CalculatorKey(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 46.dp)
+                .heightIn(min = 46.dp, max = 64.dp)
                 .offset(y = if (pressed) 1.dp else 0.dp)
                 .keySurface(container, KeyShape)
                 .clip(KeyShape)
@@ -104,11 +104,11 @@ fun CalculatorKey(
 }
 
 
-@Preview(name = "Keys – dark", widthDp = 230, heightDp = 100)
+@Preview(name = "Keys – dark", widthDp = 500, heightDp = 100)
 @Composable
 private fun CalculatorKeyDarkPreview() = KeyPreviewRow(darkTheme = true)
 
-@Preview(name = "Keys – light", widthDp = 230, heightDp = 100)
+@Preview(name = "Keys – light", widthDp = 500, heightDp = 100)
 @Composable
 private fun CalculatorKeyLightPreview() = KeyPreviewRow(darkTheme = false)
 
@@ -117,7 +117,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
     val c = CalculatorTheme.colors
     Row(
         modifier = Modifier.background(c.panel).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CalculatorKey("7", {}, c.number, Modifier.weight(1f), shiftLabel = AnnotatedString("CPLX"))
         CalculatorKey("×", {}, c.operator, Modifier.weight(1f), shiftLabel = AnnotatedString("►BIN"))

@@ -192,14 +192,13 @@ fun CalculatorScreenContent(
                     titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
-        }
+        },
     ) {
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             CalculationList(
                 calculationListData = calculationListData,
@@ -238,7 +237,6 @@ fun CalculatorScreenContent(
                 onKeyAction = onAction,
                 modifier = Modifier
                     .padding(
-                        top = 6.dp,
                         bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
                     )
             )

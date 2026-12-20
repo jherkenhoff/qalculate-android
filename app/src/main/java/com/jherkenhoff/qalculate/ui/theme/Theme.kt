@@ -12,14 +12,19 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,11 +57,12 @@ data class CalculatorColors(
     // Secondary (shift) function labels printed above the keys
     val shiftLabel: Color,
     // 3D bevel
+    // 3D bevel
     val bevelHighlight: Color, // light edge on top
     val bevelShadow: Color,    // dark edge on the bottom
     val dropShadow: Color,
+    val keyOutline: Color,     // thin ring around each key, like a cutout in the housing
 )
-
 val DarkCalculatorColors = CalculatorColors(
     panel = Grey850,
     display = Grey50,
@@ -77,6 +83,7 @@ val DarkCalculatorColors = CalculatorColors(
     bevelHighlight = White.copy(alpha = 0.32f),
     bevelShadow = Color.Black.copy(alpha = 0.55f),
     dropShadow = Color.Black.copy(alpha = 0.50f),
+    keyOutline = Color.Black.copy(alpha = 0.45f),
 )
 
 val LightCalculatorColors = CalculatorColors(
@@ -98,7 +105,8 @@ val LightCalculatorColors = CalculatorColors(
     shiftLabel = Magenta900,
     bevelHighlight = White.copy(alpha = 0.90f),
     bevelShadow = Color.Black.copy(alpha = 0.28f),
-    dropShadow = Color.Black.copy(alpha = 0.25f),
+    dropShadow = Color.Black.copy(alpha = 0.20f),
+    keyOutline = Color.Black.copy(alpha = 0.22f),
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -159,23 +167,38 @@ fun QalculateTheme(
 }
 
 
-/** Light edge on top, dark edge on the bottom, drawn inside [shape]. */
+/**
+ * Light edge on top, dark edge on the bottom, following the key's rounded shape.
+ *
+ * Each edge is the key shape minus a copy of itself shifted by the edge width
+ * (like a CSS inset shadow), so it forms a crescent that tapers out around the corners
+ * instead of a straight band clipped to the shape.
+ */
 fun Modifier.bevel(
     shape: Shape,
     highlight: Color,
     shadow: Color,
     top: Dp = 2.dp,
     bottom: Dp = 3.dp,
-): Modifier = drawWithContent {
-    drawContent()
-    val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithContent)) }
-    clipPath(path) {
-        drawRect(highlight, Offset.Zero, Size(size.width, top.toPx()))
-        drawRect(shadow, Offset(0f, size.height - bottom.toPx()), Size(size.width, bottom.toPx()))
+): Modifier = drawWithCache {
+    val base = Path().apply {
+        addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache))
+    }
+    fun shifted(dy: Float) = Path().apply { addPath(base, Offset(0f, dy)) }
+    val lit = Path.combine(PathOperation.Difference, base, shifted(top.toPx()))
+    val dark = Path.combine(PathOperation.Difference, base, shifted(-bottom.toPx()))
+    onDrawWithContent {
+        drawContent()
+        drawPath(dark, shadow)
+        drawPath(lit, highlight)
     }
 }
 
-/** Fill + drop shadow + bevel for one calculator key. Apply before clickable/padding. */
+/**
+ * One calculator key surface: drop shadow, thin outline ring, fill and bevel.
+ * The ring is drawn just outside the key's bounds (1dp), so it looks like the key
+ * sits in a cutout. Apply before clickable/padding.
+ */
 @Composable
 fun Modifier.keySurface(
     color: Color,
@@ -183,7 +206,18 @@ fun Modifier.keySurface(
 ): Modifier {
     val c = CalculatorTheme.colors
     return this
-        .shadow(2.dp, shape, ambientColor = c.dropShadow, spotColor = c.dropShadow)
+        .shadow(2.dp, shape, clip = false, ambientColor = c.dropShadow, spotColor = c.dropShadow)
+        .outlineRing(shape, c.keyOutline)
         .background(color, shape)
         .bevel(shape, c.bevelHighlight, c.bevelShadow)
+}
+
+/** Draws a ring of [width] outside [shape]. The key fill drawn afterward covers the inner half. */
+private fun Modifier.outlineRing(shape: Shape, color: Color, width: Dp = 1.dp): Modifier = drawBehind {
+    // A stroke is centered on the edge, so draw 2x the width: the inner half is hidden by the fill.
+    drawOutline(
+        outline = shape.createOutline(size, layoutDirection, this),
+        color = color,
+        style = Stroke(width = width.toPx() * 2),
+    )
 }

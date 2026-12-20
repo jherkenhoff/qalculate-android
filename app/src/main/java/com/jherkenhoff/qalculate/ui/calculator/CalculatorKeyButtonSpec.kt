@@ -3,7 +3,7 @@ package com.jherkenhoff.qalculate.ui.calculator
 import com.jherkenhoff.qalculate.model.CalculatorAction
 
 enum class KeyRole {
-    OPERATOR, NUMBER, SYSTEM
+    NUMBER, OPERATOR, FUNCTION, DESTRUCTIVE, PRIMARY
 }
 
 sealed class CalculatorKeyButtonSpec {

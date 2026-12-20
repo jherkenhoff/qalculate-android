@@ -1,7 +1,7 @@
 package com.jherkenhoff.qalculate.model
 
 enum class KeyRole {
-    OPERATOR, NUMBER, SYSTEM
+    NUMBER, OPERATOR, FUNCTION, DESTRUCTIVE, PRIMARY
 }
 
 sealed class CalcKey {

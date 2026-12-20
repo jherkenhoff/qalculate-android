@@ -88,13 +88,17 @@ fun CalculatorKeyButton(
     val containerColor = when (calcKey.role) {
         KeyRole.NUMBER -> MaterialTheme.colorScheme.surfaceContainerHigh
         KeyRole.OPERATOR -> MaterialTheme.colorScheme.surfaceContainerHighest
-        KeyRole.SYSTEM -> MaterialTheme.colorScheme.secondaryContainer
+        KeyRole.FUNCTION -> MaterialTheme.colorScheme.surfaceContainerHighest
+        KeyRole.DESTRUCTIVE -> MaterialTheme.colorScheme.secondaryContainer
+        KeyRole.PRIMARY -> MaterialTheme.colorScheme.primaryContainer
     }
 
     val labelColor = when (calcKey.role) {
         KeyRole.NUMBER -> MaterialTheme.colorScheme.onSurface
         KeyRole.OPERATOR -> MaterialTheme.colorScheme.onSurface
-        KeyRole.SYSTEM -> MaterialTheme.colorScheme.onSecondaryContainer
+        KeyRole.FUNCTION -> MaterialTheme.colorScheme.onSurface
+        KeyRole.DESTRUCTIVE -> MaterialTheme.colorScheme.onSecondaryContainer
+        KeyRole.PRIMARY -> MaterialTheme.colorScheme.onPrimaryContainer
     }
 
     when (calcKey) {

@@ -59,7 +59,7 @@ fun Keypad(
                 keypad.rows,
                 keypad.cols,
                 items,
-                horizontalSpacing = 3.dp,
+                horizontalSpacing = 8.dp,
                 verticalSpacing = 3.dp,
                 aspectRatio = keypad.aspectRatio,
                 modifier = Modifier.fillMaxWidth()
@@ -132,7 +132,9 @@ private fun KeypadKey(
 private fun CalculatorColors.colorsFor(role: KeyRole): KeyColors = when (role) {
     KeyRole.NUMBER -> number
     KeyRole.OPERATOR -> operator
-    KeyRole.SYSTEM -> control
+    KeyRole.FUNCTION -> function
+    KeyRole.DESTRUCTIVE -> control
+    KeyRole.PRIMARY -> equals
 }
 
 @Preview
