@@ -88,9 +88,7 @@ fun CalculatorScreen(
         onSettingsClick = openSettings,
         onAutocompleteClick = viewModel::acceptAutocomplete,
         onActiveKeypadIndexChanged = viewModel::setActiveKeypadIndex,
-        onActiveCalculationChanged = viewModel::loadCalculationFromHistory,
-        onCalculationReorder = viewModel::reorderCalculation,
-        onCalculationReorderFinished = viewModel::persistCalculationOrder
+        onActiveCalculationChanged = viewModel::loadCalculationFromHistory
     )
 }
 
@@ -125,9 +123,7 @@ fun CalculatorScreenContent(
     onMenuClick: () -> Unit = {  },
     onSettingsClick: () -> Unit = {  },
     onActiveKeypadIndexChanged: (Int) -> Unit = {},
-    onActiveCalculationChanged: (Long) -> Unit = {},
-    onCalculationReorder: (Int, Int) -> Unit = {_, _, ->},
-    onCalculationReorderFinished: () -> Unit = {}
+    onActiveCalculationChanged: (Long) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     val localDensity = LocalDensity.current

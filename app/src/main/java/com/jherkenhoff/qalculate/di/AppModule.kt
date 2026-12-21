@@ -61,8 +61,8 @@ class AppModule {
 
     @Provides
     @Singleton
-    fun provideCalculationListRepository(db: QalculateDatabase, dao: CalculationHistoryItemDao): CalculationListRepository {
-        return CalculationListRepository(db, dao)
+    fun provideCalculationListRepository(dao: CalculationHistoryItemDao): CalculationListRepository {
+        return CalculationListRepository(dao)
     }
 
     @Provides

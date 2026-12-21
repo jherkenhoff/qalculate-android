@@ -62,11 +62,9 @@ class CalculatorViewModel @Inject constructor(
     private val calculatorRepository: CalculatorRepository
 ) : ViewModel() {
 
-    private val _calculationDragOrder = MutableStateFlow<List<Long>?>(null)
-
     private val _activeCalculationInput = MutableStateFlow(ActiveCalculationInput(TextFieldValue(), false))
 
-    val persistentCalculationList = calculationListRepository.allItemsSorted().stateIn(
+    val persistentCalculationList = calculationListRepository.allItems().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
@@ -106,18 +104,11 @@ class CalculatorViewModel @Inject constructor(
 
     val calculationListData = combine(
         persistentCalculationList,
-        _calculationDragOrder,
         _calculationExecutionOrder
-    ) { calculations, displayOrder, executionOrder ->
-
-        val sortedCalculations = if (displayOrder == null) {
-            calculations
-        } else {
-            displayOrder.mapNotNull { id -> calculations.find { it.id == id } }
-        }
+    ) { calculations, executionOrder ->
 
         CalculationListData(
-            items = sortedCalculations.map { calculation ->
+            items = calculations.map { calculation ->
                 CalculationItem(
                     id = calculation.id,
                     input = calculation.input,
@@ -199,7 +190,6 @@ class CalculatorViewModel @Inject constructor(
         viewModelScope.launch {
             val newId = calculationListRepository.addItem(
                 CalculationHistoryItemData(
-                    sortIndex = (persistentCalculationList.value.lastOrNull()?.sortIndex ?: 0.0) + 1.0,
                     input = inputText,
                     parsed = activeCalculationData.value.parsed,
                     result = activeCalculationData.value.result,
@@ -212,25 +202,6 @@ class CalculatorViewModel @Inject constructor(
         }
 
         resetActiveCalculation()
-    }
-
-    fun reorderCalculation(fromIdx: Int, toIdx: Int) {
-        val currentOrder = _calculationDragOrder.value?: persistentCalculationList.value.map { it.id }
-
-        _calculationDragOrder.update {
-            currentOrder.toMutableList().apply {
-                add(toIdx, removeAt(fromIdx))
-            }
-        }
-    }
-
-    fun persistCalculationOrder() {
-        _calculationDragOrder.value?.let {
-            viewModelScope.launch {
-                calculationListRepository.updateSortIndex(it)
-                _calculationDragOrder.update { null }
-            }
-        }
     }
 
     fun deleteCalculation(id: Long) {
