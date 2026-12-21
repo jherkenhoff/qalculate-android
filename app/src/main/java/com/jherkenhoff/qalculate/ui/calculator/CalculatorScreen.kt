@@ -180,6 +180,7 @@ fun CalculatorScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 8.dp)
     ) {
         /*
@@ -245,7 +246,7 @@ fun CalculatorScreenContent(
                 .padding(vertical = 6.dp),
         )
         Keypad(
-            keypads[activeKeypadIndex].rows,
+            keypads[activeKeypadIndex].sections,
             calcActionLabelMapper,
             onKeyAction = onAction,
             modifier = Modifier

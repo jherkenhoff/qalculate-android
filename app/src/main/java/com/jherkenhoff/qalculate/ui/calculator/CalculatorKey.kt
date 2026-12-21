@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -69,7 +73,7 @@ fun CalculatorKey(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .heightIn(min = 48.dp)
                 .offset(y = if (pressed) 1.dp else 0.dp)
                 .keySurface(container, KeyShape)
                 .clip(KeyShape)
@@ -105,7 +109,41 @@ fun CalculatorKey(
 }
 
 
-@Preview(name = "Keys – dark", widthDp = 500, heightDp = 300)
+@Composable
+fun KeyLabel(
+    label: CalculatorKeyButtonActionLabel?,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    style: TextStyle = MaterialTheme.typography.labelLarge,
+    modifier: Modifier = Modifier
+) {
+    when (label) {
+        null ->
+            Box(
+                modifier
+                    .padding(2.dp)
+                    .size(3.dp)
+                    .background(MaterialTheme.colorScheme.secondary, CircleShape)
+            )
+
+        is CalculatorKeyButtonActionLabel.Text ->
+            Text(
+                text = label.text,
+                color = color,
+                style = style,
+                modifier = modifier.padding(4.dp, 0.dp)
+            )
+
+        is CalculatorKeyButtonActionLabel.Icon ->
+            Icon(
+                label.icon,
+                label.description,
+                tint = color,
+                modifier = modifier.padding(2.dp).size(style.fontSize.toDp())
+            )
+    }
+}
+
+@Preview(name = "Keys – dark", widthDp = 500)
 @Composable
 private fun CalculatorKeyDarkPreview() = KeyPreviewRow(darkTheme = true)
 

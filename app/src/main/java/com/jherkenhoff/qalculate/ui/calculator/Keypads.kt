@@ -4,12 +4,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Science
-import com.jherkenhoff.qalculate.model.CalcKey
+import com.jherkenhoff.qalculate.model.Key
 import com.jherkenhoff.qalculate.model.KeyLibrary
 import com.jherkenhoff.qalculate.model.KeypadDefinition
 import com.jherkenhoff.qalculate.model.KeypadKeySpec
+import com.jherkenhoff.qalculate.model.KeypadSection
 
-private fun key(key: CalcKey, columnSpan: Int = 1) = KeypadKeySpec(key, columnSpan)
+private fun key(key: Key, columnSpan: Int = 1) = KeypadKeySpec(key, columnSpan)
 
 private val basicKeypadExtendedRows = listOf(
     listOf(
@@ -56,7 +57,8 @@ private val basicKeypadNumpadRows = listOf(
         key(KeyLibrary.NUMBER_0),
         key(KeyLibrary.NUMBER_DECIMAL),
         key(KeyLibrary.OPERATOR_E),
-        key(KeyLibrary.RETURN, columnSpan = 2),
+        key(KeyLibrary.OPERATOR_PLUS_MINUS),
+        key(KeyLibrary.RETURN),
     ),
 )
 
@@ -94,7 +96,8 @@ private val primaryKeypadRows = listOf(
         key(KeyLibrary.NUMBER_0),
         key(KeyLibrary.NUMBER_DECIMAL),
         key(KeyLibrary.OPERATOR_E),
-        key(KeyLibrary.RETURN, columnSpan = 2),
+        key(KeyLibrary.OPERATOR_PLUS_MINUS),
+        key(KeyLibrary.RETURN),
     ),
 )
 
@@ -103,15 +106,12 @@ private val secondaryKeypadRows = listOf(
         key(KeyLibrary.VARIABLE_X),
         key(KeyLibrary.VARIABLE_Y),
         key(KeyLibrary.VARIABLE_Z),
-        key(KeyLibrary.SI_PREFIX),
-        key(KeyLibrary.SI_UNITS),
     ),
     listOf(
         key(KeyLibrary.FUNCTION_INTEGRAL),
         key(KeyLibrary.FUNCTION_DIFFERENTIAL),
         key(KeyLibrary.FUNCTION_SUM),
         key(KeyLibrary.NUMBER_IMAGINARY),
-        key(KeyLibrary.OPERATOR_COMPLEX),
     ),
     listOf(
         key(KeyLibrary.FUNCTION_SIN),
@@ -122,23 +122,34 @@ private val secondaryKeypadRows = listOf(
     ),
 )
 
+// Function keys get a slightly smaller height than the number keys.
+private val functionSectionWeight = 0.8f
+
 val keypads = listOf(
     KeypadDefinition(
         name = "Basic",
         icon = Icons.Default.Calculate,
-        rows = basicKeypadExtendedRows + basicKeypadNumpadRows,
+        sections = listOf(
+            KeypadSection(rows = basicKeypadExtendedRows, weight = functionSectionWeight),
+            KeypadSection(rows = basicKeypadNumpadRows),
+        ),
         imeEnabled = false
     ),
     KeypadDefinition(
         name = "Advanced",
         icon = Icons.Default.Science,
-        rows = secondaryKeypadRows + primaryKeypadRows,
+        sections = listOf(
+            KeypadSection(rows = secondaryKeypadRows, weight = functionSectionWeight),
+            KeypadSection(rows = primaryKeypadRows),
+        ),
         imeEnabled = false
     ),
     KeypadDefinition(
         name = "Keyboard",
         icon = Icons.Default.Keyboard,
-        rows = primaryKeypadRows,
+        sections = listOf(
+            KeypadSection(rows = primaryKeypadRows),
+        ),
         imeEnabled = true
     ),
 )

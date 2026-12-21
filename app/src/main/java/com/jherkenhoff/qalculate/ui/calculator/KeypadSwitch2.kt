@@ -195,13 +195,13 @@ private fun DefaultPreview() {
             KeypadDefinition(
                 name = "Basic",
                 icon = Icons.Default.Calculate,
-                rows = emptyList(),
+                sections = emptyList(),
                 imeEnabled = false
             ),
             KeypadDefinition(
                 name = "Advanced",
                 icon = Icons.Default.Science,
-                rows = emptyList(),
+                sections = emptyList(),
                 imeEnabled = false
             ),
         ),
