@@ -10,7 +10,7 @@ enum class KeyRole {
  * [action] is the primary (click) action, [shiftAction] is the secondary
  * (long-click) action. [role] determines the key's visual style.
  */
-data class Key(
+data class KeySpec(
     val action: CalculatorAction,
     val shiftAction: CalculatorAction? = null,
     val role: KeyRole = KeyRole.NUMBER

@@ -1,7 +1,5 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
@@ -17,8 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.Key
-import com.jherkenhoff.qalculate.model.KeypadKeySpec
+import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSection
 import com.jherkenhoff.qalculate.model.KeyRole
 import com.jherkenhoff.qalculate.model.Settings
@@ -57,10 +54,10 @@ fun Keypad(
         content = {
             sections.forEach { section ->
                 section.rows.forEach { row ->
-                    row.forEach { spec ->
-                        key(spec.key.hashCode()) {
+                    row.forEach { keyItem ->
+                        key(keyItem.hashCode()) {
                             KeypadKey(
-                                key = spec.key,
+                                key = keyItem,
                                 calcActionLabelMapper = calcActionLabelMapper,
                                 keyColors = keyColors,
                                 haptics = haptics,
@@ -78,7 +75,7 @@ fun Keypad(
         val defaultRowHeight = defaultKeyHeight.roundToPx()
 
         val sectionRows = sections.map {
-            it.rows.filter { row -> row.sumOf { s -> s.columnSpan } > 0 }
+            it.rows.filter { it.isNotEmpty() }
         }
         val totalRows = sectionRows.sumOf { it.size }
 
@@ -105,18 +102,16 @@ fun Keypad(
                 .roundToInt().coerceAtLeast(0)
 
             rows.forEach { row ->
-                val cols = row.sumOf { s -> s.columnSpan }
-                val cellWidth = (totalWidth - hSpace * (cols - 1)) / cols
+                val cellWidth = (totalWidth - hSpace * (row.size - 1)) / row.size
 
                 var column = 0
-                row.forEach { spec ->
-                    val width = cellWidth * spec.columnSpan + hSpace * (spec.columnSpan - 1)
+                row.forEach {
                     val placeable = measurables[child].measure(
-                        Constraints(width, width, rowHeight, rowHeight)
+                        Constraints(cellWidth, cellWidth, rowHeight, rowHeight)
                     )
                     placeables.add(placeable)
                     offsets.add(intArrayOf(column * (cellWidth + hSpace), y))
-                    column += spec.columnSpan
+                    column++
                     child++
                 }
                 y += rowHeight + vSpace
@@ -134,12 +129,12 @@ fun Keypad(
 /**
  * Renders a single key of the keypad.
  *
- * The key's [Key.shiftAction] (shift) function is printed above the key and
+ * The key's [KeySpec.shiftAction] (shift) function is printed above the key and
  * fired on long press.
  */
 @Composable
 private fun KeypadKey(
-    key: Key,
+    key: KeySpec,
     calcActionLabelMapper: CalcActionLabelMapper,
     keyColors: CalculatorColors,
     haptics: HapticFeedback,

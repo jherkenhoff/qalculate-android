@@ -4,121 +4,118 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Science
-import com.jherkenhoff.qalculate.model.Key
 import com.jherkenhoff.qalculate.model.KeyLibrary
-import com.jherkenhoff.qalculate.model.KeypadDefinition
-import com.jherkenhoff.qalculate.model.KeypadKeySpec
+import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.KeypadSection
 
-private fun key(key: Key, columnSpan: Int = 1) = KeypadKeySpec(key, columnSpan)
 
 private val basicKeypadExtendedRows = listOf(
     listOf(
-        key(KeyLibrary.FUNCTION_SIN),
-        key(KeyLibrary.FUNCTION_COS),
-        key(KeyLibrary.FUNCTION_TAN),
-        key(KeyLibrary.FUNCTION_LN),
-        key(KeyLibrary.NUMBER_PI),
-        key(KeyLibrary.NUMBER_PERCENT),
+        KeyLibrary.FUNCTION_SIN,
+        KeyLibrary.FUNCTION_COS,
+        KeyLibrary.FUNCTION_TAN,
+        KeyLibrary.FUNCTION_LN,
+        KeyLibrary.NUMBER_PI,
+        KeyLibrary.NUMBER_PERCENT,
     ),
     listOf(
-        key(KeyLibrary.VARIABLE_SELECTOR),
-        key(KeyLibrary.OPERATOR_EQUAL),
-        key(KeyLibrary.BRACKET_OPEN),
-        key(KeyLibrary.BRACKET_CLOSE),
-        key(KeyLibrary.OPERATOR_POWER),
-        key(KeyLibrary.OPERATOR_SQRT),
+        KeyLibrary.VARIABLE_SELECTOR,
+        KeyLibrary.OPERATOR_EQUAL,
+        KeyLibrary.BRACKET_OPEN,
+        KeyLibrary.BRACKET_CLOSE,
+        KeyLibrary.OPERATOR_POWER,
+        KeyLibrary.OPERATOR_SQRT,
     ),
 )
 
 private val basicKeypadNumpadRows = listOf(
     listOf(
-        key(KeyLibrary.NUMBER_7),
-        key(KeyLibrary.NUMBER_8),
-        key(KeyLibrary.NUMBER_9),
-        key(KeyLibrary.BACKSPACE),
-        key(KeyLibrary.CLEAR_ALL),
+        KeyLibrary.NUMBER_7,
+        KeyLibrary.NUMBER_8,
+        KeyLibrary.NUMBER_9,
+        KeyLibrary.BACKSPACE,
+        KeyLibrary.CLEAR_ALL,
     ),
     listOf(
-        key(KeyLibrary.NUMBER_4),
-        key(KeyLibrary.NUMBER_5),
-        key(KeyLibrary.NUMBER_6),
-        key(KeyLibrary.OPERATOR_MULTIPLY),
-        key(KeyLibrary.OPERATOR_DIVISION),
+        KeyLibrary.NUMBER_4,
+        KeyLibrary.NUMBER_5,
+        KeyLibrary.NUMBER_6,
+        KeyLibrary.OPERATOR_MULTIPLY,
+        KeyLibrary.OPERATOR_DIVISION,
     ),
     listOf(
-        key(KeyLibrary.NUMBER_1),
-        key(KeyLibrary.NUMBER_2),
-        key(KeyLibrary.NUMBER_3),
-        key(KeyLibrary.OPERATOR_PLUS),
-        key(KeyLibrary.OPERATOR_MINUS),
+        KeyLibrary.NUMBER_1,
+        KeyLibrary.NUMBER_2,
+        KeyLibrary.NUMBER_3,
+        KeyLibrary.OPERATOR_PLUS,
+        KeyLibrary.OPERATOR_MINUS,
     ),
     listOf(
-        key(KeyLibrary.NUMBER_0),
-        key(KeyLibrary.NUMBER_DECIMAL),
-        key(KeyLibrary.OPERATOR_E),
-        key(KeyLibrary.OPERATOR_PLUS_MINUS),
-        key(KeyLibrary.RETURN),
+        KeyLibrary.NUMBER_0,
+        KeyLibrary.NUMBER_DECIMAL,
+        KeyLibrary.OPERATOR_E,
+        KeyLibrary.OPERATOR_PLUS_MINUS,
+        KeyLibrary.RETURN,
     ),
 )
 
 private val primaryKeypadRows = listOf(
     listOf(
-        key(KeyLibrary.NUMBER_PERCENT),
-        key(KeyLibrary.NUMBER_PI),
-        key(KeyLibrary.NUMBER_7),
-        key(KeyLibrary.NUMBER_8),
-        key(KeyLibrary.NUMBER_9),
-        key(KeyLibrary.BACKSPACE),
-        key(KeyLibrary.CLEAR_ALL),
+        KeyLibrary.NUMBER_PERCENT,
+        KeyLibrary.NUMBER_PI,
+        KeyLibrary.NUMBER_7,
+        KeyLibrary.NUMBER_8,
+        KeyLibrary.NUMBER_9,
+        KeyLibrary.BACKSPACE,
+        KeyLibrary.CLEAR_ALL,
     ),
     listOf(
-        key(KeyLibrary.OPERATOR_SQRT),
-        key(KeyLibrary.OPERATOR_POWER),
-        key(KeyLibrary.NUMBER_4),
-        key(KeyLibrary.NUMBER_5),
-        key(KeyLibrary.NUMBER_6),
-        key(KeyLibrary.OPERATOR_MULTIPLY),
-        key(KeyLibrary.OPERATOR_DIVISION),
+        KeyLibrary.OPERATOR_SQRT,
+        KeyLibrary.OPERATOR_POWER,
+        KeyLibrary.NUMBER_4,
+        KeyLibrary.NUMBER_5,
+        KeyLibrary.NUMBER_6,
+        KeyLibrary.OPERATOR_MULTIPLY,
+        KeyLibrary.OPERATOR_DIVISION,
     ),
     listOf(
-        key(KeyLibrary.BRACKET_OPEN),
-        key(KeyLibrary.BRACKET_CLOSE),
-        key(KeyLibrary.NUMBER_1),
-        key(KeyLibrary.NUMBER_2),
-        key(KeyLibrary.NUMBER_3),
-        key(KeyLibrary.OPERATOR_PLUS),
-        key(KeyLibrary.OPERATOR_MINUS),
+        KeyLibrary.BRACKET_OPEN,
+        KeyLibrary.BRACKET_CLOSE,
+        KeyLibrary.NUMBER_1,
+        KeyLibrary.NUMBER_2,
+        KeyLibrary.NUMBER_3,
+        KeyLibrary.OPERATOR_PLUS,
+        KeyLibrary.OPERATOR_MINUS,
     ),
     listOf(
-        key(KeyLibrary.calcKeyUnderscore),
-        key(KeyLibrary.OPERATOR_EQUAL),
-        key(KeyLibrary.NUMBER_0),
-        key(KeyLibrary.NUMBER_DECIMAL),
-        key(KeyLibrary.OPERATOR_E),
-        key(KeyLibrary.OPERATOR_PLUS_MINUS),
-        key(KeyLibrary.RETURN),
+        KeyLibrary.calcKeyUnderscore,
+        KeyLibrary.OPERATOR_EQUAL,
+        KeyLibrary.NUMBER_0,
+        KeyLibrary.NUMBER_DECIMAL,
+        KeyLibrary.OPERATOR_E,
+        KeyLibrary.OPERATOR_PLUS_MINUS,
+        KeyLibrary.RETURN,
     ),
 )
 
 private val secondaryKeypadRows = listOf(
     listOf(
-        key(KeyLibrary.VARIABLE_X),
-        key(KeyLibrary.VARIABLE_Y),
-        key(KeyLibrary.VARIABLE_Z),
+        KeyLibrary.VARIABLE_X,
+        KeyLibrary.VARIABLE_Y,
+        KeyLibrary.VARIABLE_Z,
     ),
     listOf(
-        key(KeyLibrary.FUNCTION_INTEGRAL),
-        key(KeyLibrary.FUNCTION_DIFFERENTIAL),
-        key(KeyLibrary.FUNCTION_SUM),
-        key(KeyLibrary.NUMBER_IMAGINARY),
+        KeyLibrary.FUNCTION_INTEGRAL,
+        KeyLibrary.FUNCTION_DIFFERENTIAL,
+        KeyLibrary.FUNCTION_SUM,
+        KeyLibrary.NUMBER_IMAGINARY,
     ),
     listOf(
-        key(KeyLibrary.FUNCTION_SIN),
-        key(KeyLibrary.FUNCTION_COS),
-        key(KeyLibrary.FUNCTION_TAN),
-        key(KeyLibrary.FUNCTION_LN),
-        key(KeyLibrary.NUMBER_INFINITY),
+        KeyLibrary.FUNCTION_SIN,
+        KeyLibrary.FUNCTION_COS,
+        KeyLibrary.FUNCTION_TAN,
+        KeyLibrary.FUNCTION_LN,
+        KeyLibrary.NUMBER_INFINITY,
     ),
 )
 
@@ -126,7 +123,7 @@ private val secondaryKeypadRows = listOf(
 private val functionSectionWeight = 0.8f
 
 val keypads = listOf(
-    KeypadDefinition(
+    KeypadSpec(
         name = "Basic",
         icon = Icons.Default.Calculate,
         sections = listOf(
@@ -135,7 +132,7 @@ val keypads = listOf(
         ),
         imeEnabled = false
     ),
-    KeypadDefinition(
+    KeypadSpec(
         name = "Advanced",
         icon = Icons.Default.Science,
         sections = listOf(
@@ -144,7 +141,7 @@ val keypads = listOf(
         ),
         imeEnabled = false
     ),
-    KeypadDefinition(
+    KeypadSpec(
         name = "Keyboard",
         icon = Icons.Default.Keyboard,
         sections = listOf(

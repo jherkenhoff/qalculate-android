@@ -38,11 +38,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.jherkenhoff.qalculate.model.KeypadDefinition
+import com.jherkenhoff.qalculate.model.KeypadSpec
 
 @Composable
 fun KeypadSwitch(
-    keypads: List<KeypadDefinition>,
+    keypads: List<KeypadSpec>,
     activeKeypad: Int,
     modifier: Modifier = Modifier,
     onKeypadChanged: (Int) -> Unit = {},
@@ -156,13 +156,13 @@ fun KeypadSwitch(
 private fun DefaultPreview() {
     KeypadSwitch(
         listOf(
-            KeypadDefinition(
+            KeypadSpec(
                 name = "Basic",
                 icon = Icons.Default.Calculate,
                 sections = emptyList(),
                 imeEnabled = false
             ),
-            KeypadDefinition(
+            KeypadSpec(
                 name = "Advanced",
                 icon = Icons.Default.Science,
                 sections = emptyList(),

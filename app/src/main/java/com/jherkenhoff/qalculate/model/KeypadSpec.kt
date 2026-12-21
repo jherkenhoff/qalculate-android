@@ -2,11 +2,6 @@ package com.jherkenhoff.qalculate.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class KeypadKeySpec(
-    val key: Key,
-    val columnSpan: Int = 1,
-)
-
 /**
  * A group of [rows] rendered as one block with a uniform key height.
  *
@@ -15,11 +10,11 @@ data class KeypadKeySpec(
  * relative to the other sections of the keypad.
  */
 data class KeypadSection(
-    val rows: List<List<KeypadKeySpec>>,
+    val rows: List<List<KeySpec>>,
     val weight: Float = 1f,
 )
 
-data class KeypadDefinition(
+data class KeypadSpec(
     val name: String,
     val icon: ImageVector,
     val sections: List<KeypadSection>,
