@@ -49,7 +49,7 @@ fun Keypad(
     val haptics = LocalHapticFeedback.current
 
     Layout(
-        modifier = modifier.padding(horizontal = 3.dp),
+        modifier = modifier,
         content = {
             rows.forEach { row ->
                 row.forEach { spec ->

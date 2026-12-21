@@ -33,6 +33,15 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class KeyColors(val container: Color, val content: Color)
 
+/** Colors for the token types in the parsed expression and the result. */
+@Immutable
+data class SyntaxColors(
+    val number: Color,
+    val operator: Color,   // + - × / ( ) and the = / ≈ sign
+    val unit: Color,       // km, m, h, min ...
+    val constant: Color,   // π, e, c ...
+)
+
 /** Calculator-specific colors that don't fit Material's ColorScheme roles. */
 @Immutable
 data class CalculatorColors(
@@ -43,8 +52,9 @@ data class CalculatorColors(
     val displayOutline: Color,
     val onDisplay: Color,
     val displayResult: Color,
-    val displayChip: Color,
-    val onDisplayChip: Color,
+    val onDisplayMuted: Color,  // parsed expression, RAD / ENG text buttons
+    val displayDivider: Color,  // hairline between input and parsed expression
+    val syntax: SyntaxColors,   // token colors on the display panel
     // Keys
     val function: KeyColors,   // sin, cos, x², DRG, Σ ...
     val control: KeyColors,    // MENU, cursor arrows, backspace
@@ -57,20 +67,30 @@ data class CalculatorColors(
     // Secondary (shift) function labels printed above the keys
     val shiftLabel: Color,
     // 3D bevel
-    // 3D bevel
     val bevelHighlight: Color, // light edge on top
     val bevelShadow: Color,    // dark edge on the bottom
     val dropShadow: Color,
     val keyOutline: Color,     // thin ring around each key, like a cutout in the housing
 )
+
+
+// The display panel is light in both themes, so both themes share these colors.
+private val DisplaySyntaxColors = SyntaxColors(
+    number = SyntaxNumber,
+    operator = SyntaxOperator,
+    unit = SyntaxUnit,
+    constant = SyntaxConstant,
+)
+
 val DarkCalculatorColors = CalculatorColors(
     panel = Grey850,
     display = Grey50,
     displayOutline = Color.Transparent,
     onDisplay = Color(0xFF1B1B1B),
     displayResult = Magenta700,
-    displayChip = Grey300,
-    onDisplayChip = Grey950,
+    onDisplayMuted = Grey750,
+    displayDivider = Color.Black.copy(alpha = 0.12f),
+    syntax = DisplaySyntaxColors,
     function = KeyColors(Grey800, Grey50),
     control = KeyColors(Grey700, Grey50),
     number = KeyColors(Grey900, White),
@@ -92,8 +112,9 @@ val LightCalculatorColors = CalculatorColors(
     displayOutline = Grey300,
     onDisplay = Color(0xFF1B1B1B),
     displayResult = Magenta700,
-    displayChip = Grey300,
-    onDisplayChip = Grey950,
+    onDisplayMuted = Grey750,
+    displayDivider = Color.Black.copy(alpha = 0.12f),
+    syntax = DisplaySyntaxColors,
     function = KeyColors(Grey100, Grey950),
     control = KeyColors(Grey300, Grey950),
     number = KeyColors(White, Grey950),
@@ -165,7 +186,6 @@ fun QalculateTheme(
         )
     }
 }
-
 
 /**
  * Light edge on top, dark edge on the bottom, following the key's rounded shape.

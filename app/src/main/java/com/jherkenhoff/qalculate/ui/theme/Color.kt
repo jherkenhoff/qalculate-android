@@ -25,3 +25,10 @@ val Grey250 = Color(0xFFD9D9D9)
 val Grey100 = Color(0xFFF5F5F5)
 val Grey50 = Color(0xFFF2F2F2)
 val White = Color(0xFFFFFFFF)
+
+
+// Expression syntax colors (parsed expression and result).
+val SyntaxNumber = Color(0xFF1B1B1B)    // ink
+val SyntaxOperator = Color(0xFF6B6B6B)  // neutral grey, recedes behind the values
+val SyntaxUnit = Color(0xFF0B6E8A)      // teal
+val SyntaxConstant = Color(0xFF6A3FB5)  // violet

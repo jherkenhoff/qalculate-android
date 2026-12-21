@@ -9,6 +9,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.unit.em
+import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 
 /**
  * Resolved span colors for the four colors libqalculate emits in its HTML output.
@@ -25,14 +26,16 @@ fun mathExpressionAnnotatedString(
     text: String,
     color: Boolean = true
 ): AnnotatedString {
-    val colorScheme = MaterialTheme.colorScheme
+    val syntax = CalculatorTheme.colors.syntax
+    // libqalculate span colors: #005858 = numbers, #008000 = units, #585800 = variables/constants,
+    // #800000 = errors/undefined (operators are untagged and inherit the display color).
     return mathExpressionAnnotatedString(
         text = text,
         colors = if (color) MathExpressionSpanColors(
-            red = colorScheme.error,
-            teal = colorScheme.primary,
-            olive = colorScheme.secondary,
-            green = colorScheme.tertiary,
+            red = MaterialTheme.colorScheme.error,
+            teal = syntax.number,
+            olive = syntax.constant,
+            green = syntax.unit,
         ) else null,
     )
 }
@@ -53,8 +56,6 @@ fun mathExpressionAnnotatedString(
     text: String,
     colors: MathExpressionSpanColors?
 ): AnnotatedString {
-    // TODO: Implement <small> tags. (Apparently only used for base designation? https://github.com/Qalculate/libqalculate/blob/21f28b27bf99dc6d9f3325c4960a92ec9ee8934d/libqalculate/MathStructure-print.cc#L3604 )
-
     return buildAnnotatedString {
         var openSpans = 0
 

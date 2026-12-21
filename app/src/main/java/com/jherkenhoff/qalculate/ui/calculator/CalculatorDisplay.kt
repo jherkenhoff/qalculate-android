@@ -1,0 +1,196 @@
+package com.jherkenhoff.qalculate.ui.calculator
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
+import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
+
+private val DisplayShape = RoundedCornerShape(14.dp)
+
+/**
+ * The top panel: menu button and RAD / ENG text buttons in the header, the plain-text
+ * input, a small rendered version of the parsed expression, and the result.
+ *
+ * Stateless. The parsed expression and the result are slots, because rendering math
+ * (fractions, roots) is up to your own renderer. Text inside them picks up the
+ * display colors and sizes from the local content color and text style.
+ */
+@Composable
+fun CalculatorDisplay(
+    input: TextFieldValue,
+    onInputChange: (TextFieldValue) -> Unit,
+    angleUnit: String,
+    notation: String,
+    onMenuClick: () -> Unit,
+    onAngleUnitClick: () -> Unit,
+    onNotationClick: () -> Unit,
+    onHistoryClick: () -> Unit,
+    parsedExpression: @Composable () -> Unit,
+    result: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = CalculatorTheme.colors
+
+    Column(
+        modifier = modifier
+            .background(c.display, DisplayShape)
+            .border(1.dp, c.displayOutline, DisplayShape)
+            .insetShadow(DisplayShape, Color.Black.copy(alpha = 0.18f))
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    ) {
+        // Header: menu on the left, RAD / ENG as quiet text buttons on the right
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onMenuClick, modifier = Modifier.offset(x = (-12).dp)) {
+                Icon(Icons.Default.Menu, contentDescription = "Menu", tint = c.onDisplay)
+            }
+            Box(Modifier.weight(1f))
+            DisplayTextButton(angleUnit, onAngleUnitClick)
+            DisplayTextButton(notation, onNotationClick)
+            IconButton(onClick = onHistoryClick) {
+                Icon(Icons.Filled.History, contentDescription = "History", tint = c.onDisplayMuted)
+            }
+        }
+
+        // Input, parsed expression
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        ) {
+            BasicTextField(
+                value = input,
+                onValueChange = onInputChange,
+                textStyle = TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 18.sp,
+                    lineHeight = 26.sp,
+                    color = c.onDisplay,
+                ),
+                cursorBrush = SolidColor(c.displayResult),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.displayDivider))
+            Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                CompositionLocalProvider(
+                    LocalContentColor provides c.onDisplayMuted,
+                    LocalTextStyle provides TextStyle(fontSize = 16.sp),
+                ) { parsedExpression() }
+            }
+        }
+
+        // Result
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            CompositionLocalProvider(
+                LocalContentColor provides c.displayResult,
+                LocalTextStyle provides TextStyle(fontSize = 28.sp),
+            ) { result() }
+        }
+    }
+}
+
+@Composable
+private fun DisplayTextButton(text: String, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = CalculatorTheme.colors.onDisplayMuted),
+    ) {
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
+    }
+}
+
+/** Soft shadow along the top edge inside [shape], like a recessed panel. */
+private fun Modifier.insetShadow(shape: Shape, color: Color, height: Dp = 6.dp): Modifier =
+    drawWithContent {
+        drawContent()
+        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithContent)) }
+        clipPath(path) {
+            drawRect(
+                brush = Brush.verticalGradient(listOf(color, Color.Transparent), startY = 0f, endY = height.toPx()),
+                topLeft = Offset.Zero,
+                size = Size(size.width, height.toPx()),
+            )
+        }
+    }
+
+@Composable
+private fun DisplayPreviewContent() {
+    var input by remember { mutableStateOf(TextFieldValue("pi/2*sqrt((2/3)^2-2*sqrt(cos(2*pi)))")) }
+    Box(Modifier.background(CalculatorTheme.colors.panel).padding(12.dp)) {
+        CalculatorDisplay(
+            input = input,
+            onInputChange = { input = it },
+            angleUnit = "RAD",
+            notation = "ENG",
+            onMenuClick = {},
+            onAngleUnitClick = {},
+            onNotationClick = {},
+            onHistoryClick = {},
+            parsedExpression = { Text("π/2 × √((2/3)² − 2√cos(2π))") },
+            result = { Text("= iπ√14 / 6") },
+            modifier = Modifier.fillMaxWidth().height(250.dp),
+        )
+    }
+}
+
+@Preview(name = "Display – dark", widthDp = 390, heightDp = 280)
+@Composable
+private fun DisplayDarkPreview() = QalculateTheme(darkTheme = true) { DisplayPreviewContent() }
+
+@Preview(name = "Display – light", widthDp = 390, heightDp = 280)
+@Composable
+private fun DisplayLightPreview() = QalculateTheme(darkTheme = false) { DisplayPreviewContent() }

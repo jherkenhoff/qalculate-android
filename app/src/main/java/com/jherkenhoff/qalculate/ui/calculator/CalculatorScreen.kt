@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
@@ -27,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -68,6 +70,7 @@ import com.jherkenhoff.qalculate.model.UndoState
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.PreviewData
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
+import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 import kotlinx.coroutines.launch
 
@@ -170,77 +173,74 @@ fun CalculatorScreenContent(
     LaunchedEffect(activeCalculationData.id) {
         calculationListState.animateScrollToActiveCalculation()
     }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {  },
-                navigationIcon = {
-                    IconButton(onClick = onMenuClick) {
-                        Icon(Icons.Default.Menu,
-                            stringResource(com.jherkenhoff.qalculate.R.string.open_navigation_menu)
-                        )
-                    }
-                },
-                actions = {
-                    CalculatorChips(
-                        settings,
-                        onSettingsChanged = onSettingsChanged
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
-        },
-    ) {
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 8.dp)
+    ) {
+        /*
+        CalculationList(
+            calculationListData = calculationListData,
+            calculationListState = calculationListState,
+            isModalDrawerOpen = isModalDrawerOpen,
+            activeCalculationInput = activeCalculationData.input,
+            activeCalculationParsed = activeCalculationData.parsed,
+            activeCalculationResult = activeCalculationData.result,
+            interceptKeyboard = !keypads[activeKeypadIndex].imeEnabled,
+            settings = settings,
+            onSettingsChanged = onSettingsChanged,
+            onActiveCalculationChanged = onActiveCalculationChanged,
+            onActiveCalculationInputChange = onInputFieldValueChange,
+            onCalculationDragged = onCalculationReorder,
+            onCalculationDragStopped = onCalculationReorderFinished,
+            onAction = onAction,
             modifier = Modifier
-                .fillMaxSize()
-        ) {
-            CalculationList(
-                calculationListData = calculationListData,
-                calculationListState = calculationListState,
-                isModalDrawerOpen = isModalDrawerOpen,
-                activeCalculationInput = activeCalculationData.input,
-                activeCalculationParsed = activeCalculationData.parsed,
-                activeCalculationResult = activeCalculationData.result,
-                interceptKeyboard = !keypads[activeKeypadIndex].imeEnabled,
-                settings = settings,
-                onSettingsChanged = onSettingsChanged,
-                onActiveCalculationChanged = onActiveCalculationChanged,
-                onActiveCalculationInputChange = onInputFieldValueChange,
-                onCalculationDragged = onCalculationReorder,
-                onCalculationDragStopped = onCalculationReorderFinished,
-                onAction = onAction,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 6.dp)
-                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(
-                            brush = Brush.verticalGradient(
-                                0f to Color.White,
-                                1f to Color.Transparent,
-                                startY = size.height - 40,
-                                endY = size.height
-                            ), blendMode = BlendMode.DstIn
-                        )
-                    },
-            )
-            Keypad(
-                keypads[activeKeypadIndex].rows,
-                calcActionLabelMapper,
-                onKeyAction = onAction,
-                modifier = Modifier
-                    .padding(
-                        bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
+                .weight(1f)
+                .padding(horizontal = 6.dp)
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            0f to Color.White,
+                            1f to Color.Transparent,
+                            startY = size.height - 40,
+                            endY = size.height
+                        ), blendMode = BlendMode.DstIn
                     )
-            )
-        }
+                },
+        )
+        */
+        CalculatorDisplay(
+            input = activeCalculationData.input,
+            onInputChange = onInputFieldValueChange,
+            angleUnit = "RAD",
+            notation = "ENG",
+            onMenuClick = onMenuClick,
+            onAngleUnitClick = { },
+            onNotationClick = { },
+            onHistoryClick = { },
+            parsedExpression = { Text(mathExpressionAnnotatedString(activeCalculationData.parsed)) },
+            result = { Text(mathExpressionAnnotatedString(activeCalculationData.result)) },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(
+                    top = WindowInsets.safeContent.getTop(localDensity).toDp()
+                )
+                .padding(vertical = 6.dp),
+        )
+        Keypad(
+            keypads[activeKeypadIndex].rows,
+            calcActionLabelMapper,
+            onKeyAction = onAction,
+            modifier = Modifier
+                .padding(
+                    bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
+                )
+        )
     }
 }
 
