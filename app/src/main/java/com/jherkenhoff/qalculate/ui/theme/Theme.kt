@@ -73,7 +73,6 @@ data class CalculatorColors(
     val keyOutline: Color,     // thin ring around each key, like a cutout in the housing
 )
 
-
 // The display panel is light in both themes, so both themes share these colors.
 private val DisplaySyntaxColors = SyntaxColors(
     number = SyntaxNumber,
