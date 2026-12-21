@@ -1,30 +1,46 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.CalcKey
-import com.jherkenhoff.qalculate.model.KeypadSection
+import com.jherkenhoff.qalculate.model.KeypadKeySpec
 import com.jherkenhoff.qalculate.model.KeyRole
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.CalculatorColors
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.KeyColors
+import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
+/** Fallback key height when the parent provides no bounded height. */
+private val defaultKeyHeight: Dp = 60.dp
+
+private val keyHSpacing: Dp = 8.dp
+private val keyVSpacing: Dp = 0.dp
+
+/**
+ * Lays out all [rows] of a keypad in a single grid.
+ *
+ * Every row fills the full width and divides it equally among its keys.
+ * Each row is as tall as its keys' minimum size.
+ */
 @Composable
 fun Keypad(
-    keypadSections: List<KeypadSection>,
+    rows: List<List<KeypadKeySpec>>,
     calcActionLabelMapper: CalcActionLabelMapper,
     modifier: Modifier = Modifier,
     onKeyAction: (CalculatorAction) -> Unit = {},
@@ -32,38 +48,64 @@ fun Keypad(
     val keyColors = CalculatorTheme.colors
     val haptics = LocalHapticFeedback.current
 
-    Column(
-        modifier.padding(horizontal = 3.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp)
-    ) {
-        keypadSections.forEach { keypad ->
-            val items = keypad.keys.map {
-                GridItem(
-                    it.first.row,
-                    it.first.column,
-                    it.first.rowSpan,
-                    it.first.columnSpan,
-                    key = it.hashCode()
-                ) {
-                    KeypadKey(
-                        calcKey = it.second,
-                        calcActionLabelMapper = calcActionLabelMapper,
-                        keyColors = keyColors,
-                        haptics = haptics,
-                        onKeyAction = onKeyAction,
-                    )
+    Layout(
+        modifier = modifier.padding(horizontal = 3.dp),
+        content = {
+            rows.forEach { row ->
+                row.forEach { spec ->
+                    key(spec.key.hashCode()) {
+                        KeypadKey(
+                            calcKey = spec.key,
+                            calcActionLabelMapper = calcActionLabelMapper,
+                            keyColors = keyColors,
+                            haptics = haptics,
+                            onKeyAction = onKeyAction,
+                        )
+                    }
                 }
             }
+        }
+    ) { measurables, constraints ->
+        val hSpace = keyHSpacing.roundToPx()
+        val vSpace = keyVSpacing.roundToPx()
+        val totalWidth = constraints.maxWidth
+        // Cap the key measurement height when the parent has no bounded height.
+        val maxKeyHeight = if (constraints.hasBoundedHeight) {
+            constraints.maxHeight
+        } else {
+            defaultKeyHeight.roundToPx()
+        }
 
-            GridLayout(
-                keypad.rows,
-                keypad.cols,
-                items,
-                horizontalSpacing = 8.dp,
-                verticalSpacing = 3.dp,
-                aspectRatio = keypad.aspectRatio,
-                modifier = Modifier.fillMaxWidth()
-            )
+        val placeables = ArrayList<Placeable>(measurables.size)
+        val offsets = ArrayList<IntArray>(measurables.size)
+
+        var child = 0
+        var y = 0
+        rows.forEach { row ->
+            val cols = row.sumOf { s -> s.columnSpan }
+            if (cols == 0) return@forEach
+            val cellWidth = (totalWidth - hSpace * (cols - 1)) / cols
+
+            var rowHeight = 0
+            var column = 0
+            row.forEach { spec ->
+                val width = cellWidth * spec.columnSpan + hSpace * (spec.columnSpan - 1)
+                val placeable = measurables[child].measure(
+                    Constraints(width, width, 0, maxKeyHeight)
+                )
+                placeables.add(placeable)
+                offsets.add(intArrayOf(column * (cellWidth + hSpace), y))
+                rowHeight = maxOf(rowHeight, placeable.height)
+                column += spec.columnSpan
+                child++
+            }
+            y += rowHeight + vSpace
+        }
+
+        layout(totalWidth, y - vSpace) {
+            placeables.forEachIndexed { i, placeable ->
+                placeable.placeRelative(offsets[i][0], offsets[i][1])
+            }
         }
     }
 }
@@ -137,11 +179,13 @@ private fun CalculatorColors.colorsFor(role: KeyRole): KeyColors = when (role) {
     KeyRole.PRIMARY -> equals
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
-private fun DefaultPreview() {
-    Keypad(
-        emptyList(),
-        CalcActionLabelMapper(Settings.Default)
-    )
+private fun KeypadPreview() {
+    QalculateTheme(darkTheme = true) {
+        Keypad(
+            keypads.first().rows,
+            CalcActionLabelMapper(Settings.Default),
+        )
+    }
 }

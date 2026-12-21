@@ -232,7 +232,7 @@ fun CalculatorScreenContent(
                     },
             )
             Keypad(
-                keypads[activeKeypadIndex].sections,
+                keypads[activeKeypadIndex].rows,
                 calcActionLabelMapper,
                 onKeyAction = onAction,
                 modifier = Modifier

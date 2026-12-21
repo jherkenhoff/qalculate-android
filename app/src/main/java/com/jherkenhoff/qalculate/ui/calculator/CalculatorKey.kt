@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -68,7 +69,7 @@ fun CalculatorKey(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 46.dp, max = 64.dp)
+                .height(48.dp)
                 .offset(y = if (pressed) 1.dp else 0.dp)
                 .keySurface(container, KeyShape)
                 .clip(KeyShape)
@@ -104,11 +105,11 @@ fun CalculatorKey(
 }
 
 
-@Preview(name = "Keys – dark", widthDp = 500, heightDp = 100)
+@Preview(name = "Keys – dark", widthDp = 500, heightDp = 300)
 @Composable
 private fun CalculatorKeyDarkPreview() = KeyPreviewRow(darkTheme = true)
 
-@Preview(name = "Keys – light", widthDp = 500, heightDp = 100)
+@Preview(name = "Keys – light", widthDp = 500)
 @Composable
 private fun CalculatorKeyLightPreview() = KeyPreviewRow(darkTheme = false)
 
