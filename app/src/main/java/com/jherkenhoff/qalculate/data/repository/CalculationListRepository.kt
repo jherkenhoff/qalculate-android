@@ -11,19 +11,7 @@ class CalculationListRepository(
     private val db: QalculateDatabase,
     private val dao: CalculationHistoryItemDao
 ) {
-    fun allItems(): Flow<List<CalculationHistoryItemData>> = dao.getAll()
-
     fun allItemsSorted(): Flow<List<CalculationHistoryItemData>> = dao.getAllSorted()
-
-    fun allItemsById(): Flow<Map<Long, CalculationHistoryItemData>> = allItems().map {
-        items -> items.associateBy { it.id }
-    }
-
-    suspend fun ensureNotEmpty() {
-        if (dao.count() == 0) {
-            dao.insert(CalculationHistoryItemData.empty())
-        }
-    }
 
     suspend fun getItem(id: Long) = dao.getItem(id)
 
@@ -31,19 +19,9 @@ class CalculationListRepository(
 
     suspend fun updateItem(item: CalculationHistoryItemData) = dao.update(item)
 
-    suspend fun deleteItem(item: CalculationHistoryItemData) {
-        db.withTransaction {
-            dao.delete(item)
-            ensureNotEmpty()
-        }
-    }
+    suspend fun deleteItem(item: CalculationHistoryItemData) = dao.delete(item)
 
-    suspend fun deleteAll() {
-        db.withTransaction {
-            dao.deleteAll()
-            ensureNotEmpty()
-        }
-    }
+    suspend fun deleteAll() = dao.deleteAll()
 
     suspend fun updateSortIndex(id: Long, sortIndex: Double) = dao.updateSortIndex(id, sortIndex)
 
@@ -53,41 +31,5 @@ class CalculationListRepository(
                 dao.updateSortIndex(id, idx.toDouble())
             }
         }
-    }
-
-    suspend fun insertAbove(
-        referenceId: Long,
-        item: CalculationHistoryItemData
-    ) : Long {
-        val reference = dao.getItem(referenceId)
-        val previous = dao.getPrevious(reference.sortIndex)
-
-        val newSortIndex = if (previous != null) {
-            (previous.sortIndex + reference.sortIndex) / 2.0
-        } else {
-            reference.sortIndex - 1.0
-        }
-
-        return dao.insert(
-            item.copy(sortIndex = newSortIndex)
-        )
-    }
-
-    suspend fun insertBelow(
-        referenceId: Long,
-        item: CalculationHistoryItemData
-    ) : Long {
-        val reference = dao.getItem(referenceId)
-        val next = dao.getNext(reference.sortIndex)
-
-        val newSortIndex = if (next != null) {
-            (next.sortIndex + reference.sortIndex) / 2.0
-        } else {
-            reference.sortIndex + 1.0
-        }
-
-        return dao.insert(
-            item.copy(sortIndex = newSortIndex)
-        )
     }
 }

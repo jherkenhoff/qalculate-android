@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,19 +33,24 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 data class ActiveCalculationInput(
-    val id: Long?,
     val input: TextFieldValue,
     val doAutocomplete: Boolean,
 )
 
 data class ActiveCalculationData(
-    val id: Long?,
     val input: TextFieldValue,
     val parsed: String,
     val result: String,
     val autocompleteResult: AutocompleteResult
 )
 
+/**
+ * The calculator always has a single active calculation, held only in memory
+ * ([_activeCalculationInput]). It is separate from the calculation history
+ * ([persistentCalculationList]): submitting appends the active calculation to the
+ * history and starts a fresh one; tapping a history item loads a copy of it into the
+ * active calculation, which can then be edited independently of the history.
+ */
 @HiltViewModel
 class CalculatorViewModel @Inject constructor(
     private val parseUseCase: ParseUseCase,
@@ -58,52 +62,15 @@ class CalculatorViewModel @Inject constructor(
     private val calculatorRepository: CalculatorRepository
 ) : ViewModel() {
 
-    init {
-        viewModelScope.launch {
-            calculationListRepository.ensureNotEmpty()
-        }
-    }
     private val _calculationDragOrder = MutableStateFlow<List<Long>?>(null)
 
-    private val _activeCalculationInput = MutableStateFlow(ActiveCalculationInput(null, TextFieldValue(), false))
+    private val _activeCalculationInput = MutableStateFlow(ActiveCalculationInput(TextFieldValue(), false))
 
     val persistentCalculationList = calculationListRepository.allItemsSorted().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
-
-    init {
-        viewModelScope.launch {
-            persistentCalculationList
-                .collect { list ->
-                    // Set the active calculation ID if not already set (hopefully only at startup)
-                    val activeId = _activeCalculationInput.value.id
-
-                    if (activeId == null || list.none { it.id == activeId }) {
-                        list.lastOrNull()?.let { lastCalculation ->
-
-                            if (lastCalculation.input.isEmpty()) {
-                                changeActiveCalculation(lastCalculation.id)
-                            } else {
-                                calculationListRepository.insertBelow(
-                                    lastCalculation.id,
-                                    CalculationHistoryItemData(
-                                        sortIndex = persistentCalculationList.value.last().sortIndex + 1.0,
-                                        input = "",
-                                        parsed = "",
-                                        result = "",
-                                        created = LocalDateTime.now(),
-                                        modified = LocalDateTime.now()
-                                    )
-                                )
-                            }
-
-                        }
-                    }
-                }
-        }
-    }
 
     val settings = settingsRepository.settingsFlow.stateIn(
         viewModelScope,
@@ -118,24 +85,16 @@ class CalculatorViewModel @Inject constructor(
             AutocompleteResult()
 
         ActiveCalculationData(
-            id = activeCalculationInput.id,
             input = activeCalculationInput.input,
             parsed = parseUseCase(activeCalculationInput.input.text, settings),
             result = calculateUseCase(activeCalculationInput.input.text, settings),
             autocompleteResult = autocompleteResult
         )
-    }.onEach {
-        it.id?.let { id ->
-            if (_calculationExecutionOrder.value.lastOrNull() != id) {
-                _calculationExecutionOrder.update { it + id }
-            }
-        }
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         initialValue =
             ActiveCalculationData(
-                id = null,
                 input = TextFieldValue(""),
                 parsed = "",
                 result = "",
@@ -148,9 +107,8 @@ class CalculatorViewModel @Inject constructor(
     val calculationListData = combine(
         persistentCalculationList,
         _calculationDragOrder,
-        activeCalculationData,
         _calculationExecutionOrder
-    ) { calculations, displayOrder, activeCalculationData, executionOrder ->
+    ) { calculations, displayOrder, executionOrder ->
 
         val sortedCalculations = if (displayOrder == null) {
             calculations
@@ -160,22 +118,21 @@ class CalculatorViewModel @Inject constructor(
 
         CalculationListData(
             items = sortedCalculations.map { calculation ->
-                    CalculationItem(
-                        id = calculation.id,
-                        input = calculation.input,
-                        parsed = calculation.parsed,
-                        result = calculation.result,
-                        executionOrderNumber = executionOrder
-                            .indexOfLast { it == calculation.id }
-                            .takeIf { it != -1 }
-                    )
-                },
-            activeCalculationId = activeCalculationData.id
+                CalculationItem(
+                    id = calculation.id,
+                    input = calculation.input,
+                    parsed = calculation.parsed,
+                    result = calculation.result,
+                    executionOrderNumber = executionOrder
+                        .indexOfLast { it == calculation.id }
+                        .takeIf { it != -1 }
+                )
+            }
         )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
-        initialValue = CalculationListData(emptyList(), null)
+        initialValue = CalculationListData(emptyList())
     )
 
     val activeKeypadIndex = settings.map{
@@ -198,44 +155,27 @@ class CalculatorViewModel @Inject constructor(
         )
     }
 
-    fun persistActiveCalculation() {
-        persistentCalculationList.value.find { it.id == _activeCalculationInput.value.id } ?.let { calculation ->
-            viewModelScope.launch {
-                calculationListRepository.updateItem(
-                    calculation.copy(
-                        input = activeCalculationData.value.input.text,
-                        parsed = activeCalculationData.value.parsed,
-                        result = activeCalculationData.value.result,
-                        modified = LocalDateTime.now()
+    /**
+     * Loads a copy of a history item into the active calculation, ready to be edited.
+     * The history item itself is not modified.
+     */
+    fun loadCalculationFromHistory(id: Long) {
+        viewModelScope.launch {
+            calculationListRepository.getItem(id)?.let { item ->
+                _activeCalculationInput.update {
+                    it.copy(
+                        input = TextFieldValue(item.input, TextRange(item.input.length)),
+                        doAutocomplete = true
                     )
-                )
+                }
             }
+            undoManager.clear()
         }
     }
 
-    fun changeActiveCalculation(calculation: ActiveCalculationInput) {
-        persistActiveCalculation()
-        viewModelScope.launch {
-            _activeCalculationInput.update { calculation }
-        }
-    }
-
-    fun changeActiveCalculation(id: Long) {
-        persistActiveCalculation()
-
-        viewModelScope.launch {
-            // HACK: Querying the room DB each time the active calculation is changed might be a minor performance overhead
-            // It is currently implemented this way to avoid a race condition after adding a new calculation
-            val input = calculationListRepository.getItem(id).input
-
-            _activeCalculationInput.update {
-                ActiveCalculationInput(
-                    id = id,
-                    input = TextFieldValue(input, TextRange(input.length)),
-                    doAutocomplete = true
-                )
-            }
-        }
+    fun resetActiveCalculation() {
+        _activeCalculationInput.update { it.copy(input = TextFieldValue(), doAutocomplete = false) }
+        undoManager.clear()
     }
 
     fun clearCalculationHistory() {
@@ -251,39 +191,27 @@ class CalculatorViewModel @Inject constructor(
     }
 
     fun submitActiveCalculation() {
-        val currentId = activeCalculationData.value.id ?: return
+        val inputText = activeCalculationData.value.input.text
+        if (inputText.isEmpty()) return
 
         calculatorRepository.setAnsExpression(mathExpressionPlainText(activeCalculationData.value.result))
 
-        // Append a new, blank calculation at the end if the currently submitted calculation was the last
-        if (currentId == persistentCalculationList.value.last().id) {
-            viewModelScope.launch {
-                val newId = calculationListRepository.addItem(
-                    CalculationHistoryItemData(
-                        sortIndex = persistentCalculationList.value.last().sortIndex + 1.0,
-                        input = activeCalculationData.value.input.text,
-                        parsed = activeCalculationData.value.parsed,
-                        result = activeCalculationData.value.result,
-                        created = LocalDateTime.now(),
-                        modified = LocalDateTime.now()
-                    )
+        viewModelScope.launch {
+            val newId = calculationListRepository.addItem(
+                CalculationHistoryItemData(
+                    sortIndex = (persistentCalculationList.value.lastOrNull()?.sortIndex ?: 0.0) + 1.0,
+                    input = inputText,
+                    parsed = activeCalculationData.value.parsed,
+                    result = activeCalculationData.value.result,
+                    created = LocalDateTime.now(),
+                    modified = LocalDateTime.now()
                 )
+            )
 
-                changeActiveCalculation(
-                    ActiveCalculationInput(
-                        id = newId,
-                        input = activeCalculationData.value.input.copy(selection = TextRange(0, activeCalculationData.value.input.text.length)),
-                        doAutocomplete = true
-                    )
-                )
-            }
-        } else {
-            val nextIdx = persistentCalculationList.value.indexOfFirst { it.id == currentId } + 1
-            val nextId = persistentCalculationList.value[nextIdx].id
-            changeActiveCalculation(nextId)
+            _calculationExecutionOrder.update { it + newId }
         }
 
-        undoManager.clear()
+        resetActiveCalculation()
     }
 
     fun reorderCalculation(fromIdx: Int, toIdx: Int) {
@@ -306,8 +234,6 @@ class CalculatorViewModel @Inject constructor(
     }
 
     fun deleteCalculation(id: Long) {
-        val deletedCalculationSortIndex = _calculationDragOrder.value?.indexOf(id)
-
         persistentCalculationList.value.find { it.id == id }?.let { calculation ->
             viewModelScope.launch {
                 calculationListRepository.deleteItem(calculation)
@@ -335,42 +261,7 @@ class CalculatorViewModel @Inject constructor(
             is CalculatorAction.InsertMultiplicationSymbol -> edit {
                 InputReducer.insert(it, settings.value.getMultiplicationSignString(), selectionPolicy = SelectionPolicy.PARENTHESES)
             }
-            is CalculatorAction.AddCalculation -> insertCalculation(action.referenceId, action.direction)
             is CalculatorAction.DeleteCalculation -> deleteCalculation(action.id)
-        }
-    }
-
-    fun insertCalculation(referenceId: Long, direction: CalculatorAction.AddCalculation.Direction) {
-        viewModelScope.launch {
-            val newId = when (direction) {
-                CalculatorAction.AddCalculation.Direction.ABOVE ->
-                    calculationListRepository.insertAbove(
-                        referenceId,
-                        CalculationHistoryItemData(
-                            input = "",
-                            parsed = "",
-                            result = "",
-                            created = LocalDateTime.now(),
-                            modified = LocalDateTime.now(),
-                            sortIndex = 0.0,
-                        )
-                    )
-
-                CalculatorAction.AddCalculation.Direction.BELOW ->
-                    calculationListRepository.insertBelow(
-                        referenceId,
-                        CalculationHistoryItemData(
-                            input = "",
-                            parsed = "",
-                            result = "",
-                            created = LocalDateTime.now(),
-                            modified = LocalDateTime.now(),
-                            sortIndex = 0.0,
-                        )
-                    )
-            }
-
-            changeActiveCalculation(newId)
         }
     }
 
@@ -402,12 +293,6 @@ class CalculatorViewModel @Inject constructor(
                 input = input,
                 doAutocomplete = doAutocomplete && textChanged
             )
-        }
-
-        _activeCalculationInput.value.id?.let { id ->
-            if (_calculationExecutionOrder.value.lastOrNull() != id) {
-                _calculationExecutionOrder.update { it + id }
-            }
         }
     }
 

@@ -9,6 +9,5 @@ data class CalculationItem (
 )
 
 data class CalculationListData (
-    val items: List<CalculationItem>,
-    val activeCalculationId: Long?
+    val items: List<CalculationItem>
 )

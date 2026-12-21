@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -43,13 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -60,9 +52,6 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
@@ -84,20 +73,6 @@ fun CalculatorScreen(
     openDrawer: () -> Unit = { },
     openSettings: () -> Unit = { }
 ) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                viewModel.persistActiveCalculation()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
     CalculatorScreenContent(
         activeCalculationData = viewModel.activeCalculationData.collectAsStateWithLifecycle().value,
         isModalDrawerOpen = isModalDrawerOpen,
@@ -113,7 +88,7 @@ fun CalculatorScreen(
         onSettingsClick = openSettings,
         onAutocompleteClick = viewModel::acceptAutocomplete,
         onActiveKeypadIndexChanged = viewModel::setActiveKeypadIndex,
-        onActiveCalculationChanged = viewModel::changeActiveCalculation,
+        onActiveCalculationChanged = viewModel::loadCalculationFromHistory,
         onCalculationReorder = viewModel::reorderCalculation,
         onCalculationReorderFinished = viewModel::persistCalculationOrder
     )
@@ -172,10 +147,6 @@ fun CalculatorScreenContent(
 
     val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings) }
 
-    LaunchedEffect(activeCalculationData.id) {
-        calculationListState.animateScrollToActiveCalculation()
-    }
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -183,39 +154,6 @@ fun CalculatorScreenContent(
             .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 8.dp)
     ) {
-        /*
-        CalculationList(
-            calculationListData = calculationListData,
-            calculationListState = calculationListState,
-            isModalDrawerOpen = isModalDrawerOpen,
-            activeCalculationInput = activeCalculationData.input,
-            activeCalculationParsed = activeCalculationData.parsed,
-            activeCalculationResult = activeCalculationData.result,
-            interceptKeyboard = !keypads[activeKeypadIndex].imeEnabled,
-            settings = settings,
-            onSettingsChanged = onSettingsChanged,
-            onActiveCalculationChanged = onActiveCalculationChanged,
-            onActiveCalculationInputChange = onInputFieldValueChange,
-            onCalculationDragged = onCalculationReorder,
-            onCalculationDragStopped = onCalculationReorderFinished,
-            onAction = onAction,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 6.dp)
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0f to Color.White,
-                            1f to Color.Transparent,
-                            startY = size.height - 40,
-                            endY = size.height
-                        ), blendMode = BlendMode.DstIn
-                    )
-                },
-        )
-        */
         CalculatorDisplay(
             input = activeCalculationData.input,
             onInputChange = onInputFieldValueChange,
@@ -267,13 +205,12 @@ private fun DefaultPreview() {
     QalculateTheme() {
         CalculatorScreenContent(
             activeCalculationData = ActiveCalculationData(
-                id = 0,
                 input = TextFieldValue("c"),
                 parsed = "SpeedOfLight",
                 result = "299.792 458 km/ms",
                 autocompleteResult = AutocompleteResult(),
             ),
-            calculationListData = CalculationListData(PreviewData.calculationList, 0),
+            calculationListData = CalculationListData(PreviewData.calculationList),
             activeKeypadIndex = activeKeypadIndex,
             settings = Settings(),
             onSettingsChanged = {},
@@ -292,14 +229,13 @@ private fun SingleCalculationPreview() {
     QalculateTheme() {
         CalculatorScreenContent(
             activeCalculationData = ActiveCalculationData(
-                id = 0,
                 input = TextFieldValue("c"),
                 parsed = "SpeedOfLight",
                 result = "299.792 458 km/ms",
                 autocompleteResult = AutocompleteResult(),
             ),
             activeKeypadIndex = activeKeypadIndex,
-            calculationListData = CalculationListData(PreviewData.calculationList.slice(0..0), 0),
+            calculationListData = CalculationListData(PreviewData.calculationList.slice(0..0)),
             settings = Settings(),
             onSettingsChanged = {},
             undoState = UndoState<TextFieldValue>(),

@@ -191,7 +191,6 @@ private fun CalculatorColors.colorsFor(action: CalculatorAction): KeyColors = wh
     is CalculatorAction.MoveCursor -> edit
     is CalculatorAction.TraverseHistory -> edit
     is CalculatorAction.DeleteCalculation -> edit
-    is CalculatorAction.AddCalculation -> edit
     // Commit
     is CalculatorAction.SubmitCalculation -> equals
 }
