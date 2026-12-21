@@ -16,10 +16,10 @@ import org.junit.Test
 class MathExpressionAnnotatedStringTest {
 
     private val colors = MathExpressionSpanColors(
-        red = Color(0xFF800000),
-        teal = Color(0xFF005858),
-        olive = Color(0xFF585800),
-        green = Color(0xFF008000),
+        error = Color(0xFF800000),
+        number = Color(0xFF005858),
+        constant = Color(0xFF585800),
+        unit = Color(0xFF008000),
     )
 
     /** All styles currently in effect at [index] of this AnnotatedString. */
@@ -172,10 +172,10 @@ class MathExpressionAnnotatedStringTest {
     @Test
     fun `Should map each libqalculate span color to the matching palette color`() {
         val cases = listOf(
-            "#800000" to colors.red,
-            "#005858" to colors.teal,
-            "#585800" to colors.olive,
-            "#008000" to colors.green,
+            "#800000" to colors.error,
+            "#005858" to colors.number,
+            "#585800" to colors.constant,
+            "#008000" to colors.unit,
         )
         for ((hex, expected) in cases) {
             val actual = mathExpressionAnnotatedString(
@@ -207,10 +207,10 @@ class MathExpressionAnnotatedStringTest {
         assertEquals(2, stylesAtX.size)
         assertEquals(FontStyle.Italic, stylesAtX.mapNotNull { it.fontStyle }.single())
         val colorsAtX = stylesAtX.map { it.color }.filterNot { it == Color.Unspecified }
-        assertEquals(listOf(colors.teal), colorsAtX)
+        assertEquals(listOf(colors.number), colorsAtX)
         // The color span must cover the whole text.
-        assertEquals(colors.teal, actual.stylesAt(0).single().color)
-        assertEquals(colors.teal, actual.stylesAt(5).single().color)
+        assertEquals(colors.number, actual.stylesAt(0).single().color)
+        assertEquals(colors.number, actual.stylesAt(5).single().color)
     }
 
     @Test
@@ -243,7 +243,7 @@ class MathExpressionAnnotatedStringTest {
             colors = colors,
         )
         assertEquals("23", actual.text)
-        assertEquals(colors.red, actual.stylesAt(0).single().color)
+        assertEquals(colors.error, actual.stylesAt(0).single().color)
         val sup = actual.stylesAt(1).single()
         assertEquals(BaselineShift.Superscript, sup.baselineShift)
         assertEquals(0.7.em, sup.fontSize)

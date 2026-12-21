@@ -12,13 +12,15 @@ import androidx.compose.ui.unit.em
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 
 /**
- * Resolved span colors for the four colors libqalculate emits in its HTML output.
+ * Resolved span colors for the four colors libqalculate emits in its HTML output,
+ * by token role: numbers, units, variables/constants, and errors. (libqalculate
+ * tags no other tokens, so operators and the like inherit the display color.)
  */
 data class MathExpressionSpanColors(
-    val red: Color,
-    val teal: Color,
-    val olive: Color,
-    val green: Color,
+    val number: Color,
+    val unit: Color,
+    val constant: Color,
+    val error: Color,
 )
 
 @Composable
@@ -32,10 +34,10 @@ fun mathExpressionAnnotatedString(
     return mathExpressionAnnotatedString(
         text = text,
         colors = if (color) MathExpressionSpanColors(
-            red = MaterialTheme.colorScheme.error,
-            teal = syntax.number,
-            olive = syntax.constant,
-            green = syntax.unit,
+            number = syntax.number,
+            unit = syntax.unit,
+            constant = syntax.constant,
+            error = MaterialTheme.colorScheme.error,
         ) else null,
     )
 }
@@ -63,10 +65,10 @@ fun mathExpressionAnnotatedString(
             when (token.value) {
                 "<i>" -> pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
                 "</i>" -> pop()
-                "<span style=\"color:#800000\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.red)) }
-                "<span style=\"color:#005858\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.teal)) }
-                "<span style=\"color:#585800\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.olive)) }
-                "<span style=\"color:#008000\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.green)) }
+                "<span style=\"color:#800000\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.error)) }
+                "<span style=\"color:#005858\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.number)) }
+                "<span style=\"color:#585800\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.constant)) }
+                "<span style=\"color:#008000\">" -> colors?.let { openSpans++; pushStyle(SpanStyle(color = it.unit)) }
                 "</span>" -> if (openSpans > 0) { openSpans--; pop() }
                 "<sup>" -> pushStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.7.em))
                 "</sup>" -> pop()

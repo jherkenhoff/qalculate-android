@@ -134,10 +134,7 @@ fun CalculatorDisplay(
             modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
             contentAlignment = Alignment.CenterEnd,
         ) {
-            CompositionLocalProvider(
-                LocalContentColor provides c.displayResult,
-                LocalTextStyle provides TextStyle(fontSize = 28.sp),
-            ) { result() }
+            result()
         }
     }
 }
