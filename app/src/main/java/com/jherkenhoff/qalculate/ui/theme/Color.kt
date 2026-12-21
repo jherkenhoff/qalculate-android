@@ -8,9 +8,9 @@ import androidx.compose.ui.graphics.Color
 val Magenta500 = Color(0xFFFA3DA3)      // icon gradient (light end) - equals key, primary
 val Magenta600 = Color(0xFFD4279F)      // icon gradient (dark end)
 val Magenta700 = Color(0xFFB01F86)      // result text on light display
-val Magenta800 = Color(0xFFA31D7C)      // memory / conversion keys
+val Magenta800 = Color(0xFFA31D7C)      // variable keys
 val Magenta900 = Color(0xFF8A1668)      // shift labels on the light theme
-val Pink200 = Color(0xFFFFC2E3)         // shift key, shift labels on the dark theme
+val Pink200 = Color(0xFFFFC2E3)         // shift labels on the dark theme
 val Pink100 = Color(0xFFFFE3F3)
 
 // Greys (icon greys: #4D4D4D, #CDCDCD, #F2F2F2)

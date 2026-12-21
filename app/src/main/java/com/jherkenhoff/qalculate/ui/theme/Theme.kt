@@ -55,14 +55,13 @@ data class CalculatorColors(
     val onDisplayMuted: Color,  // parsed expression, RAD / ENG text buttons
     val displayDivider: Color,  // hairline between input and parsed expression
     val syntax: SyntaxColors,   // token colors on the display panel
-    // Keys
-    val function: KeyColors,   // sin, cos, x², DRG, Σ ...
-    val control: KeyColors,    // MENU, cursor arrows, backspace
-    val number: KeyColors,     // 0-9 . +/- EXP
+    // Keys — one bucket per action class
+    val function: KeyColors,   // sin, cos, √, Σ, ∫ ...
+    val edit: KeyColors,       // backspace, cursor arrows, history
+    val number: KeyColors,     // 0-9 . π e i ∞
     val operator: KeyColors,   // + - × ÷ ( )
-    val shift: KeyColors,      // SHIFT
     val clear: KeyColors,      // AC
-    val memory: KeyColors,     // D°M'S, d/c, X, XY,M, MR, x→M
+    val variable: KeyColors,   // X, Y, Z, MR, MS ...
     val equals: KeyColors,     // = / ✓
     // Secondary (shift) function labels printed above the keys
     val shiftLabel: Color,
@@ -91,12 +90,11 @@ val DarkCalculatorColors = CalculatorColors(
     displayDivider = Color.Black.copy(alpha = 0.12f),
     syntax = DisplaySyntaxColors,
     function = KeyColors(Grey800, Grey50),
-    control = KeyColors(Grey700, Grey50),
+    edit = KeyColors(Grey700, Grey50),
     number = KeyColors(Grey900, White),
     operator = KeyColors(Grey750, White),
-    shift = KeyColors(Pink200, Grey950),
     clear = KeyColors(Grey50, Grey950),
-    memory = KeyColors(Magenta800, White),
+    variable = KeyColors(Magenta800, White),
     equals = KeyColors(Magenta500, Grey950),
     shiftLabel = Pink200,
     bevelHighlight = White.copy(alpha = 0.32f),
@@ -115,12 +113,11 @@ val LightCalculatorColors = CalculatorColors(
     displayDivider = Color.Black.copy(alpha = 0.12f),
     syntax = DisplaySyntaxColors,
     function = KeyColors(Grey100, Grey950),
-    control = KeyColors(Grey300, Grey950),
+    edit = KeyColors(Grey300, Grey950),
     number = KeyColors(White, Grey950),
     operator = KeyColors(Grey300, Grey950),
-    shift = KeyColors(Pink200, Grey950),
     clear = KeyColors(Grey800, White),
-    memory = KeyColors(Magenta800, White),
+    variable = KeyColors(Magenta800, White),
     equals = KeyColors(Magenta500, Grey950),
     shiftLabel = Magenta900,
     bevelHighlight = White.copy(alpha = 0.90f),

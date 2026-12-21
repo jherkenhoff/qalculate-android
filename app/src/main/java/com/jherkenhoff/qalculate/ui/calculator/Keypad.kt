@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.jherkenhoff.qalculate.model.CalculatorAction
+import com.jherkenhoff.qalculate.model.CalculatorAction.InsertText
 import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSection
-import com.jherkenhoff.qalculate.model.KeyRole
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.CalculatorColors
@@ -141,7 +141,7 @@ private fun KeypadKey(
     onKeyAction: (CalculatorAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = keyColors.colorsFor(key.role)
+    val colors = keyColors.colorsFor(key.action)
 
     CalculatorKey(
         onClick = {
@@ -164,13 +164,36 @@ private fun KeypadKey(
     }
 }
 
-/** Maps a key's role to its colors in the calculator color scheme. */
-private fun CalculatorColors.colorsFor(role: KeyRole): KeyColors = when (role) {
-    KeyRole.NUMBER -> number
-    KeyRole.OPERATOR -> operator
-    KeyRole.FUNCTION -> function
-    KeyRole.DESTRUCTIVE -> control
-    KeyRole.PRIMARY -> equals
+/**
+ * Maps a key's primary [action] to its colors in the calculator color scheme.
+ *
+ * Purely a function of the action's type: adding a case to [CalculatorAction]
+ * makes this `when` non-exhaustive until a color has been chosen for it.
+ */
+private fun CalculatorColors.colorsFor(action: CalculatorAction): KeyColors = when (action) {
+    // Values
+    is InsertText.InsertNumber -> number
+    is InsertText.InsertConstant -> number
+    is CalculatorAction.InsertDecimalSymbol -> number
+    // Operations (including punctuation: ( ) [ ] = , _ ; …)
+    is InsertText.InsertOperator -> operator
+    is InsertText -> operator
+    is CalculatorAction.InsertMultiplicationSymbol -> operator
+    is CalculatorAction.InsertDivisionSymbol -> operator
+    // Functions
+    is InsertText.InsertFunction -> function
+    // Named state
+    is InsertText.InsertVariable -> variable
+    is CalculatorAction.StoreAsVariable -> variable
+    // Editing
+    is CalculatorAction.ClearAll -> clear
+    is CalculatorAction.DeleteChars -> edit
+    is CalculatorAction.MoveCursor -> edit
+    is CalculatorAction.TraverseHistory -> edit
+    is CalculatorAction.DeleteCalculation -> edit
+    is CalculatorAction.AddCalculation -> edit
+    // Commit
+    is CalculatorAction.SubmitCalculation -> equals
 }
 
 @Preview(showBackground = true)

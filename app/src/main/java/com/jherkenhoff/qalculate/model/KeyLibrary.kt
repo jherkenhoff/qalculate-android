@@ -6,6 +6,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
+import com.jherkenhoff.qalculate.model.CalculatorAction.InsertText
 
 private fun superscriptSymbol(base: String, superscript: String) : AnnotatedString {
     return buildAnnotatedString {
@@ -18,193 +19,157 @@ private fun superscriptSymbol(base: String, superscript: String) : AnnotatedStri
 
 object KeyLibrary {
     val NUMBER_0 = KeySpec(
-        action = CalculatorAction.InsertText("0"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "0"), "⁰"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("0"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "0"), "⁰"),
     )
     val NUMBER_1 = KeySpec(
-        action = CalculatorAction.InsertText("1"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "1"), "¹"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("1"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "1"), "¹"),
     )
     val NUMBER_2 = KeySpec(
-        action = CalculatorAction.InsertText("2"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "2"), "²"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("2"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "2"), "²"),
     )
     val NUMBER_3 = KeySpec(
-        action = CalculatorAction.InsertText("3"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "3"), "³"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("3"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "3"), "³"),
     )
     val NUMBER_4 = KeySpec(
-        action = CalculatorAction.InsertText("4"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "4"), "⁴"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("4"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "4"), "⁴"),
     )
     val NUMBER_5 = KeySpec(
-        action = CalculatorAction.InsertText("5"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "5"), "⁵"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("5"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "5"), "⁵"),
     )
     val NUMBER_6 = KeySpec(
-        action = CalculatorAction.InsertText("6"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "6"), "⁶"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("6"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "6"), "⁶"),
     )
     val NUMBER_7 = KeySpec(
-        action = CalculatorAction.InsertText("7"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "7"), "⁷"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("7"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "7"), "⁷"),
     )
     val NUMBER_8 = KeySpec(
-        action = CalculatorAction.InsertText("8"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "8"), "⁸"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("8"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "8"), "⁸"),
     )
     val NUMBER_9 = KeySpec(
-        action = CalculatorAction.InsertText("9"),
-        shiftAction = CalculatorAction.InsertText(superscriptSymbol("x", "9"), "⁹"),
-        role = KeyRole.NUMBER
+        action = InsertText.InsertNumber("9"),
+        shiftAction = InsertText.InsertNumber(superscriptSymbol("x", "9"), "⁹"),
     )
 
     val FUNCTION_LN = KeySpec(
-        action = CalculatorAction.InsertText.function("ln"),
-        shiftAction = CalculatorAction.InsertText.function("log"),
-        role = KeyRole.FUNCTION
+        action = InsertText.InsertFunction("ln"),
+        shiftAction = InsertText.InsertFunction("log"),
     )
 
     val BRACKET_OPEN = KeySpec(
-        action = CalculatorAction.InsertText("("),
-        shiftAction = CalculatorAction.InsertText("["),
-        role = KeyRole.OPERATOR
+        action = InsertText.PlainText("("),
+        shiftAction = InsertText.PlainText("["),
     )
     val BRACKET_CLOSE = KeySpec(
-        action = CalculatorAction.InsertText(")"),
-        shiftAction = CalculatorAction.InsertText("]"),
-        role = KeyRole.OPERATOR
+        action = InsertText.PlainText(")"),
+        shiftAction = InsertText.PlainText("]"),
     )
     val OPERATOR_PLUS = KeySpec(
-        action = CalculatorAction.InsertText.operator("+"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertOperator("+"),
     )
 
     val OPERATOR_MINUS = KeySpec(
-        action = CalculatorAction.InsertText.operator("−"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertOperator("−"),
     )
 
     val OPERATOR_MULTIPLY = KeySpec(
         action = CalculatorAction.InsertMultiplicationSymbol,
-        role = KeyRole.OPERATOR
     )
 
     val OPERATOR_DIVISION = KeySpec(
         action = CalculatorAction.InsertDivisionSymbol,
-        role = KeyRole.OPERATOR
     )
 
     val NUMBER_DECIMAL = KeySpec(
         action = CalculatorAction.InsertDecimalSymbol,
-        shiftAction = CalculatorAction.InsertText(label = "␣", " "),
+        shiftAction = InsertText.PlainText(AnnotatedString("␣"), " "),
     )
 
     val OPERATOR_POWER = KeySpec(
-        action = CalculatorAction.InsertText.operator(superscriptSymbol("x", "y"), "^"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertOperator(superscriptSymbol("x", "y"), "^"),
     )
     val OPERATOR_SQRT = KeySpec(
-        action = CalculatorAction.InsertText.function("√", "sqrt"),
-        role = KeyRole.FUNCTION
+        action = InsertText.InsertFunction("√", "sqrt"),
     )
 
     val OPERATOR_PLUS_MINUS = KeySpec(
-        action = CalculatorAction.InsertText.operator("±"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertOperator("±"),
     )
     val calcKeyUnderscore = KeySpec(
-        action = CalculatorAction.InsertText("_"),
-        shiftAction = CalculatorAction.InsertText(";"),
-        role = KeyRole.OPERATOR
+        action = InsertText.PlainText("_"),
+        shiftAction = InsertText.PlainText(";"),
     )
     val OPERATOR_EQUAL = KeySpec(
-        action = CalculatorAction.InsertText("="),
-        shiftAction = CalculatorAction.InsertText(","),
-        role = KeyRole.OPERATOR
+        action = InsertText.PlainText("="),
+        shiftAction = InsertText.PlainText(","),
     )
     val NUMBER_PI = KeySpec(
-        action = CalculatorAction.InsertText("π"),
-        shiftAction = CalculatorAction.InsertText("e"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertConstant("π"),
+        shiftAction = InsertText.InsertConstant("e"),
     )
     val RETURN = KeySpec(
         action = CalculatorAction.SubmitCalculation,
-        shiftAction = CalculatorAction.InsertText("ans"),
-        role = KeyRole.PRIMARY
+        shiftAction = InsertText.PlainText("ans"),
     )
-    val BACKSPACE = KeySpec(action = CalculatorAction.DeleteChars(-1), role = KeyRole.DESTRUCTIVE)
-    val CLEAR_ALL = KeySpec(action = CalculatorAction.ClearAll, role = KeyRole.DESTRUCTIVE)
+    val BACKSPACE = KeySpec(action = CalculatorAction.DeleteChars(-1))
+    val CLEAR_ALL = KeySpec(action = CalculatorAction.ClearAll)
 
-    val FUNCTION_INTEGRAL = KeySpec(action = CalculatorAction.InsertText.function("∫", "integral"), role = KeyRole.FUNCTION)
-    val FUNCTION_DIFFERENTIAL = KeySpec(action = CalculatorAction.InsertText.function("dx", "diff"), role = KeyRole.FUNCTION)
+    val FUNCTION_INTEGRAL = KeySpec(action = InsertText.InsertFunction("∫", "integral"))
+    val FUNCTION_DIFFERENTIAL = KeySpec(action = InsertText.InsertFunction("dx", "diff"))
     val FUNCTION_SUM = KeySpec(
-        action = CalculatorAction.InsertText.function("Σ", "sum"),
-        shiftAction = CalculatorAction.InsertText.function("Π", "product"),
-        role = KeyRole.FUNCTION
+        action = InsertText.InsertFunction("Σ", "sum"),
+        shiftAction = InsertText.InsertFunction("Π", "product"),
     )
     val NUMBER_INFINITY = KeySpec(
-        action = CalculatorAction.InsertText("∞"),
-        shiftAction = CalculatorAction.InsertText("!"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertConstant("∞"),
+        shiftAction = InsertText.PlainText("!"),
     )
     val NUMBER_IMAGINARY = KeySpec(
-        action = CalculatorAction.InsertText("i"),
-        shiftAction = CalculatorAction.InsertText("∠"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertConstant("i"),
+        shiftAction = InsertText.PlainText("∠"),
     )
     val NUMBER_PERCENT = KeySpec(
-        action = CalculatorAction.InsertText.operator("%"),
-        shiftAction = CalculatorAction.InsertText.operator("±"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertOperator("%"),
+        shiftAction = InsertText.InsertOperator("±"),
     )
     val VARIABLE_X = KeySpec(
-        action = CalculatorAction.InsertText(label="X", preCursorText="x"),
+        action = InsertText.InsertVariable("x"),
         shiftAction = CalculatorAction.StoreAsVariable("x"),
-        role= KeyRole.OPERATOR
     )
     val VARIABLE_Y = KeySpec(
-        action = CalculatorAction.InsertText(label="Y", preCursorText="y"),
+        action = InsertText.InsertVariable("y"),
         shiftAction = CalculatorAction.StoreAsVariable("y"),
-        role = KeyRole.OPERATOR
     )
     val VARIABLE_Z = KeySpec(
-        action = CalculatorAction.InsertText(label="Z", preCursorText="z"),
+        action = InsertText.InsertVariable("z"),
         shiftAction = CalculatorAction.StoreAsVariable("z"),
-        role = KeyRole.OPERATOR
     )
     val OPERATOR_E = KeySpec(
-        action = CalculatorAction.InsertText.operator("E"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertOperator("E"),
     )
 
     val FUNCTION_SIN = KeySpec(
-        action = CalculatorAction.InsertText.function("sin"),
-        shiftAction = CalculatorAction.InsertText.function(superscriptSymbol("sin", "-1"), "asin"),
-        role = KeyRole.FUNCTION
+        action = InsertText.InsertFunction("sin"),
+        shiftAction = InsertText.InsertFunction(superscriptSymbol("sin", "-1"), "asin"),
     )
     val FUNCTION_COS = KeySpec(
-        action = CalculatorAction.InsertText.function("cos"),
-        shiftAction = CalculatorAction.InsertText.function(superscriptSymbol("cos", "-1"), "acos"),
-        role = KeyRole.FUNCTION
+        action = InsertText.InsertFunction("cos"),
+        shiftAction = InsertText.InsertFunction(superscriptSymbol("cos", "-1"), "acos"),
     )
     val FUNCTION_TAN = KeySpec(
-        action = CalculatorAction.InsertText.function("tan"),
-        shiftAction = CalculatorAction.InsertText.function(superscriptSymbol("tan", "-1"), "atan"),
-        role = KeyRole.FUNCTION
+        action = InsertText.InsertFunction("tan"),
+        shiftAction = InsertText.InsertFunction(superscriptSymbol("tan", "-1"), "atan"),
     )
 
     val VARIABLE_SELECTOR = KeySpec(
-        action = CalculatorAction.InsertText(label="X", preCursorText = "x"),
-        role = KeyRole.OPERATOR
+        action = InsertText.InsertVariable("x"),
     )
 }
