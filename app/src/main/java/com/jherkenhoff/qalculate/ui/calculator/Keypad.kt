@@ -26,7 +26,7 @@ import com.jherkenhoff.qalculate.ui.theme.KeyColors
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
 /** Fallback key height when the parent provides no bounded height. */
-private val defaultKeyHeight: Dp = 60.dp
+private val defaultKeyHeight: Dp = 80.dp
 
 private val keyHSpacing: Dp = 8.dp
 private val keyVSpacing: Dp = 0.dp
@@ -183,14 +183,14 @@ private fun CalculatorColors.colorsFor(action: CalculatorAction): KeyColors = wh
     // Functions
     is InsertText.InsertFunction -> function
     // Named state
-    is InsertText.InsertVariable -> variable
-    is CalculatorAction.StoreAsVariable -> variable
+    is InsertText.InsertVariable -> function
+    is CalculatorAction.StoreAsVariable -> function
     // Editing
     is CalculatorAction.ClearAll -> clear
-    is CalculatorAction.DeleteChars -> edit
-    is CalculatorAction.MoveCursor -> edit
-    is CalculatorAction.TraverseHistory -> edit
-    is CalculatorAction.DeleteCalculation -> edit
+    is CalculatorAction.DeleteChars -> control
+    is CalculatorAction.MoveCursor -> control
+    is CalculatorAction.TraverseHistory -> control
+    is CalculatorAction.DeleteCalculation -> control
     // Commit
     is CalculatorAction.SubmitCalculation -> equals
 }
