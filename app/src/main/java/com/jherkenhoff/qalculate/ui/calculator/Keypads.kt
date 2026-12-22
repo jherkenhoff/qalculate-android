@@ -10,17 +10,16 @@ import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.KeypadSection
 
-
 private val basicKeypadExtendedRows = listOf(
     listOf(
         KeySpec(
-            primaryAction = CalculatorAction.SwitchKeypadLayout(0),
+            primaryAction = CalculatorAction.SwitchKeypad(0),
         ),
         KeySpec(
-            primaryAction = CalculatorAction.SwitchKeypadLayout(1),
+            primaryAction = CalculatorAction.SwitchKeypad(1),
         ),
         KeySpec(
-            primaryAction = CalculatorAction.SwitchKeypadLayout(2),
+            primaryAction = CalculatorAction.SwitchKeypad(2),
         ),
         KeyLibrary.FUNCTION_TAN,
         KeyLibrary.FUNCTION_LN,
@@ -79,7 +78,7 @@ private val basicKeypadNumpadRows = listOf(
 private val primaryKeypadRows = listOf(
     listOf(
         KeySpec(
-            primaryAction = CalculatorAction.SwitchKeypadLayout(0),
+            primaryAction = CalculatorAction.SwitchKeypad(0),
         ),
         KeyLibrary.NUMBER_PERCENT,
         KeyLibrary.NUMBER_PI,
@@ -121,7 +120,7 @@ private val primaryKeypadRows = listOf(
 private val secondaryKeypadRows = listOf(
     listOf(
         KeySpec(
-            primaryAction = CalculatorAction.SwitchKeypadLayout(0),
+            primaryAction = CalculatorAction.SwitchKeypad(0),
         ),
         KeyLibrary.VARIABLE_X,
         KeyLibrary.VARIABLE_Y,
@@ -171,5 +170,5 @@ val keypads = listOf(
             KeypadSection(rows = primaryKeypadRows),
         ),
         imeEnabled = true
-    ),
+    )
 )

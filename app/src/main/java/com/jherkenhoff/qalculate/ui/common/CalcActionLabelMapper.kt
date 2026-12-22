@@ -49,7 +49,7 @@ class CalcActionLabelMapper (
             is CalculatorAction.InsertDecimalSymbol -> Text(settings.getDecimalSeparatorString())
             is CalculatorAction.StoreAsVariable -> Text("→ ${action.name}")
             is CalculatorAction.DeleteCalculation -> Text("Delete")
-            is CalculatorAction.SwitchKeypadLayout -> Icon(keypads[action.id].icon, keypads[action.id].name)
+            is CalculatorAction.SwitchKeypad -> Icon(keypads[action.id].icon, keypads[action.id].name)
         }
     }
 }

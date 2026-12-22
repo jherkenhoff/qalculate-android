@@ -64,6 +64,7 @@ data class CalculatorColors(
     val clear: KeyColors,      // AC
     val memory: KeyColors,     // X, XY,M, MR, x→M
     val equals: KeyColors,     // = / ✓
+    val keypadSwitch: KeyColors,
     // Secondary (shift) function labels printed above the keys
     val shiftLabel: Color,
     // 3D bevel
@@ -98,6 +99,7 @@ val DarkCalculatorColors = CalculatorColors(
     clear = KeyColors(Red300, Grey950),
     memory = KeyColors(Magenta800, White),
     equals = KeyColors(Magenta500, Grey950),
+    keypadSwitch = KeyColors(SyntaxUnit, Grey50),
     shiftLabel = Pink200,
     bevelHighlight = White.copy(alpha = 0.32f),
     bevelShadow = Color.Black.copy(alpha = 0.55f),
@@ -122,6 +124,7 @@ val LightCalculatorColors = CalculatorColors(
     clear = KeyColors(Red300, Grey950),
     memory = KeyColors(Magenta800, White),
     equals = KeyColors(Magenta500, Grey950),
+    keypadSwitch = KeyColors(SyntaxUnit, Grey50),
     shiftLabel = Magenta900,
     bevelHighlight = White.copy(alpha = 0.90f),
     bevelShadow = Color.Black.copy(alpha = 0.28f),

@@ -1,7 +1,10 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateBounds
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -159,15 +162,17 @@ fun CalculatorScreenContent(
                 )
                 .padding(vertical = 6.dp),
         )
-        Keypad(
-            keypads[activeKeypadIndex].sections,
-            calcActionLabelMapper,
-            onAction = onAction,
-            modifier = Modifier
-                .padding(
-                    bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
-                )
-        )
+        AnimatedContent(activeKeypadIndex) {
+            Keypad(
+                keypads[it].sections,
+                calcActionLabelMapper,
+                onAction = onAction,
+                modifier = Modifier
+                    .padding(
+                        bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
+                    )
+            )
+        }
     }
 }
 
