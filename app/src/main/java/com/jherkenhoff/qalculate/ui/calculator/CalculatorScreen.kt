@@ -135,6 +135,7 @@ fun CalculatorScreenContent(
             notation = "ENG",
             onMenuClick = onMenuClick,
             history = calculationHistory,
+            enableImeInput = false,
             onAngleUnitClick = { },
             onNotationClick = { },
             onHistoryClick = { },

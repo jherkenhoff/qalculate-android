@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +61,7 @@ import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
+import kotlinx.coroutines.awaitCancellation
 import java.time.LocalDateTime
 
 private val DisplayShape = RoundedCornerShape(14.dp)
@@ -83,6 +86,7 @@ fun CalculatorDisplay(
     onHistoryClick: () -> Unit,
     parsedExpression: @Composable () -> Unit,
     result: @Composable () -> Unit,
+    enableImeInput: Boolean = true,
     history: List<CalculationHistoryItem> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
@@ -148,18 +152,29 @@ fun CalculatorDisplay(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
         ) {
-            BasicTextField(
-                value = input,
-                onValueChange = onInputChange,
-                textStyle = TextStyle(
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 18.sp,
-                    lineHeight = 26.sp,
-                    color = c.onDisplay,
-                ),
-                cursorBrush = SolidColor(c.displayResult),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            @OptIn(ExperimentalComposeUiApi::class)
+            InterceptPlatformTextInput(
+                interceptor = { request, nextHandler ->
+                    if (enableImeInput) {
+                        nextHandler.startInputMethod(request)
+                    } else {
+                        awaitCancellation()
+                    }
+                }
+            ) {
+                BasicTextField(
+                    value = input,
+                    onValueChange = onInputChange,
+                    textStyle = TextStyle(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 18.sp,
+                        lineHeight = 26.sp,
+                        color = c.onDisplay,
+                    ),
+                    cursorBrush = SolidColor(c.displayResult),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.displayDivider))
             Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                 CompositionLocalProvider(
