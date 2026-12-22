@@ -3,9 +3,9 @@ package com.jherkenhoff.qalculate.ui.calculator
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.animateBounds
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -170,10 +170,12 @@ fun CalculatorScreenContent(
             transitionSpec = {
                 val forward = targetState > initialState
                 slideInHorizontally(
-                    initialOffsetX = { if (forward) it else -it }
+                    initialOffsetX = { if (forward) it else -it },
+                    animationSpec = tween(150, easing = FastOutSlowInEasing)
                 ) togetherWith
                 slideOutHorizontally(
-                    targetOffsetX = { if (forward) -it else it }
+                    targetOffsetX = { if (forward) -it else it },
+                    animationSpec = tween(150, easing = FastOutSlowInEasing)
                 )
             }
         ) {
