@@ -106,7 +106,7 @@ fun CalculatorDisplay(
         // Input, parsed expression
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
         ) {
             BasicTextField(
                 value = input,
