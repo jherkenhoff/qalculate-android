@@ -2,7 +2,6 @@ package com.jherkenhoff.qalculate.di
 
 import android.app.Application
 import android.content.Context
-import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
@@ -12,7 +11,7 @@ import com.jherkenhoff.qalculate.data.CalculatorRepository
 import com.jherkenhoff.qalculate.data.SettingsRepository
 import com.jherkenhoff.qalculate.data.database.QalculateDatabase
 import com.jherkenhoff.qalculate.data.database.dao.CalculationHistoryItemDao
-import com.jherkenhoff.qalculate.data.repository.CalculationListRepository
+import com.jherkenhoff.qalculate.data.repository.CalculationHistoryRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -61,8 +60,8 @@ class AppModule {
 
     @Provides
     @Singleton
-    fun provideCalculationListRepository(dao: CalculationHistoryItemDao): CalculationListRepository {
-        return CalculationListRepository(dao)
+    fun provideCalculationListRepository(dao: CalculationHistoryItemDao): CalculationHistoryRepository {
+        return CalculationHistoryRepository(dao)
     }
 
     @Provides

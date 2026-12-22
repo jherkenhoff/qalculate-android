@@ -1,38 +1,20 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
 import android.annotation.SuppressLint
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +26,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
@@ -54,16 +35,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.UndoState
 import com.jherkenhoff.qalculate.model.Settings
-import com.jherkenhoff.qalculate.ui.PreviewData
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
-import kotlinx.coroutines.launch
 
 
 @Composable
@@ -76,7 +56,7 @@ fun CalculatorScreen(
     CalculatorScreenContent(
         activeCalculationData = viewModel.activeCalculationData.collectAsStateWithLifecycle().value,
         isModalDrawerOpen = isModalDrawerOpen,
-        calculationListData = viewModel.calculationListData.collectAsStateWithLifecycle().value,
+        calculationHistory = viewModel.calculationHistory.collectAsStateWithLifecycle().value,
         activeKeypadIndex = viewModel.activeKeypadIndex.collectAsStateWithLifecycle().value,
         settings = viewModel.settings.collectAsStateWithLifecycle().value,
         onSettingsChanged = viewModel::updateSettings,
@@ -114,7 +94,7 @@ fun CalculatorScreenContent(
     activeKeypadIndex: Int,
     settings: Settings,
     onSettingsChanged : (Settings) -> Unit,
-    calculationListData: CalculationListData,
+    calculationHistory: List<CalculationHistoryItem>,
     undoState: UndoState<TextFieldValue>,
     onAction: (CalculatorAction) -> Unit = { },
     onInputFieldValueChange: (TextFieldValue) -> Unit = { },
@@ -139,8 +119,6 @@ fun CalculatorScreenContent(
     }
     val internalAutocompleteResult = if (autocompleteDismissed) AutocompleteResult() else activeCalculationData.autocompleteResult
 
-    val calculationListState = rememberCalculationListState()
-
     val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings) }
 
     Column(
@@ -156,6 +134,7 @@ fun CalculatorScreenContent(
             angleUnit = "RAD",
             notation = "ENG",
             onMenuClick = onMenuClick,
+            history = calculationHistory,
             onAngleUnitClick = { },
             onNotationClick = { },
             onHistoryClick = { },
@@ -206,7 +185,7 @@ private fun DefaultPreview() {
                 result = "299.792 458 km/ms",
                 autocompleteResult = AutocompleteResult(),
             ),
-            calculationListData = CalculationListData(PreviewData.calculationList),
+            calculationHistory = emptyList(),
             activeKeypadIndex = activeKeypadIndex,
             settings = Settings(),
             onSettingsChanged = {},
@@ -231,7 +210,7 @@ private fun SingleCalculationPreview() {
                 autocompleteResult = AutocompleteResult(),
             ),
             activeKeypadIndex = activeKeypadIndex,
-            calculationListData = CalculationListData(PreviewData.calculationList.slice(0..0)),
+            calculationHistory = emptyList(),
             settings = Settings(),
             onSettingsChanged = {},
             undoState = UndoState<TextFieldValue>(),

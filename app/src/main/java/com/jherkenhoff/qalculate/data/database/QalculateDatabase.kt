@@ -6,15 +6,14 @@ import androidx.room.DeleteColumn
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
-import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.jherkenhoff.qalculate.data.database.dao.CalculationHistoryItemDao
-import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItemData
+import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 
 @Database(
     version = 3,
     exportSchema = true,
-    entities = [CalculationHistoryItemData::class],
+    entities = [CalculationHistoryItem::class],
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = QalculateDatabase.Migration1to2::class),
         AutoMigration(from = 2, to = 3, spec = QalculateDatabase.Migration2to3::class)

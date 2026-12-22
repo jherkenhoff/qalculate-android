@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 @Entity(
     tableName = "calculation_history"
 )
-data class CalculationHistoryItemData(
+data class CalculationHistoryItem(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     @ColumnInfo(name = "input")

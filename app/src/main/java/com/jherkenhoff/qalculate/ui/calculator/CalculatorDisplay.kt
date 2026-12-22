@@ -3,6 +3,7 @@ package com.jherkenhoff.qalculate.ui.calculator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -47,12 +50,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
+import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
+import java.time.LocalDateTime
 
 private val DisplayShape = RoundedCornerShape(14.dp)
 
@@ -76,6 +83,7 @@ fun CalculatorDisplay(
     onHistoryClick: () -> Unit,
     parsedExpression: @Composable () -> Unit,
     result: @Composable () -> Unit,
+    history: List<CalculationHistoryItem> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val c = CalculatorTheme.colors
@@ -100,6 +108,38 @@ fun CalculatorDisplay(
             DisplayTextButton(notation, onNotationClick)
             IconButton(onClick = onHistoryClick) {
                 Icon(Icons.Filled.History, contentDescription = "History", tint = c.onDisplayMuted)
+            }
+        }
+
+        // Calculation history
+        if (history.isNotEmpty()) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                history.forEach { item ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = item.input,
+                            modifier = Modifier.weight(1f),
+                            color = c.onDisplayMuted,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = mathExpressionAnnotatedString(item.result, color = false),
+                            color = c.onDisplayMuted,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
 
@@ -179,6 +219,11 @@ private fun DisplayPreviewContent() {
             onHistoryClick = {},
             parsedExpression = { Text("π/2 × √((2/3)² − 2√cos(2π))") },
             result = { Text("= iπ√14 / 6") },
+            history = listOf(
+                CalculationHistoryItem(id = 0, "sqrt(2)+1", "", "2.41421", LocalDateTime.now(), LocalDateTime.now()),
+                CalculationHistoryItem(1, "sin(pi/4)", "", "= 0.707107", LocalDateTime.now(), LocalDateTime.now()),
+                CalculationHistoryItem(2, "2^10", "", "= 1024", LocalDateTime.now(), LocalDateTime.now()),
+            ),
             modifier = Modifier.fillMaxWidth().height(250.dp),
         )
     }

@@ -6,37 +6,37 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItemData
+import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CalculationHistoryItemDao {
 
     @Query("SELECT * FROM calculation_history ORDER BY id ASC")
-    fun getAll(): Flow<List<CalculationHistoryItemData>>
+    fun getAll(): Flow<List<CalculationHistoryItem>>
 
     @Query("SELECT * FROM calculation_history WHERE id = :id")
-    suspend fun getItem(id: Long): CalculationHistoryItemData
+    suspend fun getItem(id: Long): CalculationHistoryItem
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(item: CalculationHistoryItemData): Long
+    suspend fun insert(item: CalculationHistoryItem): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(vararg entity: CalculationHistoryItemData)
+    suspend fun insertAll(vararg entity: CalculationHistoryItem)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(entities: Collection<CalculationHistoryItemData>)
+    suspend fun insertAll(entities: Collection<CalculationHistoryItem>)
 
     @Delete
-    suspend fun delete(entity: CalculationHistoryItemData): Int
+    suspend fun delete(entity: CalculationHistoryItem): Int
 
     @Delete
-    suspend fun delete(items: List<CalculationHistoryItemData>)
+    suspend fun delete(items: List<CalculationHistoryItem>)
 
     @Query("DELETE FROM calculation_history")
     suspend fun deleteAll()
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun update(entity: CalculationHistoryItemData)
+    suspend fun update(entity: CalculationHistoryItem)
 
 }
