@@ -26,7 +26,7 @@ import com.jherkenhoff.qalculate.ui.theme.KeyColors
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
 /** Fallback key height when the parent provides no bounded height. */
-private val defaultKeyHeight: Dp = 80.dp
+private val defaultKeyHeight: Dp = 70.dp
 
 private val keyHSpacing: Dp = 8.dp
 private val keyVSpacing: Dp = 0.dp

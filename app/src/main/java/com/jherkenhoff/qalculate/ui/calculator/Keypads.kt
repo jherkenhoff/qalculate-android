@@ -120,7 +120,7 @@ private val secondaryKeypadRows = listOf(
 )
 
 // Function keys get a slightly smaller height than the number keys.
-private val functionSectionWeight = 0.8f
+private val functionSectionWeight = 0.7f
 
 val keypads = listOf(
     KeypadSpec(
