@@ -5,6 +5,9 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -162,7 +165,18 @@ fun CalculatorScreenContent(
                 )
                 .padding(vertical = 6.dp),
         )
-        AnimatedContent(activeKeypadIndex) {
+        AnimatedContent(
+            activeKeypadIndex,
+            transitionSpec = {
+                val forward = targetState > initialState
+                slideInHorizontally(
+                    initialOffsetX = { if (forward) it else -it }
+                ) togetherWith
+                slideOutHorizontally(
+                    targetOffsetX = { if (forward) -it else it }
+                )
+            }
+        ) {
             Keypad(
                 keypads[it].sections,
                 calcActionLabelMapper,
