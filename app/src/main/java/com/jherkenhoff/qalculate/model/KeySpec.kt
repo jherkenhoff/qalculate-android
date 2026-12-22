@@ -3,10 +3,10 @@ package com.jherkenhoff.qalculate.model
 /**
  * A single calculator key.
  *
- * [action] is the primary (click) action, [shiftAction] is the secondary
- * (long-click) action. The key's color is derived from [action].
+ * [primaryAction] is the primary (click) action, [secondaryAction] is the secondary
+ * (long-click) action. The key's color is derived from [primaryAction].
  */
 data class KeySpec(
-    val action: CalculatorAction,
-    val shiftAction: CalculatorAction? = null,
+    val primaryAction: CalculatorAction,
+    val secondaryAction: CalculatorAction? = null,
 )

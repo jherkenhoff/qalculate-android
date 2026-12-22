@@ -227,7 +227,7 @@ private fun CalculationSnappedPreview() {
     AuxiliaryBar(
         autocompleteResult = AutocompleteResult(),
         auxiliaryActions = emptyList(),
-        calcActionLabelMapper = CalcActionLabelMapper(Settings()),
+        calcActionLabelMapper = CalcActionLabelMapper(Settings(), keypads),
         isCalculationSnapped = true
     )
 }
@@ -238,7 +238,7 @@ private fun CalculationNotSnappedPreview() {
     AuxiliaryBar(
         autocompleteResult = AutocompleteResult(),
         auxiliaryActions = emptyList(),
-        calcActionLabelMapper = CalcActionLabelMapper(Settings()),
+        calcActionLabelMapper = CalcActionLabelMapper(Settings(), keypads),
         isCalculationSnapped = false
     )
 }

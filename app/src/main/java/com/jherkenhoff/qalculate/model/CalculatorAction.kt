@@ -60,4 +60,5 @@ sealed interface CalculatorAction {
     data class TraverseHistory(val nEntries: Int): CalculatorAction
     data class StoreAsVariable(val name: String?): CalculatorAction
     data class DeleteCalculation(val id: Long): CalculatorAction
+    data class SwitchKeypadLayout(val id: Int): CalculatorAction
 }

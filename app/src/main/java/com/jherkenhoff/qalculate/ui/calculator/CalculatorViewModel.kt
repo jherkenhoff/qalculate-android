@@ -205,6 +205,7 @@ class CalculatorViewModel @Inject constructor(
                 InputReducer.insert(it, settings.value.getMultiplicationSignString(), selectionPolicy = SelectionPolicy.PARENTHESES)
             }
             is CalculatorAction.DeleteCalculation -> deleteCalculation(action.id)
+            is CalculatorAction.SwitchKeypadLayout -> setActiveKeypadIndex(action.id)
         }
     }
 

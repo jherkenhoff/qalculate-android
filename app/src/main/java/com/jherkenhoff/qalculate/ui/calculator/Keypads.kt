@@ -4,12 +4,29 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Science
+import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeyLibrary
+import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.KeypadSection
 
 
 private val basicKeypadExtendedRows = listOf(
+    listOf(
+        KeySpec(
+            primaryAction = CalculatorAction.SwitchKeypadLayout(0),
+        ),
+        KeySpec(
+            primaryAction = CalculatorAction.SwitchKeypadLayout(1),
+        ),
+        KeySpec(
+            primaryAction = CalculatorAction.SwitchKeypadLayout(2),
+        ),
+        KeyLibrary.FUNCTION_TAN,
+        KeyLibrary.FUNCTION_LN,
+        KeyLibrary.NUMBER_PI,
+        KeyLibrary.NUMBER_PERCENT,
+    ),
     listOf(
         KeyLibrary.FUNCTION_SIN,
         KeyLibrary.FUNCTION_COS,
@@ -61,6 +78,9 @@ private val basicKeypadNumpadRows = listOf(
 
 private val primaryKeypadRows = listOf(
     listOf(
+        KeySpec(
+            primaryAction = CalculatorAction.SwitchKeypadLayout(0),
+        ),
         KeyLibrary.NUMBER_PERCENT,
         KeyLibrary.NUMBER_PI,
         KeyLibrary.NUMBER_7,
@@ -100,6 +120,9 @@ private val primaryKeypadRows = listOf(
 
 private val secondaryKeypadRows = listOf(
     listOf(
+        KeySpec(
+            primaryAction = CalculatorAction.SwitchKeypadLayout(0),
+        ),
         KeyLibrary.VARIABLE_X,
         KeyLibrary.VARIABLE_Y,
         KeyLibrary.VARIABLE_Z,

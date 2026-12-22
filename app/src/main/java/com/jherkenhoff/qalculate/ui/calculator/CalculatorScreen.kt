@@ -119,7 +119,7 @@ fun CalculatorScreenContent(
     }
     val internalAutocompleteResult = if (autocompleteDismissed) AutocompleteResult() else activeCalculationData.autocompleteResult
 
-    val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings) }
+    val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings, keypads) }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -162,7 +162,7 @@ fun CalculatorScreenContent(
         Keypad(
             keypads[activeKeypadIndex].sections,
             calcActionLabelMapper,
-            onKeyAction = onAction,
+            onAction = onAction,
             modifier = Modifier
                 .padding(
                     bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()

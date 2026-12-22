@@ -8,12 +8,14 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import com.jherkenhoff.qalculate.model.CalculatorAction
+import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.ui.calculator.CalculatorKeyButtonActionLabel
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.calculator.CalculatorKeyButtonActionLabel.*
 
 class CalcActionLabelMapper (
-    private val settings: Settings
+    private val settings: Settings,
+    private val keypads: List<KeypadSpec>
 ) {
     operator fun invoke(action: CalculatorAction) : CalculatorKeyButtonActionLabel {
         return when (action) {
@@ -47,6 +49,7 @@ class CalcActionLabelMapper (
             is CalculatorAction.InsertDecimalSymbol -> Text(settings.getDecimalSeparatorString())
             is CalculatorAction.StoreAsVariable -> Text("→ ${action.name}")
             is CalculatorAction.DeleteCalculation -> Text("Delete")
+            is CalculatorAction.SwitchKeypadLayout -> Icon(keypads[action.id].icon, keypads[action.id].name)
         }
     }
 }
