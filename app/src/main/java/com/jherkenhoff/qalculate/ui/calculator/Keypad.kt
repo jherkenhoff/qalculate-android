@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeypadSection
+import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
@@ -34,7 +35,7 @@ private val keyVSpacing: Dp = 0.dp
  */
 @Composable
 fun Keypad(
-    sections: List<KeypadSection>,
+    keypadSpec: KeypadSpec,
     actionLabelMapper: CalcActionLabelMapper,
     modifier: Modifier = Modifier,
     onAction: (CalculatorAction) -> Unit = {},
@@ -42,7 +43,7 @@ fun Keypad(
     Layout(
         modifier = modifier,
         content = {
-            sections.forEach { section ->
+            keypadSpec.sections.forEach { section ->
                 section.rows.forEach { row ->
                     row.forEach { keySpec ->
                         key(keySpec.hashCode()) {
@@ -63,7 +64,7 @@ fun Keypad(
         val totalWidth = constraints.maxWidth
         val defaultRowHeight = defaultKeyHeight.roundToPx()
 
-        val sectionRows = sections.map {
+        val sectionRows = keypadSpec.sections.map {
             it.rows.filter { it.isNotEmpty() }
         }
         val totalRows = sectionRows.sumOf { it.size }
@@ -71,7 +72,7 @@ fun Keypad(
         // Natural row height is weight * [defaultKeyHeight]. When the parent
         // offers less height than the natural total, everything scales down.
         val naturalHeight = sectionRows.indices.sumOf { i ->
-            (sections[i].weight * defaultRowHeight).roundToInt() * sectionRows[i].size
+            (keypadSpec.sections[i].weight * defaultRowHeight).roundToInt() * sectionRows[i].size
         } + vSpace * (totalRows - 1).coerceAtLeast(0)
         val scale = if (constraints.hasBoundedHeight) {
             (constraints.maxHeight.toFloat() / naturalHeight.coerceAtLeast(1).toFloat())
@@ -87,7 +88,7 @@ fun Keypad(
         var y = 0
         sectionRows.forEachIndexed { i, rows ->
             if (rows.isEmpty()) return@forEachIndexed
-            val rowHeight = (sections[i].weight * defaultRowHeight * scale)
+            val rowHeight = (keypadSpec.sections[i].weight * defaultRowHeight * scale)
                 .roundToInt().coerceAtLeast(0)
 
             rows.forEach { row ->
@@ -120,7 +121,7 @@ fun Keypad(
 private fun KeypadPreview() {
     QalculateTheme(darkTheme = true) {
         Keypad(
-            keypads.first().sections,
+            keypads.first(),
             CalcActionLabelMapper(Settings.Default, keypads),
         )
     }

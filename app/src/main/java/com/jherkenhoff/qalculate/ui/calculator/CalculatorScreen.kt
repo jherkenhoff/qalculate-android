@@ -141,7 +141,7 @@ fun CalculatorScreenContent(
             notation = "ENG",
             onMenuClick = onMenuClick,
             history = calculationHistory,
-            enableImeInput = false,
+            enableImeInput = keypads[activeKeypadIndex].imeEnabled,
             onAngleUnitClick = { },
             onNotationClick = { },
             onHistoryClick = { },
@@ -180,7 +180,7 @@ fun CalculatorScreenContent(
             }
         ) {
             Keypad(
-                keypads[it].sections,
+                keypads[it],
                 calcActionLabelMapper,
                 onAction = onAction,
                 modifier = Modifier
