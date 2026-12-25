@@ -8,10 +8,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
 import com.jherkenhoff.qalculate.model.CalculatorAction.InsertText
 
-private fun superscriptSymbol(base: String, superscript: String) : AnnotatedString {
+internal fun superscriptSymbol(base: String, superscript: String) : AnnotatedString {
     return buildAnnotatedString {
         append(base)
-        withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.6.em)) {
+        withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.99.em)) {
             append(superscript)
         }
     }

@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,6 +39,7 @@ import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeyColorSpec
 import com.jherkenhoff.qalculate.model.CalculatorAction.InsertText
 import com.jherkenhoff.qalculate.model.Settings
+import com.jherkenhoff.qalculate.model.superscriptSymbol
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.CalculatorColors
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
@@ -67,12 +71,11 @@ fun Key(
     val container = if (pressed) lerp(keyColors.container, Color.Black, 0.12f) else keyColors.container
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
-
         Box(
-            Modifier.height(14.sp.toDp())
+            Modifier.fillMaxWidth().height(14.sp.toDp()),
+            contentAlignment = Alignment.BottomCenter,
         ) {
             secondaryAction?.let {
                 when (val label = actionLabelMapper(it)) {
@@ -81,7 +84,7 @@ fun Key(
                             text = label.text,
                             color = CalculatorTheme.colors.shiftLabel,
                             maxLines = 1,
-                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.5.sp, lineHeight = 14.sp)
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.5.sp, lineHeight = 14.sp),
                         )
 
                     is CalculatorKeyButtonActionLabel.Icon ->
@@ -175,7 +178,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         )
         Key(
             primaryAction = CalculatorAction.InsertMultiplicationSymbol,
-            secondaryAction = CalculatorAction.InsertText.PlainText("►BIN"),
+            secondaryAction = CalculatorAction.InsertText.InsertOperator(superscriptSymbol("x", "■"), "^"),
             color = KeyColorSpec.SECONDARY,
             actionLabelMapper = actionLabelMapper,
             onAction = {},

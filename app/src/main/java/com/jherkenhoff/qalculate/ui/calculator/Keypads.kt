@@ -5,12 +5,12 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.ui.text.AnnotatedString
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeyColorSpec
 import com.jherkenhoff.qalculate.model.KeyLibrary
 import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSpec
+import com.jherkenhoff.qalculate.model.superscriptSymbol
 import com.jherkenhoff.qalculate.model.KeypadSection
 
 private val basicNumpadRows = listOf(
@@ -153,8 +153,14 @@ private val advancedNumpadRows = listOf(
  * Placeholder for a key that has no dedicated [CalculatorAction] yet:
  * inserts its printed label as plain text.
  */
-private fun placeholderAction(label: String): CalculatorAction =
-    CalculatorAction.InsertText.PlainText(label)
+private fun placeholderAction(label: String, superscript: String? = null): CalculatorAction {
+    val text = label + (superscript?.let { "^" + it } ?: "")
+    return if (superscript != null) {
+        CalculatorAction.InsertText.PlainText(superscriptSymbol(label, superscript), text)
+    } else {
+        CalculatorAction.InsertText.PlainText(label)
+    }
+}
 
 // Casio fx-991EX ClassWiz layout, see casio-fx-991ex-keys.md. Rows are
 // top-to-bottom, keys left-to-right; the printed key is primary and the
@@ -168,12 +174,6 @@ private val casioFunctionRows = listOf(
         KeySpec(placeholderAction("MENU"), placeholderAction("SETUP"), color = KeyColorSpec.SECONDARY),
         KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
         KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
-        KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
-    ),
-    listOf(
-        KeySpec(placeholderAction("SHIFT"), null, color = KeyColorSpec.SECONDARY),
-        KeySpec(placeholderAction("ALPHA"), null, color = KeyColorSpec.SECONDARY),
-        KeySpec(placeholderAction("MENU"), placeholderAction("SETUP"), color = KeyColorSpec.SECONDARY),
         KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
     ),
     listOf(
@@ -195,12 +195,12 @@ private val casioFunctionRows = listOf(
         KeySpec(CalculatorAction.InsertText.InsertFunction("√", "sqrt"), placeholderAction("∛"), color = KeyColorSpec.SECONDARY),
         KeySpec(placeholderAction("x²"), placeholderAction("x³"), color = KeyColorSpec.SECONDARY),
         KeySpec(
-            CalculatorAction.InsertText.InsertOperator(AnnotatedString("x^□"), "^"),
-            placeholderAction("□√x"),
+            CalculatorAction.InsertText.InsertOperator(superscriptSymbol("x", "■"), "^"),
+            placeholderAction("■√x"),
             color = KeyColorSpec.SECONDARY,
         ),
-        KeySpec(CalculatorAction.InsertText.InsertFunction("log"), placeholderAction("10^□"), color = KeyColorSpec.SECONDARY),
-        KeySpec(CalculatorAction.InsertText.InsertFunction("ln"), placeholderAction("e^□"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.InsertFunction("log"), placeholderAction("10", "■"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.InsertFunction("ln"), placeholderAction("e", "■"), color = KeyColorSpec.SECONDARY),
     ),
     listOf(
         KeySpec(
