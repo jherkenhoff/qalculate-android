@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.model.CalculatorAction
+import com.jherkenhoff.qalculate.model.KeyColorSpec
 import com.jherkenhoff.qalculate.model.CalculatorAction.InsertText
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
@@ -52,6 +53,7 @@ private val KeyShape = RoundedCornerShape(9.dp)
 fun Key(
     primaryAction: CalculatorAction,
     secondaryAction: CalculatorAction?,
+    color: KeyColorSpec,
     actionLabelMapper: CalcActionLabelMapper,
     onAction: (CalculatorAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -60,7 +62,7 @@ fun Key(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
 
-    val keyColors = CalculatorTheme.colors.colorsFor(primaryAction)
+    val keyColors = CalculatorTheme.colors.colorsFor(color)
     // Darken a little and move down 1dp while pressed
     val container = if (pressed) lerp(keyColors.container, Color.Black, 0.12f) else keyColors.container
 
@@ -139,30 +141,12 @@ fun Key(
     }
 }
 
-/**
- * Maps a key's primary [action] to its colors in the calculator color scheme.
- *
- * Purely a function of the action's type: adding a case to [CalculatorAction]
- * makes this `when` non-exhaustive until a color has been chosen for it.
- */
-private fun CalculatorColors.colorsFor(action: CalculatorAction): KeyColors = when (action) {
-    is InsertText.InsertNumber -> number
-    is InsertText.InsertConstant -> number
-    is CalculatorAction.InsertDecimalSymbol -> number
-    is InsertText.InsertOperator -> operator
-    is CalculatorAction.InsertMultiplicationSymbol -> operator
-    is CalculatorAction.InsertDivisionSymbol -> operator
-    is InsertText.InsertFunction -> function
-    is InsertText.InsertVariable -> function
-    is InsertText.PlainText -> function
-    is CalculatorAction.StoreAsVariable -> function
-    is CalculatorAction.ClearAll -> clear
-    is CalculatorAction.DeleteChars -> clear
-    is CalculatorAction.MoveCursor -> control
-    is CalculatorAction.TraverseHistory -> control
-    is CalculatorAction.DeleteCalculation -> control
-    is CalculatorAction.SubmitCalculation -> operator
-    is CalculatorAction.SwitchKeypad -> keypadSwitch
+/** Maps a key's [KeyColorSpec] to its colors in the calculator color scheme. */
+private fun CalculatorColors.colorsFor(color: KeyColorSpec): KeyColors = when (color) {
+    KeyColorSpec.PRIMARY -> keyPrimary
+    KeyColorSpec.SECONDARY -> keySecondary
+    KeyColorSpec.TERTIARY -> keyTertiary
+    KeyColorSpec.DANGER -> keyDanger
 }
 
 @Preview(name = "Keys – dark", widthDp = 500,  heightDp = 80)
@@ -184,6 +168,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         Key(
             primaryAction = CalculatorAction.InsertText.InsertNumber("7"),
             secondaryAction = CalculatorAction.InsertText.PlainText("CPLX"),
+            color = KeyColorSpec.PRIMARY,
             actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
@@ -191,6 +176,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         Key(
             primaryAction = CalculatorAction.InsertMultiplicationSymbol,
             secondaryAction = CalculatorAction.InsertText.PlainText("►BIN"),
+            color = KeyColorSpec.SECONDARY,
             actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
@@ -198,6 +184,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         Key(
             primaryAction = CalculatorAction.InsertText.InsertFunction("sin"),
             secondaryAction = null,
+            color = KeyColorSpec.TERTIARY,
             actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
@@ -205,6 +192,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         Key(
             primaryAction = CalculatorAction.SubmitCalculation,
             secondaryAction = CalculatorAction.InsertText.PlainText("=,<,>"),
+            color = KeyColorSpec.SECONDARY,
             actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
@@ -212,6 +200,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         Key(
             primaryAction = CalculatorAction.SwitchKeypad(0),
             secondaryAction = CalculatorAction.InsertText.PlainText("=,<,>"),
+            color = KeyColorSpec.TERTIARY,
             actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)

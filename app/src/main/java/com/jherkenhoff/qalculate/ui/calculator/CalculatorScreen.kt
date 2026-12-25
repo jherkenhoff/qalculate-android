@@ -193,8 +193,8 @@ fun CalculatorScreenContent(
 }
 
 
-@Preview(name = "Light Mode", showSystemUi = true, device = Devices.DEFAULT)
 @Preview(name = "Dark Mode", showSystemUi = true, device = Devices.DEFAULT, uiMode = UI_MODE_NIGHT_YES)
+@Preview(name = "Light Mode", showSystemUi = true, device = Devices.DEFAULT)
 @Composable
 private fun DefaultPreview() {
     var activeKeypadIndex by remember { mutableIntStateOf(0) }

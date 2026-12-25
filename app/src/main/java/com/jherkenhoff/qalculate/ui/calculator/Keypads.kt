@@ -7,46 +7,50 @@ import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.ui.text.AnnotatedString
 import com.jherkenhoff.qalculate.model.CalculatorAction
+import com.jherkenhoff.qalculate.model.KeyColorSpec
 import com.jherkenhoff.qalculate.model.KeyLibrary
 import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.KeypadSection
 
-private val basicKeypadExtendedRows = listOf(
+private val basicNumpadRows = listOf(
     listOf(
         KeySpec(
             primaryAction = CalculatorAction.SwitchKeypad(0),
+            color = KeyColorSpec.SECONDARY,
         ),
         KeySpec(
             primaryAction = CalculatorAction.SwitchKeypad(1),
+            color = KeyColorSpec.SECONDARY,
         ),
         KeySpec(
             primaryAction = CalculatorAction.SwitchKeypad(2),
+            color = KeyColorSpec.SECONDARY,
         ),
-        KeyLibrary.FUNCTION_TAN,
-        KeyLibrary.FUNCTION_LN,
-        KeyLibrary.NUMBER_PI,
-        KeyLibrary.NUMBER_PERCENT,
+        KeyLibrary.FUNCTION_TAN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_LN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.NUMBER_PI.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.NUMBER_PERCENT.copy(color = KeyColorSpec.SECONDARY),
     ),
     listOf(
-        KeyLibrary.FUNCTION_SIN,
-        KeyLibrary.FUNCTION_COS,
-        KeyLibrary.FUNCTION_TAN,
-        KeyLibrary.FUNCTION_LN,
-        KeyLibrary.NUMBER_PI,
-        KeyLibrary.NUMBER_PERCENT,
+        KeyLibrary.FUNCTION_SIN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_COS.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_TAN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_LN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.NUMBER_PI.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.NUMBER_PERCENT.copy(color = KeyColorSpec.SECONDARY),
     ),
     listOf(
-        KeyLibrary.VARIABLE_SELECTOR,
-        KeyLibrary.OPERATOR_EQUAL,
-        KeyLibrary.BRACKET_OPEN,
-        KeyLibrary.BRACKET_CLOSE,
-        KeyLibrary.OPERATOR_POWER,
-        KeyLibrary.OPERATOR_SQRT,
+        KeyLibrary.VARIABLE_SELECTOR.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.OPERATOR_EQUAL.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.BRACKET_OPEN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.BRACKET_CLOSE.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.OPERATOR_POWER.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.OPERATOR_SQRT.copy(color = KeyColorSpec.SECONDARY),
     ),
 )
 
-private val basicKeypadNumpadRows = listOf(
+private val basicFunctionRows = listOf(
     listOf(
         KeyLibrary.NUMBER_7,
         KeyLibrary.NUMBER_8,
@@ -77,10 +81,11 @@ private val basicKeypadNumpadRows = listOf(
     ),
 )
 
-private val primaryKeypadRows = listOf(
+private val advancedFunctionRows = listOf(
     listOf(
         KeySpec(
             primaryAction = CalculatorAction.SwitchKeypad(0),
+            color = KeyColorSpec.TERTIARY,
         ),
         KeyLibrary.NUMBER_PERCENT,
         KeyLibrary.NUMBER_PI,
@@ -119,27 +124,28 @@ private val primaryKeypadRows = listOf(
     ),
 )
 
-private val secondaryKeypadRows = listOf(
+private val advancedNumpadRows = listOf(
     listOf(
         KeySpec(
             primaryAction = CalculatorAction.SwitchKeypad(0),
+            color = KeyColorSpec.SECONDARY,
         ),
-        KeyLibrary.VARIABLE_X,
-        KeyLibrary.VARIABLE_Y,
-        KeyLibrary.VARIABLE_Z,
+        KeyLibrary.VARIABLE_X.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.VARIABLE_Y.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.VARIABLE_Z.copy(color = KeyColorSpec.SECONDARY),
     ),
     listOf(
-        KeyLibrary.FUNCTION_INTEGRAL,
-        KeyLibrary.FUNCTION_DIFFERENTIAL,
-        KeyLibrary.FUNCTION_SUM,
-        KeyLibrary.NUMBER_IMAGINARY,
+        KeyLibrary.FUNCTION_INTEGRAL.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_DIFFERENTIAL.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_SUM.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.NUMBER_IMAGINARY.copy(color = KeyColorSpec.SECONDARY),
     ),
     listOf(
-        KeyLibrary.FUNCTION_SIN,
-        KeyLibrary.FUNCTION_COS,
-        KeyLibrary.FUNCTION_TAN,
-        KeyLibrary.FUNCTION_LN,
-        KeyLibrary.NUMBER_INFINITY,
+        KeyLibrary.FUNCTION_SIN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_COS.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_TAN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.FUNCTION_LN.copy(color = KeyColorSpec.SECONDARY),
+        KeyLibrary.NUMBER_INFINITY.copy(color = KeyColorSpec.SECONDARY),
     ),
 )
 
@@ -156,94 +162,108 @@ private fun placeholderAction(label: String): CalculatorAction =
 // placeholders via [placeholderAction]. All keys are defined locally so the
 // layout is independent of [KeyLibrary].
 private val casioFunctionRows = listOf(
-    listOf( // Row 1
-        KeySpec(placeholderAction("SHIFT")),
-        KeySpec(placeholderAction("ALPHA")),
-        KeySpec(placeholderAction("MENU"), placeholderAction("SETUP")),
-        KeySpec(placeholderAction("ON")),
+    listOf(
+        KeySpec(CalculatorAction.SwitchKeypad(3), null, color = KeyColorSpec.TERTIARY),
+        KeySpec(placeholderAction("ALPHA"), null, color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("MENU"), placeholderAction("SETUP"), color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
     ),
-    listOf( // Row 2
-        KeySpec(placeholderAction("OPTN"), placeholderAction("QR")),
-        KeySpec(CalculatorAction.InsertText.PlainText("="), placeholderAction("SOLVE")),
+    listOf(
+        KeySpec(placeholderAction("SHIFT"), null, color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("ALPHA"), null, color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("MENU"), placeholderAction("SETUP"), color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
+    ),
+    listOf(
+        KeySpec(placeholderAction("OPTN"), placeholderAction("QR"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.PlainText("="), placeholderAction("SOLVE"), color = KeyColorSpec.SECONDARY),
         KeySpec(
             CalculatorAction.InsertText.InsertFunction("∫", "integral"),
             CalculatorAction.InsertText.InsertFunction("dx", "diff"),
+            color = KeyColorSpec.SECONDARY,
         ),
         KeySpec(
             CalculatorAction.InsertText.InsertVariable("x"),
             CalculatorAction.InsertText.InsertFunction("Σ", "sum"),
+            color = KeyColorSpec.SECONDARY,
         ),
     ),
-    listOf( // Row 3
-        KeySpec(placeholderAction("a b/c"), placeholderAction("ab/c")),
-        KeySpec(CalculatorAction.InsertText.InsertFunction("√", "sqrt"), placeholderAction("∛")),
-        KeySpec(placeholderAction("x²"), placeholderAction("x³")),
+    listOf(
+        KeySpec(placeholderAction("a b/c"), placeholderAction("ab/c"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.InsertFunction("√", "sqrt"), placeholderAction("∛"), color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("x²"), placeholderAction("x³"), color = KeyColorSpec.SECONDARY),
         KeySpec(
             CalculatorAction.InsertText.InsertOperator(AnnotatedString("x^□"), "^"),
             placeholderAction("□√x"),
+            color = KeyColorSpec.SECONDARY,
         ),
-        KeySpec(CalculatorAction.InsertText.InsertFunction("log"), placeholderAction("10^□")),
-        KeySpec(CalculatorAction.InsertText.InsertFunction("ln"), placeholderAction("e^□")),
+        KeySpec(CalculatorAction.InsertText.InsertFunction("log"), placeholderAction("10^□"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.InsertFunction("ln"), placeholderAction("e^□"), color = KeyColorSpec.SECONDARY),
     ),
-    listOf( // Row 4
+    listOf(
         KeySpec(
             CalculatorAction.InsertText.InsertOperator("−"),
             CalculatorAction.InsertText.InsertFunction("log"),
+            color = KeyColorSpec.SECONDARY,
         ),
-        KeySpec(placeholderAction("°′″"), placeholderAction("x!")),
-        KeySpec(placeholderAction("x⁻¹"), placeholderAction("x!")),
+        KeySpec(placeholderAction("°′″"), placeholderAction("x!"), color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("x⁻¹"), placeholderAction("x!"), color = KeyColorSpec.SECONDARY),
         KeySpec(
             CalculatorAction.InsertText.InsertFunction("sin"),
             CalculatorAction.InsertText.InsertFunction("sin⁻¹", "asin"),
+            color = KeyColorSpec.SECONDARY,
         ),
         KeySpec(
             CalculatorAction.InsertText.InsertFunction("cos"),
             CalculatorAction.InsertText.InsertFunction("cos⁻¹", "acos"),
+            color = KeyColorSpec.SECONDARY,
         ),
         KeySpec(
             CalculatorAction.InsertText.InsertFunction("tan"),
             CalculatorAction.InsertText.InsertFunction("tan⁻¹", "atan"),
+            color = KeyColorSpec.SECONDARY,
         ),
     ),
-    listOf( // Row 5
-        KeySpec(placeholderAction("STO"), placeholderAction("RECALL")),
-        KeySpec(CalculatorAction.InsertText.InsertOperator("E"), CalculatorAction.MoveCursor(-1)),
-        KeySpec(CalculatorAction.InsertText.PlainText("("), placeholderAction("Abs")),
-        KeySpec(CalculatorAction.InsertText.PlainText(")"), CalculatorAction.InsertText.PlainText(",")),
-        KeySpec(placeholderAction("S⇔D"), placeholderAction("ab/c")),
-        KeySpec(placeholderAction("M+"), placeholderAction("M−")),
+    listOf(
+        KeySpec(placeholderAction("π"), placeholderAction("e"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.InsertOperator("ln"), CalculatorAction.InsertText.InsertFunction("e"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.PlainText("("), placeholderAction("Abs"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.PlainText(")"), CalculatorAction.InsertText.PlainText(","), color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("S⇔D"), placeholderAction("ab/c"), color = KeyColorSpec.SECONDARY),
+        KeySpec(placeholderAction("M+"), placeholderAction("M−"), color = KeyColorSpec.SECONDARY),
     ),
 )
 
 private val casioNumpadRows = listOf(
-    listOf( // Row 6
-        KeySpec(CalculatorAction.InsertText.InsertNumber("7"), placeholderAction("CONST")),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("8"), placeholderAction("CONV")),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("9"), placeholderAction("RESET")),
-        KeySpec(CalculatorAction.DeleteChars(-1), placeholderAction("INS")),
-        KeySpec(CalculatorAction.ClearAll, placeholderAction("OFF")),
+    listOf(
+        KeySpec(CalculatorAction.InsertText.InsertNumber("7"), placeholderAction("CONST"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("8"), placeholderAction("CONV"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("9"), placeholderAction("RESET"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.DeleteChars(-1), placeholderAction("INS"), color = KeyColorSpec.DANGER),
+        KeySpec(CalculatorAction.ClearAll, placeholderAction("OFF"), color = KeyColorSpec.DANGER),
     ),
-    listOf( // Row 7
-        KeySpec(CalculatorAction.InsertText.InsertNumber("4")),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("5")),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("6")),
-        KeySpec(CalculatorAction.InsertMultiplicationSymbol, placeholderAction("nPr")),
-        KeySpec(CalculatorAction.InsertDivisionSymbol, placeholderAction("nCr")),
+    listOf(
+        KeySpec(CalculatorAction.InsertText.InsertNumber("4"), null, color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("5"), null, color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("6"), null, color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertMultiplicationSymbol, placeholderAction("nPr"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertDivisionSymbol, placeholderAction("nCr"), color = KeyColorSpec.PRIMARY),
     ),
-    listOf( // Row 8
-        KeySpec(CalculatorAction.InsertText.InsertNumber("1")),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("2")),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("3")),
-        KeySpec(CalculatorAction.InsertText.InsertOperator("+"), placeholderAction("Pol")),
-        KeySpec(CalculatorAction.InsertText.InsertOperator("−"), placeholderAction("Rec")),
+    listOf(
+        KeySpec(CalculatorAction.InsertText.InsertNumber("1"), null, color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("2"), null, color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("3"), null, color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertOperator("+"), placeholderAction("Pol"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertOperator("−"), placeholderAction("Rec"), color = KeyColorSpec.PRIMARY),
     ),
-    listOf( // Row 9
-        KeySpec(CalculatorAction.InsertText.InsertNumber("0"), placeholderAction("Rnd")),
-        KeySpec(CalculatorAction.InsertDecimalSymbol, placeholderAction("Ran#")),
-        // The ×10ˣ function is available via the ENG key; this slot hosts π / e.
-        KeySpec(CalculatorAction.InsertText.InsertConstant("π"), CalculatorAction.InsertText.InsertConstant("e")),
-        KeySpec(CalculatorAction.InsertText.PlainText("Ans"), CalculatorAction.InsertText.InsertOperator("%")),
-        KeySpec(CalculatorAction.InsertText.PlainText("="), placeholderAction("≈")),
+    listOf(
+        KeySpec(CalculatorAction.InsertText.InsertNumber("0"), placeholderAction("Rnd"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertDecimalSymbol, placeholderAction("Ran#"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertConstant("EXP"), CalculatorAction.InsertText.InsertConstant("e"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.PlainText("Ans"), CalculatorAction.InsertText.InsertOperator("%"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.PlainText("="), placeholderAction("≈"), color = KeyColorSpec.PRIMARY),
     ),
 )
 
@@ -264,8 +284,8 @@ val keypads = listOf(
         name = "Basic",
         icon = Icons.Default.Calculate,
         sections = listOf(
-            KeypadSection(rows = basicKeypadExtendedRows, weight = functionSectionWeight),
-            KeypadSection(rows = basicKeypadNumpadRows),
+            KeypadSection(rows = basicNumpadRows, weight = functionSectionWeight),
+            KeypadSection(rows = basicFunctionRows),
         ),
         imeEnabled = false
     ),
@@ -273,8 +293,8 @@ val keypads = listOf(
         name = "Advanced",
         icon = Icons.Default.Science,
         sections = listOf(
-            KeypadSection(rows = secondaryKeypadRows, weight = functionSectionWeight),
-            KeypadSection(rows = primaryKeypadRows),
+            KeypadSection(rows = advancedNumpadRows, weight = functionSectionWeight),
+            KeypadSection(rows = advancedFunctionRows),
         ),
         imeEnabled = false
     ),
@@ -282,7 +302,7 @@ val keypads = listOf(
         name = "Keyboard",
         icon = Icons.Default.Keyboard,
         sections = listOf(
-            KeypadSection(rows = primaryKeypadRows),
+            KeypadSection(rows = advancedFunctionRows),
         ),
         imeEnabled = true
     )

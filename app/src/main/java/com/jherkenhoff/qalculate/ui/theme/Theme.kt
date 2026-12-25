@@ -56,15 +56,10 @@ data class CalculatorColors(
     val displayDivider: Color,  // hairline between input and parsed expression
     val syntax: SyntaxColors,   // token colors on the display panel
     // Keys
-    val function: KeyColors,   // sin, cos, x², DRG, Σ, d⁄c, D°M′S, ( ) ...
-    val control: KeyColors,    // MENU, ◄ ► rocker pad, backspace
-    val number: KeyColors,     // 0-9 . +/- EXP
-    val operator: KeyColors,   // + - × ÷
-    val shift: KeyColors,      // SHIFT
-    val clear: KeyColors,      // AC
-    val memory: KeyColors,     // X, XY,M, MR, x→M
-    val equals: KeyColors,     // = / ✓
-    val keypadSwitch: KeyColors,
+    val keyPrimary: KeyColors,    // KeyColorSpec.PRIMARY: digits, decimal point, constants
+    val keySecondary: KeyColors,  // KeyColorSpec.SECONDARY: + - × ÷ and = / ✓
+    val keyTertiary: KeyColors,   // KeyColorSpec.TERTIARY: functions, variables, brackets, keypad switches
+    val keyDanger: KeyColors,     // KeyColorSpec.DANGER: AC, backspace
     // Secondary (shift) function labels printed above the keys
     val shiftLabel: Color,
     // 3D bevel
@@ -91,15 +86,10 @@ val DarkCalculatorColors = CalculatorColors(
     onDisplayMuted = Grey750,
     displayDivider = Color.Black.copy(alpha = 0.12f),
     syntax = DisplaySyntaxColors,
-    function = KeyColors(Grey800, Grey50),
-    control = KeyColors(Grey700, Grey50),
-    number = KeyColors(Grey150, Grey950),   // light digit keys on the dark body, like a Casio
-    operator = KeyColors(Grey750, White),
-    shift = KeyColors(Pink200, Grey950),
-    clear = KeyColors(Red300, Grey950),
-    memory = KeyColors(Magenta800, White),
-    equals = KeyColors(Magenta500, Grey950),
-    keypadSwitch = KeyColors(SyntaxUnit, Grey50),
+    keyTertiary = KeyColors(SyntaxConstant, Grey50),
+    keyPrimary = KeyColors(Grey150, Grey950),   // light digit keys on the dark body, like a Casio
+    keySecondary = KeyColors(Grey750, White),
+    keyDanger = KeyColors(Red300, Grey950),
     shiftLabel = Pink200,
     bevelHighlight = White.copy(alpha = 0.32f),
     bevelShadow = Color.Black.copy(alpha = 0.55f),
@@ -116,15 +106,10 @@ val LightCalculatorColors = CalculatorColors(
     onDisplayMuted = Grey750,
     displayDivider = Color.Black.copy(alpha = 0.12f),
     syntax = DisplaySyntaxColors,
-    function = KeyColors(Grey350, Grey950),
-    control = KeyColors(Grey500, Grey950),
-    number = KeyColors(White, Grey950),
-    operator = KeyColors(Grey400, Grey950),
-    shift = KeyColors(Pink200, Grey950),
-    clear = KeyColors(Red300, Grey950),
-    memory = KeyColors(Magenta800, White),
-    equals = KeyColors(Magenta500, Grey950),
-    keypadSwitch = KeyColors(SyntaxUnit, Grey50),
+    keyTertiary = KeyColors(SyntaxConstant, Grey50),
+    keyPrimary = KeyColors(White, Grey950),
+    keySecondary = KeyColors(Grey400, Grey950),
+    keyDanger = KeyColors(Red300, Grey950),
     shiftLabel = Magenta900,
     bevelHighlight = White.copy(alpha = 0.90f),
     bevelShadow = Color.Black.copy(alpha = 0.28f),
