@@ -121,7 +121,7 @@ fun Keypad(
 private fun KeypadPreview() {
     QalculateTheme(darkTheme = true) {
         Keypad(
-            keypads.first(),
+            keypads[0],
             CalcActionLabelMapper(Settings.Default, keypads),
         )
     }
