@@ -2,6 +2,8 @@ package com.jherkenhoff.qalculate.model
 
 import androidx.compose.ui.text.AnnotatedString
 
+enum class SelectionMenuType { CONSTANTS, VARIABLES, UNITS, FUNCTIONS, KEY_LAYOUTS }
+
 sealed interface CalculatorAction {
     /**
      * Inserts text at the cursor.
@@ -61,4 +63,5 @@ sealed interface CalculatorAction {
     data class StoreAsVariable(val name: String?): CalculatorAction
     data class DeleteCalculation(val id: Long): CalculatorAction
     data class SwitchKeypad(val id: Int): CalculatorAction
+    data class OpenSelectionMenu(val type: SelectionMenuType): CalculatorAction
 }

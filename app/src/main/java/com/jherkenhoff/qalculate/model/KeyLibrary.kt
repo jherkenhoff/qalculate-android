@@ -11,7 +11,7 @@ import com.jherkenhoff.qalculate.model.CalculatorAction.InsertText
 internal fun superscriptSymbol(base: String, superscript: String) : AnnotatedString {
     return buildAnnotatedString {
         append(base)
-        withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.99.em)) {
+        withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 0.7.em)) {
             append(superscript)
         }
     }

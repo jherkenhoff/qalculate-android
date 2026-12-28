@@ -206,6 +206,7 @@ class CalculatorViewModel @Inject constructor(
             }
             is CalculatorAction.DeleteCalculation -> deleteCalculation(action.id)
             is CalculatorAction.SwitchKeypad -> setActiveKeypadIndex(action.id)
+            is CalculatorAction.OpenSelectionMenu -> null
         }
     }
 

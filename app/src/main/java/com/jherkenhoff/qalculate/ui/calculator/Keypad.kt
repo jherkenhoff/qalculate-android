@@ -48,9 +48,7 @@ fun Keypad(
                     row.forEach { keySpec ->
                         key(keySpec.hashCode()) {
                             Key(
-                                primaryAction = keySpec.primaryAction,
-                                color = keySpec.color,
-                                secondaryAction = keySpec.secondaryAction,
+                                keySpec,
                                 onAction = onAction,
                                 actionLabelMapper = actionLabelMapper
                             )

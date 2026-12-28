@@ -60,6 +60,9 @@ data class CalculatorColors(
     val keySecondary: KeyColors,  // KeyColorSpec.SECONDARY: + - × ÷ and = / ✓
     val keyTertiary: KeyColors,   // KeyColorSpec.TERTIARY: functions, variables, brackets, keypad switches
     val keyDanger: KeyColors,     // KeyColorSpec.DANGER: AC, backspace
+
+    val secondaryLabelDefault: KeyColors,
+    val secondaryLabelMenu: KeyColors,
     // Secondary (shift) function labels printed above the keys
     val shiftLabel: Color,
     // 3D bevel
@@ -95,6 +98,8 @@ val DarkCalculatorColors = CalculatorColors(
     bevelShadow = Color.Black.copy(alpha = 0.55f),
     dropShadow = Color.Black.copy(alpha = 0.50f),
     keyOutline = Color.Black.copy(alpha = 0.45f),
+    secondaryLabelDefault = KeyColors(Color.Transparent, Red300),
+    secondaryLabelMenu = KeyColors(Grey500, Grey950),
 )
 
 val LightCalculatorColors = CalculatorColors(
@@ -115,6 +120,8 @@ val LightCalculatorColors = CalculatorColors(
     bevelShadow = Color.Black.copy(alpha = 0.28f),
     dropShadow = Color.Black.copy(alpha = 0.20f),
     keyOutline = Color.Black.copy(alpha = 0.22f),
+    secondaryLabelDefault = KeyColors(Color.Transparent, Red300),
+    secondaryLabelMenu = KeyColors(Grey500, Grey950),
 )
 
 private val DarkColorScheme = darkColorScheme(

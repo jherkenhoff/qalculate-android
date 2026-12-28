@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeypadSpec
+import com.jherkenhoff.qalculate.model.SelectionMenuType
 import com.jherkenhoff.qalculate.ui.calculator.CalculatorKeyButtonActionLabel
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.calculator.CalculatorKeyButtonActionLabel.*
@@ -50,6 +51,13 @@ class CalcActionLabelMapper (
             is CalculatorAction.StoreAsVariable -> Text("→ ${action.name}")
             is CalculatorAction.DeleteCalculation -> Text("Delete")
             is CalculatorAction.SwitchKeypad -> Icon(keypads[action.id].icon, keypads[action.id].name)
+            is CalculatorAction.OpenSelectionMenu -> when (action.type) {
+                SelectionMenuType.CONSTANTS -> Text("CONST")
+                SelectionMenuType.VARIABLES -> Text("VAR")
+                SelectionMenuType.KEY_LAYOUTS -> Text("LAYOUT")
+                SelectionMenuType.UNITS -> Text("UNIT")
+                SelectionMenuType.FUNCTIONS -> Text("FUNC")
+            }
         }
     }
 }

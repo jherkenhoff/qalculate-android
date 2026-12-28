@@ -12,6 +12,7 @@ import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.superscriptSymbol
 import com.jherkenhoff.qalculate.model.KeypadSection
+import com.jherkenhoff.qalculate.model.SelectionMenuType
 
 private val basicNumpadRows = listOf(
     listOf(
@@ -169,7 +170,8 @@ private fun placeholderAction(label: String, superscript: String? = null): Calcu
 // layout is independent of [KeyLibrary].
 private val casioFunctionRows = listOf(
     listOf(
-        KeySpec(CalculatorAction.SwitchKeypad(3), null, color = KeyColorSpec.TERTIARY),
+        KeySpec(CalculatorAction.SwitchKeypad(3), CalculatorAction.OpenSelectionMenu(
+            SelectionMenuType.KEY_LAYOUTS), color = KeyColorSpec.TERTIARY),
         KeySpec(placeholderAction("ALPHA"), null, color = KeyColorSpec.SECONDARY),
         KeySpec(placeholderAction("MENU"), placeholderAction("SETUP"), color = KeyColorSpec.SECONDARY),
         KeySpec(placeholderAction("ON"), null, color = KeyColorSpec.SECONDARY),
@@ -200,7 +202,7 @@ private val casioFunctionRows = listOf(
             color = KeyColorSpec.SECONDARY,
         ),
         KeySpec(CalculatorAction.InsertText.InsertFunction("log"), placeholderAction("10", "■"), color = KeyColorSpec.SECONDARY),
-        KeySpec(CalculatorAction.InsertText.InsertFunction("ln"), placeholderAction("e", "■"), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.InsertFunction("meter"), placeholderAction("e", "■"), color = KeyColorSpec.SECONDARY),
     ),
     listOf(
         KeySpec(
@@ -227,20 +229,39 @@ private val casioFunctionRows = listOf(
         ),
     ),
     listOf(
-        KeySpec(placeholderAction("π"), placeholderAction("e"), color = KeyColorSpec.SECONDARY),
-        KeySpec(CalculatorAction.InsertText.InsertOperator("ln"), CalculatorAction.InsertText.InsertFunction("e"), color = KeyColorSpec.SECONDARY),
-        KeySpec(CalculatorAction.InsertText.PlainText("("), placeholderAction("Abs"), color = KeyColorSpec.SECONDARY),
-        KeySpec(CalculatorAction.InsertText.PlainText(")"), CalculatorAction.InsertText.PlainText(","), color = KeyColorSpec.SECONDARY),
-        KeySpec(placeholderAction("S⇔D"), placeholderAction("ab/c"), color = KeyColorSpec.SECONDARY),
-        KeySpec(placeholderAction("M+"), placeholderAction("M−"), color = KeyColorSpec.SECONDARY),
+        KeySpec(
+            CalculatorAction.InsertText.InsertFunction("√", "sqrt"),
+            placeholderAction("∛"),
+            color = KeyColorSpec.SECONDARY
+        ),
+        KeySpec(
+            CalculatorAction.InsertText.InsertOperator(superscriptSymbol("■", "2"), "^2"),
+            placeholderAction("■³"),
+            color = KeyColorSpec.SECONDARY
+        ),
+        KeySpec(
+            CalculatorAction.InsertText.InsertOperator(superscriptSymbol("■", "□"), "^"),
+            placeholderAction("■√⬚"),
+            color = KeyColorSpec.SECONDARY
+        ),
+        KeySpec(
+            CalculatorAction.InsertText.InsertOperator("1/■"),
+            placeholderAction("|■|"),
+            color = KeyColorSpec.SECONDARY
+        ),
+        KeySpec(CalculatorAction.InsertText.PlainText("("), placeholderAction("["), color = KeyColorSpec.SECONDARY),
+        KeySpec(CalculatorAction.InsertText.PlainText(")"), CalculatorAction.InsertText.PlainText("]"), color = KeyColorSpec.SECONDARY),
     ),
 )
 
 private val casioNumpadRows = listOf(
     listOf(
-        KeySpec(CalculatorAction.InsertText.InsertNumber("7"), placeholderAction("CONST"), color = KeyColorSpec.PRIMARY),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("8"), placeholderAction("CONV"), color = KeyColorSpec.PRIMARY),
-        KeySpec(CalculatorAction.InsertText.InsertNumber("9"), placeholderAction("RESET"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("7"), CalculatorAction.OpenSelectionMenu(
+            SelectionMenuType.CONSTANTS), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("8"), CalculatorAction.OpenSelectionMenu(
+            SelectionMenuType.VARIABLES), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertNumber("9"), CalculatorAction.OpenSelectionMenu(
+            SelectionMenuType.UNITS), color = KeyColorSpec.PRIMARY),
         KeySpec(CalculatorAction.DeleteChars(-1), placeholderAction("INS"), color = KeyColorSpec.DANGER),
         KeySpec(CalculatorAction.ClearAll, placeholderAction("OFF"), color = KeyColorSpec.DANGER),
     ),
@@ -255,8 +276,8 @@ private val casioNumpadRows = listOf(
         KeySpec(CalculatorAction.InsertText.InsertNumber("1"), null, color = KeyColorSpec.PRIMARY),
         KeySpec(CalculatorAction.InsertText.InsertNumber("2"), null, color = KeyColorSpec.PRIMARY),
         KeySpec(CalculatorAction.InsertText.InsertNumber("3"), null, color = KeyColorSpec.PRIMARY),
-        KeySpec(CalculatorAction.InsertText.InsertOperator("+"), placeholderAction("Pol"), color = KeyColorSpec.PRIMARY),
-        KeySpec(CalculatorAction.InsertText.InsertOperator("−"), placeholderAction("Rec"), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertOperator("+"), placeholderAction(""), color = KeyColorSpec.PRIMARY),
+        KeySpec(CalculatorAction.InsertText.InsertOperator("−"), placeholderAction("(-)"), color = KeyColorSpec.PRIMARY),
     ),
     listOf(
         KeySpec(CalculatorAction.InsertText.InsertNumber("0"), placeholderAction("Rnd"), color = KeyColorSpec.PRIMARY),
