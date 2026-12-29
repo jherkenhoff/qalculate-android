@@ -14,8 +14,6 @@ import kotlin.math.roundToInt
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeypadSection
 import com.jherkenhoff.qalculate.model.KeypadSpec
-import com.jherkenhoff.qalculate.model.Settings
-import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
@@ -36,7 +34,6 @@ private val keyVSpacing: Dp = 0.dp
 @Composable
 fun Keypad(
     keypadSpec: KeypadSpec,
-    actionLabelMapper: CalcActionLabelMapper,
     modifier: Modifier = Modifier,
     onAction: (CalculatorAction) -> Unit = {},
 ) {
@@ -49,8 +46,7 @@ fun Keypad(
                         key(keySpec.hashCode()) {
                             Key(
                                 keySpec,
-                                onAction = onAction,
-                                actionLabelMapper = actionLabelMapper
+                                onAction = onAction
                             )
                         }
                     }
@@ -121,7 +117,6 @@ private fun KeypadPreview() {
     QalculateTheme(darkTheme = true) {
         Keypad(
             keypads[0],
-            CalcActionLabelMapper(Settings.Default, keypads),
         )
     }
 }

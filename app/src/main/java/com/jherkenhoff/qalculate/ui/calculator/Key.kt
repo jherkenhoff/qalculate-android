@@ -26,19 +26,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.KeyColorSpec
 import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.SelectionMenuType
-import com.jherkenhoff.qalculate.model.Settings
-import com.jherkenhoff.qalculate.model.superscriptSymbol
-import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.theme.CalculatorColors
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.KeyColors
@@ -49,12 +49,10 @@ private val KeyShape = RoundedCornerShape(9.dp)
 
 /**
  * One calculator key with its shift function printed above it.
- * Pass an icon (or any content) instead of text for keys like backspace.
  */
 @Composable
 fun Key(
     keySpec: KeySpec,
-    actionLabelMapper: CalcActionLabelMapper,
     onAction: (CalculatorAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -65,12 +63,11 @@ fun Key(
         modifier = modifier
     ) {
         SecondaryKeyLabel(
-            keySpec.secondaryAction,
-            actionLabelMapper
+            keySpec.secondaryLabel,
+            colors = CalculatorTheme.colors.secondaryLabelColor(keySpec.secondaryAction),
         )
         PrimaryKeyButton(
-            keySpec.primaryAction,
-            actionLabelMapper,
+            keySpec.primaryLabel,
             keySpec.color,
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
@@ -89,9 +86,8 @@ fun Key(
 
 @Composable
 private fun PrimaryKeyButton(
-    action: CalculatorAction,
-    actionLabelMapper: CalcActionLabelMapper,
-    colorSpec: KeyColorSpec,
+    label: KeySpec.Label,
+    colorSpec: KeySpec.KeyColor,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -119,19 +115,18 @@ private fun PrimaryKeyButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        when (val label = actionLabelMapper(action)) {
-            is CalculatorKeyButtonActionLabel.Text ->
+        when (label) {
+            is KeySpec.Label.Text ->
                 Text(
                     text = label.text,
                     color = keyColors.content,
                     maxLines = 1,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = modifier
                 )
 
-            is CalculatorKeyButtonActionLabel.Icon ->
+            is KeySpec.Label.Icon ->
                 Icon(
-                    label.icon,
+                    imageVector = label.icon,
                     label.description,
                     tint = keyColors.content,
                     modifier = Modifier.size(MaterialTheme.typography.labelLarge.fontSize.toDp())
@@ -142,31 +137,30 @@ private fun PrimaryKeyButton(
 
 @Composable
 private fun SecondaryKeyLabel(
-    action: CalculatorAction?,
-    actionLabelMapper: CalcActionLabelMapper
+    label: KeySpec.Label?,
+    colors: KeyColors,
 ) {
     Box(
         contentAlignment = Alignment.BottomCenter,
         modifier = Modifier.height(14.sp.toDp())
     ) {
-        action?.let {
-            val colors = CalculatorTheme.colors.secondaryLabelColor(action)
+        label?.let {
             Box(
                 modifier = Modifier.background(colors.container, RoundedCornerShape(100f)).padding(horizontal = 4.dp)
             ) {
-                when (val label = actionLabelMapper(it)) {
-                    is CalculatorKeyButtonActionLabel.Text ->
+                when (it) {
+                    is KeySpec.Label.Text ->
                         Text(
-                            text = label.text,
+                            text = it.text,
                             color = colors.content,
                             maxLines = 1,
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.5.sp, lineHeight = 14.sp),
                         )
 
-                    is CalculatorKeyButtonActionLabel.Icon ->
+                    is KeySpec.Label.Icon ->
                         Icon(
-                            label.icon,
-                            label.description,
+                            imageVector = it.icon,
+                            it.description,
                             tint = colors.content,
                             modifier = Modifier.size(10.5.sp.toDp())
                         )
@@ -176,15 +170,15 @@ private fun SecondaryKeyLabel(
     }
 }
 
-/** Maps a key's [KeyColorSpec] to its colors in the calculator color scheme. */
-private fun CalculatorColors.keyColor(color: KeyColorSpec): KeyColors = when (color) {
-    KeyColorSpec.PRIMARY -> keyPrimary
-    KeyColorSpec.SECONDARY -> keySecondary
-    KeyColorSpec.TERTIARY -> keyTertiary
-    KeyColorSpec.DANGER -> keyDanger
+/** Maps a key's [KeySpec.KeyColor] to its colors in the calculator color scheme. */
+private fun CalculatorColors.keyColor(color: KeySpec.KeyColor): KeyColors = when (color) {
+    KeySpec.KeyColor.PRIMARY -> keyPrimary
+    KeySpec.KeyColor.SECONDARY -> keySecondary
+    KeySpec.KeyColor.TERTIARY -> keyTertiary
+    KeySpec.KeyColor.DANGER -> keyDanger
 }
 
-private fun CalculatorColors.secondaryLabelColor(action: CalculatorAction): KeyColors = when (action) {
+private fun CalculatorColors.secondaryLabelColor(action: CalculatorAction?): KeyColors = when (action) {
     is CalculatorAction.OpenSelectionMenu -> secondaryLabelMenu
     else -> secondaryLabelDefault
 }
@@ -200,7 +194,6 @@ private fun CalculatorKeyLightPreview() = KeyPreviewRow(darkTheme = false)
 @Composable
 private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
     val c = CalculatorTheme.colors
-    val actionLabelMapper = CalcActionLabelMapper(Settings.Default, keypads)
     Row(
         modifier = Modifier.background(c.panel).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -208,50 +201,54 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         Key(
             KeySpec(
                 primaryAction = CalculatorAction.InsertText.InsertNumber("7"),
+                primaryLabel = KeySpec.Label.Text("7"),
                 secondaryAction = CalculatorAction.InsertText.PlainText("CPLX"),
-                color = KeyColorSpec.PRIMARY
+                secondaryLabel = KeySpec.Label.Text("CPLX"),
+                color = KeySpec.KeyColor.PRIMARY
             ),
-            actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
         )
         Key(
             KeySpec(
                 primaryAction = CalculatorAction.InsertMultiplicationSymbol,
-                secondaryAction = CalculatorAction.InsertText.InsertOperator(superscriptSymbol("x", "■"), "^"),
-                color = KeyColorSpec.SECONDARY
+                primaryLabel = KeySpec.Label.Text("×"),
+                secondaryAction = CalculatorAction.InsertText.InsertOperator(AnnotatedString("x^y"), "^"),
+                secondaryLabel = KeySpec.Label.Text("x^y"),
+                color = KeySpec.KeyColor.SECONDARY
             ),
-            actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
         )
         Key(
             KeySpec(
                 primaryAction = CalculatorAction.InsertText.InsertFunction("sin"),
+                primaryLabel = KeySpec.Label.Text("sin"),
                 secondaryAction = null,
-                color = KeyColorSpec.TERTIARY
+                color = KeySpec.KeyColor.TERTIARY
             ),
-            actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
         )
         Key(
             KeySpec(
                 primaryAction = CalculatorAction.SubmitCalculation,
+                primaryLabel = KeySpec.Label.Icon(ImageVector.vectorResource(R.drawable.ic_nth_root), "Submit"),
                 secondaryAction = CalculatorAction.InsertText.PlainText("=,<,>"),
-                color = KeyColorSpec.SECONDARY
+                secondaryLabel = KeySpec.Label.Text("=,<,>"),
+                color = KeySpec.KeyColor.SECONDARY
             ),
-            actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
         )
         Key(
             KeySpec(
                 primaryAction = CalculatorAction.SwitchKeypad(0),
+                primaryLabel = KeySpec.Label.Icon(ImageVector.vectorResource(R.drawable.ic_power), "Switch keypad"),
                 secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.KEY_LAYOUTS),
-                color = KeyColorSpec.TERTIARY
+                secondaryLabel = KeySpec.Label.Text("LAYOUT"),
+                color = KeySpec.KeyColor.TERTIARY
             ),
-            actionLabelMapper = actionLabelMapper,
             onAction = {},
             modifier = Modifier.weight(1f)
         )

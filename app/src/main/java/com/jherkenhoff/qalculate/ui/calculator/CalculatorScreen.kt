@@ -47,7 +47,6 @@ import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.UndoState
 import com.jherkenhoff.qalculate.model.Settings
-import com.jherkenhoff.qalculate.ui.common.CalcActionLabelMapper
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
@@ -125,8 +124,6 @@ fun CalculatorScreenContent(
     }
     val internalAutocompleteResult = if (autocompleteDismissed) AutocompleteResult() else activeCalculationData.autocompleteResult
 
-    val calcActionLabelMapper = remember(settings) { CalcActionLabelMapper(settings, keypads) }
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -181,7 +178,6 @@ fun CalculatorScreenContent(
         ) {
             Keypad(
                 keypads[it],
-                calcActionLabelMapper,
                 onAction = onAction,
                 modifier = Modifier
                     .padding(

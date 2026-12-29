@@ -1,25 +1,18 @@
 package com.jherkenhoff.qalculate.model
 
-/** Semantic color role of a key. Mapped to concrete colors by the calculator theme. */
-enum class KeyColorSpec {
-    /** Digits and other operand-like keys. */
-    PRIMARY,
-    /** Operators, equals / submit. */
-    SECONDARY,
-    /** Functions, variables, brackets, keypad switches and other auxiliary keys. */
-    TERTIARY,
-    /** Destructive keys such as clear and backspace. */
-    DANGER,
-}
+import androidx.compose.ui.graphics.vector.ImageVector
 
-/**
- * A single calculator key.
- *
- * [primaryAction] is the primary (click) action, [secondaryAction] is the secondary
- * (long-click) action. [color] selects the key's color role.
- */
 data class KeySpec(
     val primaryAction: CalculatorAction,
+    val primaryLabel: Label,
     val secondaryAction: CalculatorAction? = null,
-    val color: KeyColorSpec,
-)
+    val secondaryLabel: Label? = null,
+    val color: KeyColor,
+) {
+    sealed interface Label {
+        data class Text(val text: String) : Label
+        data class Icon(val icon: ImageVector, val description: String) : Label
+    }
+
+    enum class KeyColor { PRIMARY, SECONDARY, TERTIARY, DANGER }
+}
