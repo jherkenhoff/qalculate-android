@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -200,9 +199,9 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
     ) {
         Key(
             KeySpec(
-                primaryAction = CalculatorAction.InsertText.InsertNumber("7"),
+                primaryAction = CalculatorAction.Input.InsertText.number("7"),
                 primaryLabel = KeySpec.Label.Text("7"),
-                secondaryAction = CalculatorAction.InsertText.PlainText("CPLX"),
+                secondaryAction = CalculatorAction.Input.InsertText.plain("CPLX"),
                 secondaryLabel = KeySpec.Label.Text("CPLX"),
                 color = KeySpec.KeyColor.PRIMARY
             ),
@@ -211,9 +210,9 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         )
         Key(
             KeySpec(
-                primaryAction = CalculatorAction.InsertMultiplicationSymbol,
+                primaryAction = CalculatorAction.Input.InsertText.operator("×"),
                 primaryLabel = KeySpec.Label.Text("×"),
-                secondaryAction = CalculatorAction.InsertText.InsertOperator(AnnotatedString("x^y"), "^"),
+                secondaryAction = CalculatorAction.Input.InsertText.operator("^"),
                 secondaryLabel = KeySpec.Label.Text("x^y"),
                 color = KeySpec.KeyColor.SECONDARY
             ),
@@ -222,7 +221,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
         )
         Key(
             KeySpec(
-                primaryAction = CalculatorAction.InsertText.InsertFunction("sin"),
+                primaryAction = CalculatorAction.Input.InsertText.function("sin"),
                 primaryLabel = KeySpec.Label.Text("sin"),
                 secondaryAction = null,
                 color = KeySpec.KeyColor.TERTIARY
@@ -234,7 +233,7 @@ private fun KeyPreviewRow(darkTheme: Boolean) = QalculateTheme(darkTheme) {
             KeySpec(
                 primaryAction = CalculatorAction.SubmitCalculation,
                 primaryLabel = KeySpec.Label.Icon(ImageVector.vectorResource(R.drawable.ic_nth_root), "Submit"),
-                secondaryAction = CalculatorAction.InsertText.PlainText("=,<,>"),
+                secondaryAction = CalculatorAction.Input.InsertText.plain("=,<,>"),
                 secondaryLabel = KeySpec.Label.Text("=,<,>"),
                 color = KeySpec.KeyColor.SECONDARY
             ),

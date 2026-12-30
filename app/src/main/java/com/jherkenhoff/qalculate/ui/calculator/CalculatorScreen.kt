@@ -103,6 +103,7 @@ fun CalculatorScreenContent(
 ) {
     val scope = rememberCoroutineScope()
     val localDensity = LocalDensity.current
+    val keypads = remember(settings) { keypads(settings) }
 
     val imeHeight = WindowInsets.ime.getBottom(localDensity)
     val imeFullyHidden = imeHeight == 0

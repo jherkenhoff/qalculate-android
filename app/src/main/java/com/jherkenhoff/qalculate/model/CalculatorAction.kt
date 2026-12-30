@@ -1,67 +1,62 @@
 package com.jherkenhoff.qalculate.model
 
-import androidx.compose.ui.text.AnnotatedString
-
 enum class SelectionMenuType { CONSTANTS, VARIABLES, UNITS, FUNCTIONS, KEY_LAYOUTS }
 
 sealed interface CalculatorAction {
+
     /**
-     * Inserts text at the cursor.
-     *
-     * The subtype encodes the mathematical nature of the text — a number, constant,
-     * operator, function, or variable — and the keypad derives the key's color from it.
-     * [PlainText] is the residual for punctuation and other plain tokens.
+     * Actions that directly modify the calculation input: cursor movement,
+     * text insertion, deletion and clearing.
      */
-    sealed class InsertText(
-        open val label: AnnotatedString,
-        val preCursorText: String,
-        val postCursorText: String = "",
-        val selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE,
-    ) : CalculatorAction {
-        /** A digit 0–9. [label] may differ from [text] (e.g. printed "x⁰" for "⁰"). */
-        data class InsertNumber(override val label: AnnotatedString, val text: String) :
-            InsertText(label, text) {
-            constructor(text: String) : this(AnnotatedString(text), text)
+    sealed interface Input : CalculatorAction {
+        /**
+         * Inserts text at the cursor.
+         *
+         * Use the companion factory methods to build instances for the different
+         * kinds of tokens — numbers, constants, operators, functions, variables,
+         * or plain text.
+         */
+        class InsertText(
+            val preCursorText: String,
+            val postCursorText: String = "",
+            val selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE,
+        ) : Input {
+            companion object {
+                /** A digit 0–9. */
+                fun number(text: String) =
+                    InsertText(text)
+
+                /** A constant value: π, e, i, ∞. */
+                fun constant(symbol: String) =
+                    InsertText(symbol)
+
+                /** An operator: +, −, ^, ±, %, E … Inserts with [SelectionPolicy.PARENTHESES]. */
+                fun operator(operator: String) =
+                    InsertText(operator, selectionPolicy = SelectionPolicy.PARENTHESES)
+
+                /** A function call: sin, ln, √ … Inserts "fn(" … ")" with [SelectionPolicy.SURROUND]. */
+                fun function(function: String) =
+                    InsertText("$function(", ")", selectionPolicy = SelectionPolicy.SURROUND)
+
+                /** A named variable. Inserted as [name]. */
+                fun variable(name: String) =
+                    InsertText(name)
+
+                /** Punctuation and other plain tokens: ( ) [ ] = , _ ; … */
+                fun plain(text: String) =
+                    InsertText(text)
+            }
         }
 
-        /** A constant value: π, e, i, ∞. */
-        data class InsertConstant(val symbol: String) :
-            InsertText(AnnotatedString(symbol), symbol)
-
-        /** An operator: +, −, ^, ±, %, E … Inserts with [SelectionPolicy.PARENTHESES]. */
-        data class InsertOperator(override val label: AnnotatedString, val operator: String) :
-            InsertText(label, operator, selectionPolicy = SelectionPolicy.PARENTHESES) {
-            constructor(operator: String) : this(AnnotatedString(operator), operator)
-        }
-
-        /** A function call: sin, ln, √ … Inserts "fn(" … ")" with [SelectionPolicy.SURROUND]. */
-        data class InsertFunction(override val label: AnnotatedString, val function: String) :
-            InsertText(label, "$function(", ")", selectionPolicy = SelectionPolicy.SURROUND) {
-            constructor(function: String) : this(AnnotatedString(function), function)
-            constructor(label: String, function: String) : this(AnnotatedString(label), function)
-        }
-
-        /** A named variable. Printed in uppercase, inserted as [name]. */
-        data class InsertVariable(val name: String) :
-            InsertText(AnnotatedString(name.uppercase()), name)
-
-        /** Punctuation and other plain tokens: ( ) [ ] = , _ ; … */
-        data class PlainText(override val label: AnnotatedString, val text: String) :
-            InsertText(label, text) {
-            constructor(text: String) : this(AnnotatedString(text), text)
-        }
+        data class DeleteChars(val nChars: Int) : Input
+        data object ClearAll : Input
+        data class MoveCursor(val nChars: Int) : Input
     }
 
-    data object InsertMultiplicationSymbol : CalculatorAction
-    data object InsertDivisionSymbol : CalculatorAction
-    data object InsertDecimalSymbol : CalculatorAction
-    data class DeleteChars(val nChars: Int) : CalculatorAction
-    data object ClearAll: CalculatorAction
-    data object SubmitCalculation: CalculatorAction
-    data class MoveCursor(val nChars: Int): CalculatorAction
-    data class TraverseHistory(val nEntries: Int): CalculatorAction
-    data class StoreAsVariable(val name: String?): CalculatorAction
-    data class DeleteCalculation(val id: Long): CalculatorAction
-    data class SwitchKeypad(val id: Int): CalculatorAction
-    data class OpenSelectionMenu(val type: SelectionMenuType): CalculatorAction
+    data object SubmitCalculation : CalculatorAction
+    data class TraverseHistory(val nEntries: Int) : CalculatorAction
+    data class StoreAsVariable(val name: String?) : CalculatorAction
+    data class DeleteCalculation(val id: Long) : CalculatorAction
+    data class SwitchKeypad(val id: Int) : CalculatorAction
+    data class OpenSelectionMenu(val type: SelectionMenuType) : CalculatorAction
 }

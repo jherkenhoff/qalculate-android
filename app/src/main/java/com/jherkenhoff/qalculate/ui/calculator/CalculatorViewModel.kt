@@ -16,7 +16,6 @@ import com.jherkenhoff.qalculate.domain.InputReducer
 import com.jherkenhoff.qalculate.domain.ParseUseCase
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.SelectionPolicy
 import com.jherkenhoff.qalculate.model.UndoManager
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
@@ -186,24 +185,10 @@ class CalculatorViewModel @Inject constructor(
 
     fun handleAction(action: CalculatorAction) {
         when (action) {
-            is CalculatorAction.InsertText -> edit {
-                InputReducer.insert(it, action.preCursorText, action.postCursorText, action.selectionPolicy)
-            }
-            is CalculatorAction.DeleteChars -> edit { InputReducer.delete(it, action.nChars) }
+            is CalculatorAction.Input -> edit { InputReducer.reduce(it, action) }
             is CalculatorAction.SubmitCalculation -> submitActiveCalculation()
-            is CalculatorAction.ClearAll -> clearInput()
-            is CalculatorAction.MoveCursor -> edit { InputReducer.moveCursor(it, action.nChars) }
             is CalculatorAction.TraverseHistory -> traverseHistory(action.nEntries)
             is CalculatorAction.StoreAsVariable -> null
-            is CalculatorAction.InsertDecimalSymbol -> edit {
-                InputReducer.insert(it, settings.value.getDecimalSeparatorString())
-            }
-            is CalculatorAction.InsertDivisionSymbol -> edit {
-                InputReducer.insert(it, settings.value.getDivisionSignString(), selectionPolicy = SelectionPolicy.PARENTHESES)
-            }
-            is CalculatorAction.InsertMultiplicationSymbol -> edit {
-                InputReducer.insert(it, settings.value.getMultiplicationSignString(), selectionPolicy = SelectionPolicy.PARENTHESES)
-            }
             is CalculatorAction.DeleteCalculation -> deleteCalculation(action.id)
             is CalculatorAction.SwitchKeypad -> setActiveKeypadIndex(action.id)
             is CalculatorAction.OpenSelectionMenu -> null
@@ -241,10 +226,6 @@ class CalculatorViewModel @Inject constructor(
         }
     }
 
-    fun updateInput(input: String, doAutocomplete: Boolean = false) {
-        updateInput(TextFieldValue(input), doAutocomplete)
-    }
-
     /**
      * Collapses the input selection to its start (if any). Selection-only changes do not
      * create an undo snapshot (see [updateInput]), so this is undo-neutral.
@@ -254,10 +235,6 @@ class CalculatorViewModel @Inject constructor(
         if (!input.selection.collapsed) {
             edit { InputReducer.collapseSelectionToStart(it) }
         }
-    }
-
-    fun clearInput() {
-        updateInput("")
     }
 
     /** Applies a pure [InputReducer] transform to the current input via [updateInput]. */

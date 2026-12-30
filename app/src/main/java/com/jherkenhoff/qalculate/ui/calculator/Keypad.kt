@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeypadSection
 import com.jherkenhoff.qalculate.model.KeypadSpec
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
@@ -116,7 +117,7 @@ fun Keypad(
 private fun KeypadPreview() {
     QalculateTheme(darkTheme = true) {
         Keypad(
-            keypads[0],
+            keypads(Settings())[0],
         )
     }
 }

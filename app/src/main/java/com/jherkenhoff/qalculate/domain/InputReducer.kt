@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.getSelectedText
 import androidx.compose.ui.text.input.getTextAfterSelection
 import androidx.compose.ui.text.input.getTextBeforeSelection
+import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.SelectionPolicy
 import kotlin.math.absoluteValue
 
@@ -13,6 +14,19 @@ import kotlin.math.absoluteValue
  * each function takes the current input and returns the next one.
  */
 object InputReducer {
+
+    /**
+     * Applies an [CalculatorAction.Input] to [input] and returns the next input.
+     */
+    fun reduce(input: TextFieldValue, action: CalculatorAction.Input): TextFieldValue {
+        return when (action) {
+            is CalculatorAction.Input.InsertText ->
+                insert(input, action.preCursorText, action.postCursorText, action.selectionPolicy)
+            is CalculatorAction.Input.DeleteChars -> delete(input, action.nChars)
+            is CalculatorAction.Input.MoveCursor -> moveCursor(input, action.nChars)
+            is CalculatorAction.Input.ClearAll -> TextFieldValue()
+        }
+    }
 
     /**
      * Inserts [preCursorText] (and [postCursorText]) at the selection.

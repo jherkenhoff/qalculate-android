@@ -8,39 +8,40 @@ import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSection
 import com.jherkenhoff.qalculate.model.KeypadSpec
 import com.jherkenhoff.qalculate.model.SelectionMenuType
+import com.jherkenhoff.qalculate.model.Settings
 
 private val casioFunctionRows = listOf(
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.PlainText("⌨"),
+            CalculatorAction.Input.InsertText.plain("⌨"),
             KeySpec.Label.Text("⌨"),
             secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.KEY_LAYOUTS),
             secondaryLabel = KeySpec.Label.Text("LAYOUT"),
             color = KeySpec.KeyColor.TERTIARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("="),
+            CalculatorAction.Input.InsertText.plain("="),
             KeySpec.Label.Text("="),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("solve"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("solve"),
             secondaryLabel = KeySpec.Label.Text("solve"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("Meter"),
+            CalculatorAction.Input.InsertText.plain("Meter"),
             KeySpec.Label.Text("Meter"),
             secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.UNITS),
             secondaryLabel = KeySpec.Label.Text("UNIT"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertConstant("q_e"),
+            CalculatorAction.Input.InsertText.constant("q_e"),
             KeySpec.Label.Text("q_e"),
             secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.CONSTANTS),
             secondaryLabel = KeySpec.Label.Text("CONST"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("€"),
+            CalculatorAction.Input.InsertText.plain("€"),
             KeySpec.Label.Text("€"),
             secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.UNITS),
             secondaryLabel = KeySpec.Label.Text("UNIT"),
@@ -49,139 +50,139 @@ private val casioFunctionRows = listOf(
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("∫"),
+            CalculatorAction.Input.InsertText.function("∫"),
             KeySpec.Label.Text("∫"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("d/dx"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("d/dx"),
             secondaryLabel = KeySpec.Label.Text("d/dx"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("Σ"),
+            CalculatorAction.Input.InsertText.function("Σ"),
             KeySpec.Label.Text("Σ"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("Π"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("Π"),
             secondaryLabel = KeySpec.Label.Text("Π"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("nCr"),
+            CalculatorAction.Input.InsertText.function("nCr"),
             KeySpec.Label.Text("nCr"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("nPr"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("nPr"),
             secondaryLabel = KeySpec.Label.Text("nPr"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("2^"),
+            CalculatorAction.Input.InsertText.plain("2^"),
             KeySpec.Label.Text("2ˣ"),
-            secondaryAction = CalculatorAction.InsertText.InsertOperator("mod"),
+            secondaryAction = CalculatorAction.Input.InsertText.operator("mod"),
             secondaryLabel = KeySpec.Label.Text("mod"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("x!"),
+            CalculatorAction.Input.InsertText.plain("x!"),
             KeySpec.Label.Text("x!"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("Γ"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("Γ"),
             secondaryLabel = KeySpec.Label.Text("Γ"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertOperator("%"),
+            CalculatorAction.Input.InsertText.operator("%"),
             KeySpec.Label.Text("%"),
-            secondaryAction = CalculatorAction.InsertText.InsertOperator("‰"),
+            secondaryAction = CalculatorAction.Input.InsertText.operator("‰"),
             secondaryLabel = KeySpec.Label.Text("‰"),
             color = KeySpec.KeyColor.SECONDARY
         ),
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertConstant("i"),
+            CalculatorAction.Input.InsertText.constant("i"),
             KeySpec.Label.Text("i"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("∠"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("∠"),
             secondaryLabel = KeySpec.Label.Text("∠"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("Re"),
+            CalculatorAction.Input.InsertText.function("Re"),
             KeySpec.Label.Text("Re"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("Im"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("Im"),
             secondaryLabel = KeySpec.Label.Text("Im"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertConstant("π"),
+            CalculatorAction.Input.InsertText.constant("π"),
             KeySpec.Label.Text("π"),
-            secondaryAction = CalculatorAction.InsertText.InsertConstant("e"),
+            secondaryAction = CalculatorAction.Input.InsertText.constant("e"),
             secondaryLabel = KeySpec.Label.Text("e"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("sin"),
+            CalculatorAction.Input.InsertText.function("sin"),
             KeySpec.Label.Text("sin"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("asin"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("asin"),
             secondaryLabel = KeySpec.Label.Text("asin"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("cos"),
+            CalculatorAction.Input.InsertText.function("cos"),
             KeySpec.Label.Text("cos"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("acos"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("acos"),
             secondaryLabel = KeySpec.Label.Text("acos"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("tan"),
+            CalculatorAction.Input.InsertText.function("tan"),
             KeySpec.Label.Text("tan"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("atan"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("atan"),
             secondaryLabel = KeySpec.Label.Text("atan"),
             color = KeySpec.KeyColor.SECONDARY
         ),
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("√", "sqrt"),
+            CalculatorAction.Input.InsertText.function("sqrt"),
             KeySpec.Label.Text("√"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("ʸ√x"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("ʸ√x"),
             secondaryLabel = KeySpec.Label.Text("ʸ√x"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("x^2"),
+            CalculatorAction.Input.InsertText.plain("x^2"),
             KeySpec.Label.Text("x²"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("x^3"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("x^3"),
             secondaryLabel = KeySpec.Label.Text("x³"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("x^y"),
+            CalculatorAction.Input.InsertText.plain("x^y"),
             KeySpec.Label.Text("xʸ"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("∛", "cbrt"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("cbrt"),
             secondaryLabel = KeySpec.Label.Text("∛"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("1/x"),
+            CalculatorAction.Input.InsertText.plain("1/x"),
             KeySpec.Label.Text("1/x"),
-            secondaryAction = CalculatorAction.InsertText.InsertFunction("|x|", "abs"),
+            secondaryAction = CalculatorAction.Input.InsertText.function("abs"),
             secondaryLabel = KeySpec.Label.Text("|x|"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("ln"),
+            CalculatorAction.Input.InsertText.function("ln"),
             KeySpec.Label.Text("ln"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("e^"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("e^"),
             secondaryLabel = KeySpec.Label.Text("eˣ"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertFunction("log"),
+            CalculatorAction.Input.InsertText.function("log"),
             KeySpec.Label.Text("log"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("logₙ"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("logₙ"),
             secondaryLabel = KeySpec.Label.Text("logₙ"),
             color = KeySpec.KeyColor.SECONDARY
         ),
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertVariable("x"),
+            CalculatorAction.Input.InsertText.variable("x"),
             KeySpec.Label.Text("x"),
             secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.VARIABLES),
             secondaryLabel = KeySpec.Label.Text("VAR"),
@@ -190,164 +191,164 @@ private val casioFunctionRows = listOf(
         KeySpec(
             CalculatorAction.StoreAsVariable("x"),
             KeySpec.Label.Text("→ x"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("RCL"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("RCL"),
             secondaryLabel = KeySpec.Label.Text("RCL"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("("),
+            CalculatorAction.Input.InsertText.plain("("),
             KeySpec.Label.Text("("),
-            secondaryAction = CalculatorAction.InsertText.PlainText("["),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("["),
             secondaryLabel = KeySpec.Label.Text("["),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText(")"),
+            CalculatorAction.Input.InsertText.plain(")"),
             KeySpec.Label.Text(")"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("]"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("]"),
             secondaryLabel = KeySpec.Label.Text("]"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.MoveCursor(-1),
+            CalculatorAction.Input.MoveCursor(-1),
             KeySpec.Label.Text("◀"),
-            secondaryAction = CalculatorAction.MoveCursor(Int.MIN_VALUE),
+            secondaryAction = CalculatorAction.Input.MoveCursor(Int.MIN_VALUE),
             secondaryLabel = KeySpec.Label.Text("start"),
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.MoveCursor(1),
+            CalculatorAction.Input.MoveCursor(1),
             KeySpec.Label.Text("▶"),
-            secondaryAction = CalculatorAction.MoveCursor(Int.MAX_VALUE),
+            secondaryAction = CalculatorAction.Input.MoveCursor(Int.MAX_VALUE),
             secondaryLabel = KeySpec.Label.Text("end"),
             color = KeySpec.KeyColor.SECONDARY
         ),
     ),
 )
 
-private val casioNumpadRows = listOf(
+private fun casioNumpadRows(settings: Settings) = listOf(
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("7"),
+            CalculatorAction.Input.InsertText.number("7"),
             KeySpec.Label.Text("7"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("8"),
+            CalculatorAction.Input.InsertText.number("8"),
             KeySpec.Label.Text("8"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("9"),
+            CalculatorAction.Input.InsertText.number("9"),
             KeySpec.Label.Text("9"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.DeleteChars(-1),
+            CalculatorAction.Input.DeleteChars(-1),
             KeySpec.Label.Text("⌫"),
-            secondaryAction = CalculatorAction.DeleteChars(1),
+            secondaryAction = CalculatorAction.Input.DeleteChars(1),
             secondaryLabel = KeySpec.Label.Text("DEL"),
             color = KeySpec.KeyColor.DANGER
         ),
         KeySpec(
-            CalculatorAction.ClearAll,
+            CalculatorAction.Input.ClearAll,
             KeySpec.Label.Text("AC"),
             color = KeySpec.KeyColor.DANGER
         ),
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("4"),
+            CalculatorAction.Input.InsertText.number("4"),
             KeySpec.Label.Text("4"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("5"),
+            CalculatorAction.Input.InsertText.number("5"),
             KeySpec.Label.Text("5"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("6"),
+            CalculatorAction.Input.InsertText.number("6"),
             KeySpec.Label.Text("6"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertOperator("*"),
+            CalculatorAction.Input.InsertText.operator("*"),
             KeySpec.Label.Text("*"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertOperator("/"),
+            CalculatorAction.Input.InsertText.operator("/"),
             KeySpec.Label.Text("/"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("1/"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("1/"),
             secondaryLabel = KeySpec.Label.Text("□⁻¹"),
             color = KeySpec.KeyColor.PRIMARY
         ),
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("1"),
+            CalculatorAction.Input.InsertText.number("1"),
             KeySpec.Label.Text("1"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("2"),
+            CalculatorAction.Input.InsertText.number("2"),
             KeySpec.Label.Text("2"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("3"),
+            CalculatorAction.Input.InsertText.number("3"),
             KeySpec.Label.Text("3"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertOperator("+"),
+            CalculatorAction.Input.InsertText.operator("+"),
             KeySpec.Label.Text("+"),
-            secondaryAction = CalculatorAction.InsertText.InsertOperator("±"),
+            secondaryAction = CalculatorAction.Input.InsertText.operator("±"),
             secondaryLabel = KeySpec.Label.Text("±"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertOperator("−"),
+            CalculatorAction.Input.InsertText.operator("−"),
             KeySpec.Label.Text("−"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("-"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("-"),
             secondaryLabel = KeySpec.Label.Text("-□"),
             color = KeySpec.KeyColor.PRIMARY
         ),
     ),
     listOf(
         KeySpec(
-            CalculatorAction.InsertText.InsertNumber("0"),
+            CalculatorAction.Input.InsertText.number("0"),
             KeySpec.Label.Text("0"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("Rnd"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("Rnd"),
             secondaryLabel = KeySpec.Label.Text("Rnd"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertDecimalSymbol,
+            CalculatorAction.Input.InsertText.plain(settings.getDecimalSeparatorString()),
             KeySpec.Label.Text("."),
-            secondaryAction = CalculatorAction.InsertText.PlainText("Ran#"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("Ran#"),
             secondaryLabel = KeySpec.Label.Text("Ran#"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.InsertConstant("EXP"),
+            CalculatorAction.Input.InsertText.constant("EXP"),
             KeySpec.Label.Text("EXP"),
-            secondaryAction = CalculatorAction.InsertText.InsertConstant("e"),
+            secondaryAction = CalculatorAction.Input.InsertText.constant("e"),
             secondaryLabel = KeySpec.Label.Text("e"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.InsertText.PlainText("Ans"),
+            CalculatorAction.Input.InsertText.plain("Ans"),
             KeySpec.Label.Text("Ans"),
-            secondaryAction = CalculatorAction.InsertText.InsertOperator("%"),
+            secondaryAction = CalculatorAction.Input.InsertText.operator("%"),
             secondaryLabel = KeySpec.Label.Text("%"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
             CalculatorAction.SubmitCalculation,
             KeySpec.Label.Icon(Icons.AutoMirrored.Filled.KeyboardReturn, "Submit"),
-            secondaryAction = CalculatorAction.InsertText.PlainText("≈"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain("≈"),
             secondaryLabel = KeySpec.Label.Text("≈"),
             color = KeySpec.KeyColor.PRIMARY
         ),
@@ -357,13 +358,13 @@ private val casioNumpadRows = listOf(
 // Function keys get a slightly smaller height than the number keys.
 private val functionSectionWeight = 0.7f
 
-val keypads = listOf(
+fun keypads(settings: Settings): List<KeypadSpec> = listOf(
     KeypadSpec(
         name = "Casio",
         icon = Icons.Default.PointOfSale,
         sections = listOf(
             KeypadSection(rows = casioFunctionRows, weight = functionSectionWeight),
-            KeypadSection(rows = casioNumpadRows),
+            KeypadSection(rows = casioNumpadRows(settings)),
         ),
         imeEnabled = false
     )
