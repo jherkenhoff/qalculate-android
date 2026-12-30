@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -179,40 +180,52 @@ fun TopPanel(
         }
 
         // Calculation history, newest at the bottom. Takes all height the input does not need.
-        LazyColumn(
-            state = historyScrollState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .nestedScroll(sheetState.nestedScrollConnection),
-            reverseLayout = true,
-            // Disabled while the list fits, so a drag on it moves the sheet instead
-            userScrollEnabled = historyOverflowing,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            items(history.asReversed(), key = { it.id }) { item ->
-                AdaptiveLeadTrailRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    leading = {
-                        Text(
-                            text = item.input,
-                            modifier = Modifier.copyOnLongClick(item.input),
-                            color = c.onDisplayMuted,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    trailing = {
-                        Text(
-                            text = mathExpressionAnnotatedString(item.result, color = false),
-                            modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
-                            color = c.onDisplayMuted,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+            LazyColumn(
+                state = historyScrollState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(sheetState.nestedScrollConnection),
+                reverseLayout = true,
+                // Disabled while the list fits, so a drag on it moves the sheet instead
+                userScrollEnabled = historyOverflowing,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(history.asReversed(), key = { it.id }) { item ->
+                    AdaptiveLeadTrailRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        leading = {
+                            Text(
+                                text = item.input,
+                                modifier = Modifier.copyOnLongClick(item.input),
+                                color = c.onDisplayMuted,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        trailing = {
+                            Text(
+                                text = mathExpressionAnnotatedString(item.result, color = false),
+                                modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
+                                color = c.onDisplayMuted,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+                }
+            }
+            // Empty state, only visible while the sheet is open
+            if (expanded && history.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.history_empty),
+                    color = c.onDisplayMuted,
+                    fontSize = 14.sp,
                 )
             }
         }

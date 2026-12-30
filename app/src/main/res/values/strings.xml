@@ -11,6 +11,7 @@
     <string name="navigation_settings">Settings</string>
     <string name="open_menu_content_description">Open menu</string>
     <string name="clear_history">Clear history</string>
+    <string name="history_empty">No calculations yet</string>
     <string name="clear_history_dialog_text">All history entries will be permanently deleted and cannot be recovered.</string>
     <string name="clear_history_dialog_title">Clear calculation history?</string>
     <string name="dialog_clear_button">Clear</string>
