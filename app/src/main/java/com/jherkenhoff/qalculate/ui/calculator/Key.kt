@@ -54,6 +54,7 @@ fun Key(
     keySpec: KeySpec,
     onAction: (CalculatorAction) -> Unit,
     modifier: Modifier = Modifier,
+    keyVibration: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
 
@@ -69,12 +70,12 @@ fun Key(
             keySpec.primaryLabel,
             keySpec.color,
             onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                if (keyVibration) haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 onAction(keySpec.primaryAction)
             },
             onLongClick = {
                 keySpec.secondaryAction?.let {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (keyVibration) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onAction(it)
                 }
             },

@@ -171,6 +171,7 @@ fun CalculatorScreenContent(
             Keypad(
                 keypads[it],
                 onAction = onAction,
+                keyVibration = settings.keyVibration,
                 modifier = Modifier
                     .padding(
                         bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()

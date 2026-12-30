@@ -37,6 +37,7 @@ fun Keypad(
     keypadSpec: KeypadSpec,
     modifier: Modifier = Modifier,
     onAction: (CalculatorAction) -> Unit = {},
+    keyVibration: Boolean = true,
 ) {
     Layout(
         modifier = modifier,
@@ -47,7 +48,8 @@ fun Keypad(
                         key(keySpec.hashCode()) {
                             Key(
                                 keySpec,
-                                onAction = onAction
+                                onAction = onAction,
+                                keyVibration = keyVibration
                             )
                         }
                     }

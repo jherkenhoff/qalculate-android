@@ -32,6 +32,7 @@ class SettingsRepository @Inject constructor(
         val EXP_DISPLAY_KEY = stringPreferencesKey("exp_display")
         val INTERVAL_DISPLAY_KEY = stringPreferencesKey("interval_display")
         val DIGIT_GROUPING_KEY = booleanPreferencesKey("digit_grouping")
+        val KEY_VIBRATION_KEY = booleanPreferencesKey("key_vibration")
     }
 
     inline fun <reified T : Enum<T>> String?.toEnum() : T? {
@@ -58,6 +59,7 @@ class SettingsRepository @Inject constructor(
             expDisplay = preferences[EXP_DISPLAY_KEY].toEnum<Settings.ExpDisplay>() ?: Settings.Default.expDisplay,
             intervalDisplay = preferences[INTERVAL_DISPLAY_KEY].toEnum<Settings.IntervalDisplay>() ?: Settings.Default.intervalDisplay,
             digitGrouping = preferences[DIGIT_GROUPING_KEY] ?: Settings.Default.digitGrouping,
+            keyVibration = preferences[KEY_VIBRATION_KEY] ?: Settings.Default.keyVibration,
         )
     }
 
@@ -80,6 +82,7 @@ class SettingsRepository @Inject constructor(
             it[EXP_DISPLAY_KEY] = settings.expDisplay.name
             it[INTERVAL_DISPLAY_KEY] = settings.intervalDisplay.name
             it[DIGIT_GROUPING_KEY] = settings.digitGrouping
+            it[KEY_VIBRATION_KEY] = settings.keyVibration
         }
     }
 }

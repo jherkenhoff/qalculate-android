@@ -125,11 +125,24 @@ fun SettingsScreenContent(
                         }
                     },
                     currentSelection = settings.divisionSign,
-                    onSelect = { onSettingChange(settings.copy(divisionSign = it)) },
-                    bottom = true
+                    onSelect = { onSettingChange(settings.copy(divisionSign = it)) }
                 )
             }
 
+            item {
+                SegmentedListItem(
+                    headlineContent = { Text("Key vibration") },
+                    supportingContent = { Text("Vibrate when calculator keys are pressed") },
+                    trailingContent = {
+                        Switch(
+                            checked = settings.keyVibration,
+                            onCheckedChange = { onSettingChange(settings.copy(keyVibration = it)) }
+                        )
+                    },
+                    colors = ListItemDefaults.colors().copy(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    bottom = true
+                )
+            }
 
             item {
                 SettingsHeading("Calculation")

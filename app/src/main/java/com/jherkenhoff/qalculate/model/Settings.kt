@@ -21,7 +21,8 @@ data class Settings(
     val preserveFormat: Boolean = true,
     val expDisplay: ExpDisplay = ExpDisplay.POWER_OF_10,
     val intervalDisplay: IntervalDisplay = IntervalDisplay.CONCISE,
-    val digitGrouping: Boolean = true
+    val digitGrouping: Boolean = true,
+    val keyVibration: Boolean = true
 ) {
     companion object {
         val Default = Settings()
