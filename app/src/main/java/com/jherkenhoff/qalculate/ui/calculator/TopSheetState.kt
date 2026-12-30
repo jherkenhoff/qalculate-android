@@ -34,6 +34,9 @@ class TopSheetState {
     /** Expanding is only allowed while there is something to show. */
     var enabled = true
 
+    /** Called with the sheet's fraction once [settle] or [collapse] finishes animating. */
+    var onSettled: ((Float) -> Unit)? = null
+
     // Incremented to abort a running animation as soon as something else moves the sheet.
     private var generation = 0
 
@@ -54,6 +57,12 @@ class TopSheetState {
 
     suspend fun collapse() = animateTo(0f)
 
+    /** Expands the sheet; ignored while [enabled] is false (nothing to show). */
+    suspend fun expand() { if (enabled) animateTo(1f) }
+
+    /** Expands if the sheet is collapsed, collapses if it is expanded. */
+    suspend fun toggle() = animateTo(if (fraction > 0.5f) 0f else if (enabled) 1f else 0f)
+
     private suspend fun animateTo(target: Float, velocity: Float = 0f) {
         val myGeneration = ++generation
         val initialVelocity = if (travelPx > 0f) velocity / travelPx else 0f
@@ -64,6 +73,7 @@ class TopSheetState {
             if (myGeneration != generation) cancelAnimation()
             else fraction = value.coerceIn(0f, 1f)
         }
+        onSettled?.invoke(fraction)
     }
 
     /**

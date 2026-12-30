@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -84,14 +85,6 @@ import kotlin.math.roundToInt
 
 private val DisplayShape = RoundedCornerShape(14.dp)
 
-/**
- * The top panel: menu button and RAD / ENG text buttons in the header, the plain-text
- * input, a small rendered version of the parsed expression, and the result.
- *
- * Stateless. The parsed expression and the result are slots, because rendering math
- * (fractions, roots) is up to your own renderer. Text inside them picks up the
- * display colors and sizes from the local content color and text style.
- */
 @Composable
 fun CalculatorDisplay(
     input: TextFieldValue,
@@ -118,6 +111,11 @@ fun CalculatorDisplay(
     LaunchedEffect(history.isEmpty()) { if (history.isEmpty()) sheetState.collapse() }
     // Jump back to the newest entry when one is added
     LaunchedEffect(history.lastOrNull()?.id) { historyScrollState.scrollTo(0) }
+    // Scroll to the newest entry when the sheet is dragged back to its default size
+    DisposableEffect(sheetState) {
+        sheetState.onSettled = { if (it <= 0f) scope.launch { historyScrollState.animateScrollTo(0) } }
+        onDispose { sheetState.onSettled = null }
+    }
     BackHandler(enabled = expanded) { scope.launch { sheetState.collapse() } }
 
     Column(

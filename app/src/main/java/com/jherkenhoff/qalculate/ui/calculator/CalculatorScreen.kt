@@ -43,6 +43,7 @@ import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.model.UndoState
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -134,7 +135,7 @@ fun CalculatorScreenContent(
                 enableImeInput = keypads[activeKeypadIndex].imeEnabled,
                 onAngleUnitClick = { },
                 onNotationClick = { },
-                onHistoryClick = { },
+                onHistoryClick = { scope.launch { sheetState.toggle() } },
                 parsedExpression = { Text(mathExpressionAnnotatedString(activeCalculationData.parsed)) },
                 result = {
                     AutoSizeText(
