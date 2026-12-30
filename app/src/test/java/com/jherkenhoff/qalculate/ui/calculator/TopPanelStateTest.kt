@@ -3,8 +3,8 @@ package com.jherkenhoff.qalculate.ui.calculator
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class TopSheetStateTest {
-    private fun state() = TopSheetState().apply { travelPx = 200f }
+class TopPanelStateTest {
+    private fun state() = TopPanelState().apply { travelPx = 200f }
 
     @Test
     fun dragByReturnsOnlyTheUsedDelta() {

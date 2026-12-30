@@ -24,7 +24,7 @@ private const val FlingThreshold = 800f
  * All drag deltas are in px, positive = finger moving down = expanding.
  */
 @Stable
-class TopSheetState {
+class TopPanelState {
     var fraction by mutableFloatStateOf(0f)
         private set
 
@@ -102,4 +102,4 @@ class TopSheetState {
 }
 
 @Composable
-fun rememberTopSheetState(): TopSheetState = remember { TopSheetState() }
+fun rememberTopPanelState(): TopPanelState = remember { TopPanelState() }

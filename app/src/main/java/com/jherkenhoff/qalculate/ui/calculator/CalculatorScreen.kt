@@ -108,7 +108,7 @@ fun CalculatorScreenContent(
     val scope = rememberCoroutineScope()
     val localDensity = LocalDensity.current
     val keypads = remember(settings) { keypads(settings) }
-    val sheetState = rememberTopSheetState()
+    val sheetState = rememberTopPanelState()
 
     val imeHeight = WindowInsets.ime.getBottom(localDensity)
     val imeFullyHidden = imeHeight == 0
@@ -129,7 +129,7 @@ fun CalculatorScreenContent(
             .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 8.dp),
         display = {
-            CalculatorDisplay(
+            TopPanel(
                 input = activeCalculationData.input,
                 onInputChange = onInputFieldValueChange,
                 angleUnit = "RAD",

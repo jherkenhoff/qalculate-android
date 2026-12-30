@@ -96,7 +96,7 @@ import kotlin.math.roundToInt
 private val DisplayShape = RoundedCornerShape(14.dp)
 
 @Composable
-fun CalculatorDisplay(
+fun TopPanel(
     input: TextFieldValue,
     onInputChange: (TextFieldValue) -> Unit,
     angleUnit: String,
@@ -108,7 +108,7 @@ fun CalculatorDisplay(
     onClearHistoryClick: () -> Unit = {},
     parsedExpression: @Composable () -> Unit,
     result: @Composable () -> Unit,
-    sheetState: TopSheetState = rememberTopSheetState(),
+    sheetState: TopPanelState = rememberTopPanelState(),
     enableImeInput: Boolean = true,
     history: List<CalculationHistoryItem> = emptyList(),
     modifier: Modifier = Modifier,
@@ -280,7 +280,7 @@ fun CalculatorDisplay(
  * as before. Drag it (or tap it) to close the sheet again.
  */
 @Composable
-private fun DragHandle(sheetState: TopSheetState, expanded: Boolean) {
+private fun DragHandle(sheetState: TopPanelState, expanded: Boolean) {
     val scope = rememberCoroutineScope()
 
     Box(
@@ -339,7 +339,7 @@ private fun Modifier.insetShadow(shape: Shape, color: Color, height: Dp = 6.dp):
 private fun DisplayPreviewContent() {
     var input by remember { mutableStateOf(TextFieldValue("pi/2*sqrt((2/3)^2-2*sqrt(cos(2*pi)))")) }
     Box(Modifier.background(CalculatorTheme.colors.panel).padding(12.dp)) {
-        CalculatorDisplay(
+        TopPanel(
             input = input,
             onInputChange = { input = it },
             angleUnit = "RAD",

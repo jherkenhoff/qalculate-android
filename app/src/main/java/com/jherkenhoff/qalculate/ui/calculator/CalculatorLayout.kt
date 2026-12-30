@@ -33,7 +33,7 @@ private const val ScrimMaxAlpha = 0.6f
  */
 @Composable
 fun CalculatorLayout(
-    sheetState: TopSheetState,
+    sheetState: TopPanelState,
     bottomInsetPx: Int,
     display: @Composable () -> Unit,
     keypad: @Composable () -> Unit,
@@ -92,7 +92,7 @@ fun CalculatorLayout(
 @Composable
 private fun CalculatorLayoutPreview() {
     CalculatorLayout(
-        sheetState = rememberTopSheetState(),
+        sheetState = rememberTopPanelState(),
         bottomInsetPx = 0,
         display = { Box(Modifier.background(Color.Green)) },
         keypad = { Box(Modifier.fillMaxWidth().height(400.dp).background(Color.Red)) },

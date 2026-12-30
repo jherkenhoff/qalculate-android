@@ -31,16 +31,8 @@ import com.jherkenhoff.qalculate.R
 @Composable
 fun NavigationDrawer(
     calculatorActive: Boolean,
-    functionsActive: Boolean,
-    variablesActive: Boolean,
-    unitsActive: Boolean,
-    datasetsActive: Boolean,
     modifier: Modifier = Modifier,
     onCalculatorClick: () -> Unit = {},
-    onFunctionsClick: () -> Unit = {},
-    onVariablesClick: () -> Unit = {},
-    onUnitsClick: () -> Unit = {},
-    onDatasetsClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
 ) {
@@ -70,34 +62,6 @@ fun NavigationDrawer(
         HorizontalDivider(
             Modifier.padding(horizontal = 25.dp, vertical = 15.dp)
         )
-//        NavigationDrawerItem(
-//            label = { Text(text = stringResource(R.string.navigation_functions), textDecoration = TextDecoration.LineThrough) },
-//            selected = functionsActive,
-//            onClick = onFunctionsClick,
-//            icon = { Icon(Icons.Outlined.Functions, contentDescription = null) },
-//            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-//        )
-//        NavigationDrawerItem(
-//            label = { Text(text = stringResource(R.string.navigation_variables), textDecoration = TextDecoration.LineThrough) },
-//            selected = variablesActive,
-//            onClick = onVariablesClick,
-//            icon = { Icon(Icons.Outlined.Pin, contentDescription = null) },
-//            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-//        )
-//        NavigationDrawerItem(
-//            label = { Text(text = stringResource(R.string.navigation_units)) },
-//            selected = unitsActive,
-//            onClick = onUnitsClick,
-//            icon = { Icon(Icons.Outlined.Straighten, contentDescription = null) },
-//            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-//        )
-//        NavigationDrawerItem(
-//            label = { Text(text = stringResource(R.string.navigation_datasets), textDecoration = TextDecoration.LineThrough) },
-//            selected = datasetsActive,
-//            onClick = onDatasetsClick,
-//            icon = { Icon(Icons.Outlined.Dataset, contentDescription = null) },
-//            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-//        )
         Spacer(modifier = Modifier.weight(1f))
         NavigationDrawerItem(
             label = { Text(text = stringResource(R.string.navigation_settings)) },
@@ -120,11 +84,7 @@ fun NavigationDrawer(
 @Composable
 private fun DefaultPreview() {
     NavigationDrawer(
-        true,
-        false,
-        false,
-        false,
-        false
+        true
     )
 }
 
