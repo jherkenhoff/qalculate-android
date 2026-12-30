@@ -86,10 +86,9 @@ object InputReducer {
      * The text is left unchanged.
      */
     fun moveCursor(input: TextFieldValue, nChars: Int): TextFieldValue {
-        val newCursorPosition = (input.selection.end + nChars).coerceIn(
-            0,
-            input.text.length
-        )
+        val newCursorPosition = (input.selection.end.toLong() + nChars)
+            .coerceIn(0L, input.text.length.toLong())
+            .toInt()
 
         return input.copy(selection = TextRange(newCursorPosition))
     }
