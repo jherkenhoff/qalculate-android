@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.ui.common.AdaptiveLeadTrailRow
+import com.jherkenhoff.qalculate.ui.common.ClearHistoryDialog
 import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
@@ -114,6 +115,7 @@ fun CalculatorDisplay(
 ) {
     val c = CalculatorTheme.colors
     val scope = rememberCoroutineScope()
+    var clearHistoryDialogOpen by remember { mutableStateOf(false) }
     val historyScrollState = rememberLazyListState()
     val expanded by remember(sheetState) { derivedStateOf { sheetState.fraction > 0.8f } }
     // Whether the history list overflows and needs scrolling
@@ -165,7 +167,7 @@ fun CalculatorDisplay(
                 label = "headerButtons",
             ) { clearHistoryVisible ->
                 if (clearHistoryVisible) {
-                    DisplayTextButton(stringResource(R.string.clear_history), onClearHistoryClick)
+                    DisplayTextButton(stringResource(R.string.clear_history)) { clearHistoryDialogOpen = true }
                 } else {
                     Row() {
                         DisplayTextButton(angleUnit, onAngleUnitClick)
@@ -263,6 +265,13 @@ fun CalculatorDisplay(
         }
 
         DragHandle(sheetState, expanded)
+    }
+
+    if (clearHistoryDialogOpen) {
+        ClearHistoryDialog(
+            onClearHistoryClick = onClearHistoryClick,
+            onDismissRequest = { clearHistoryDialogOpen = false },
+        )
     }
 }
 

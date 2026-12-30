@@ -57,8 +57,7 @@ fun QalculateApp() {
                     onCalculatorClick = { navController.navigate(NavDestinations.Calculator); coroutineScope.launch { drawerState.close() } },
                     onUnitsClick = { navController.navigate(NavDestinations.Units); coroutineScope.launch { drawerState.close() } },
                     onAboutClick = { navController.navigate(NavDestinations.About); coroutineScope.launch { drawerState.close() } },
-                    onSettingsClick = { navController.navigate(NavDestinations.Settings); coroutineScope.launch { drawerState.close() } },
-                    onClearCalculationHistoryClicked = { calculatorViewModel.clearCalculationHistory(); coroutineScope.launch { drawerState.close() }  }
+                    onSettingsClick = { navController.navigate(NavDestinations.Settings); coroutineScope.launch { drawerState.close() } }
                 )
             },
             gesturesEnabled = drawerState.isOpen
