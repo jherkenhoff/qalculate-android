@@ -273,13 +273,13 @@ private fun casioNumpadRows(settings: Settings) = listOf(
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.Input.InsertText.operator("*"),
-            KeySpec.Label.Text("*"),
+            CalculatorAction.Input.InsertText.operator(settings.getMultiplicationSignString()),
+            KeySpec.Label.Text(settings.getMultiplicationSignString()),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
-            CalculatorAction.Input.InsertText.operator("/"),
-            KeySpec.Label.Text("/"),
+            CalculatorAction.Input.InsertText.operator(settings.getDivisionSignString()),
+            KeySpec.Label.Text(settings.getDivisionSignString()),
             secondaryAction = CalculatorAction.Input.InsertText.plain("1/"),
             secondaryLabel = KeySpec.Label.Text("□⁻¹"),
             color = KeySpec.KeyColor.PRIMARY
@@ -326,7 +326,7 @@ private fun casioNumpadRows(settings: Settings) = listOf(
         ),
         KeySpec(
             CalculatorAction.Input.InsertText.plain(settings.getDecimalSeparatorString()),
-            KeySpec.Label.Text("."),
+            KeySpec.Label.Text(settings.getDecimalSeparatorString()),
             secondaryAction = CalculatorAction.Input.InsertText.plain("Ran#"),
             secondaryLabel = KeySpec.Label.Text("Ran#"),
             color = KeySpec.KeyColor.PRIMARY
