@@ -66,6 +66,7 @@ fun CalculatorScreen(
         undoState = viewModel.undoState.collectAsStateWithLifecycle().value,
         onInputFieldValueChange = { viewModel.updateInput(it, true) },
         onDeleteCalculation = viewModel::deleteCalculation,
+        onClearHistoryClick = viewModel::clearCalculationHistory,
         onMenuClick = openDrawer,
         onSettingsClick = openSettings,
         onAutocompleteClick = viewModel::acceptAutocomplete,
@@ -97,6 +98,7 @@ fun CalculatorScreenContent(
     onAction: (CalculatorAction) -> Unit = { },
     onInputFieldValueChange: (TextFieldValue) -> Unit = { },
     onDeleteCalculation: (Long) -> Unit = { },
+    onClearHistoryClick: () -> Unit = { },
     onAutocompleteClick: (AutocompleteItem) -> Unit = { },
     onMenuClick: () -> Unit = {  },
     onSettingsClick: () -> Unit = {  },
@@ -138,6 +140,7 @@ fun CalculatorScreenContent(
                 onAngleUnitClick = { },
                 onNotationClick = { },
                 onHistoryClick = { scope.launch { sheetState.toggle() } },
+                onClearHistoryClick = onClearHistoryClick,
                 parsedExpression = { Text(mathExpressionAnnotatedString(activeCalculationData.parsed)) },
                 result = {
                     AutoSizeText(

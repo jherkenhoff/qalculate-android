@@ -1,6 +1,10 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,6 +68,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -74,6 +79,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.ui.common.AdaptiveLeadTrailRow
 import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
@@ -98,6 +104,7 @@ fun CalculatorDisplay(
     onAngleUnitClick: () -> Unit,
     onNotationClick: () -> Unit,
     onHistoryClick: () -> Unit,
+    onClearHistoryClick: () -> Unit = {},
     parsedExpression: @Composable () -> Unit,
     result: @Composable () -> Unit,
     sheetState: TopSheetState = rememberTopSheetState(),
@@ -108,7 +115,7 @@ fun CalculatorDisplay(
     val c = CalculatorTheme.colors
     val scope = rememberCoroutineScope()
     val historyScrollState = rememberLazyListState()
-    val expanded by remember(sheetState) { derivedStateOf { sheetState.fraction > 0f } }
+    val expanded by remember(sheetState) { derivedStateOf { sheetState.fraction > 0.8f } }
     // Whether the history list overflows and needs scrolling
     val historyOverflowing by remember(historyScrollState) {
         derivedStateOf { historyScrollState.layoutInfo.totalItemsCount != historyScrollState.layoutInfo.visibleItemsInfo.size }
@@ -142,7 +149,8 @@ fun CalculatorDisplay(
             .insetShadow(DisplayShape, Color.Black.copy(alpha = 0.18f))
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        // Header: menu on the left, RAD / ENG as quiet text buttons on the right
+        // Header: menu on the left, RAD / ENG as quiet text buttons on the right;
+        // while the history is open the RAD / ENG buttons are replaced by a clear button
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -151,8 +159,20 @@ fun CalculatorDisplay(
                 Icon(Icons.Default.Menu, contentDescription = "Menu", tint = c.onDisplay)
             }
             Box(Modifier.weight(1f))
-            DisplayTextButton(angleUnit, onAngleUnitClick)
-            DisplayTextButton(notation, onNotationClick)
+            AnimatedContent(
+                targetState = expanded,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "headerButtons",
+            ) { clearHistoryVisible ->
+                if (clearHistoryVisible) {
+                    DisplayTextButton(stringResource(R.string.clear_history), onClearHistoryClick)
+                } else {
+                    Row() {
+                        DisplayTextButton(angleUnit, onAngleUnitClick)
+                        DisplayTextButton(notation, onNotationClick)
+                    }
+                }
+            }
             IconButton(onClick = onHistoryClick) {
                 Icon(Icons.Filled.History, contentDescription = "History", tint = c.onDisplayMuted)
             }
