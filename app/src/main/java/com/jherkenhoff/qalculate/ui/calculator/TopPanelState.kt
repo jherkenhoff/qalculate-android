@@ -31,7 +31,7 @@ class TopPanelState {
     /** Travel distance between collapsed and expanded. Set by the layout while measuring. */
     var travelPx = 0f
 
-    /** Expanding is only allowed while there is something to show. */
+    /** When false, the sheet cannot be expanded (drags, flings, [expand] and [toggle] only collapse). */
     var enabled = true
 
     /** Called with the sheet's fraction once [settle] or [collapse] finishes animating. */
@@ -57,7 +57,7 @@ class TopPanelState {
 
     suspend fun collapse() = animateTo(0f)
 
-    /** Expands the sheet; ignored while [enabled] is false (nothing to show). */
+    /** Expands the sheet; ignored while [enabled] is false. */
     suspend fun expand() { if (enabled) animateTo(1f) }
 
     /** Expands if the sheet is collapsed, collapses if it is expanded. */

@@ -43,7 +43,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -123,7 +122,6 @@ fun TopPanel(
         derivedStateOf { historyScrollState.layoutInfo.totalItemsCount != historyScrollState.layoutInfo.visibleItemsInfo.size }
     }
 
-    SideEffect { sheetState.enabled = history.isNotEmpty() }
     LaunchedEffect(history.isEmpty()) { if (history.isEmpty()) sheetState.collapse() }
     // Jump back to the newest entry when one is added
     LaunchedEffect(history.lastOrNull()?.id) { if (history.isNotEmpty()) historyScrollState.requestScrollToItem(0) }
