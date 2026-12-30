@@ -1,7 +1,12 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +17,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -30,14 +37,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -47,6 +60,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -62,7 +78,9 @@ import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import kotlin.math.roundToInt
 
 private val DisplayShape = RoundedCornerShape(14.dp)
 
@@ -86,14 +104,34 @@ fun CalculatorDisplay(
     onHistoryClick: () -> Unit,
     parsedExpression: @Composable () -> Unit,
     result: @Composable () -> Unit,
+    sheetState: TopSheetState = rememberTopSheetState(),
     enableImeInput: Boolean = true,
     history: List<CalculationHistoryItem> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val c = CalculatorTheme.colors
+    val scope = rememberCoroutineScope()
+    val historyScrollState = rememberScrollState()
+    val expanded by remember(sheetState) { derivedStateOf { sheetState.fraction > 0f } }
+
+    SideEffect { sheetState.enabled = history.isNotEmpty() }
+    LaunchedEffect(history.isEmpty()) { if (history.isEmpty()) sheetState.collapse() }
+    // Jump back to the newest entry when one is added
+    LaunchedEffect(history.lastOrNull()?.id) { historyScrollState.scrollTo(0) }
+    BackHandler(enabled = expanded) { scope.launch { sheetState.collapse() } }
 
     Column(
         modifier = modifier
+            // Without this, touches on empty areas of the sheet would reach the keys below
+            .pointerInput(Unit) {}
+            // The whole sheet moves with a vertical drag; a touch on the (enabled) history
+            // list still scrolls it first, because inner pointer handlers claim the gesture
+            .draggable(
+                state = rememberDraggableState { sheetState.dragBy(it) },
+                orientation = Orientation.Vertical,
+                onDragStopped = { velocity -> sheetState.settle(velocity) },
+            )
+            .shadow(6.dp, DisplayShape)
             .background(c.display, DisplayShape)
             .border(1.dp, c.displayOutline, DisplayShape)
             .insetShadow(DisplayShape, Color.Black.copy(alpha = 0.18f))
@@ -115,13 +153,17 @@ fun CalculatorDisplay(
             }
         }
 
-        // Calculation history
-        if (history.isNotEmpty()) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                history.forEach { item ->
+        // Calculation history, newest at the bottom. Takes all height the input does not need.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .nestedScroll(sheetState.nestedScrollConnection)
+                // Disabled while the list fits, so a drag on it moves the sheet instead
+                .verticalScroll(historyScrollState, reverseScrolling = true, enabled = historyScrollState.maxValue > 0),
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
+        ) {
+            history.forEach { item ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -143,14 +185,13 @@ fun CalculatorDisplay(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                }
             }
         }
 
         // Input, parsed expression
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             @OptIn(ExperimentalComposeUiApi::class)
             InterceptPlatformTextInput(
@@ -191,6 +232,46 @@ fun CalculatorDisplay(
         ) {
             result()
         }
+
+        DragHandle(sheetState, expanded)
+    }
+}
+
+/**
+ * Grows from zero height as the sheet is pulled down, so the collapsed display looks
+ * as before. Drag it (or tap it) to close the sheet again.
+ */
+@Composable
+private fun DragHandle(sheetState: TopSheetState, expanded: Boolean) {
+    val scope = rememberCoroutineScope()
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                // Fully visible after the first fifth of the travel
+                val visibility = (sheetState.fraction * 5f).coerceAtMost(1f)
+                val height = (20.dp.toPx() * visibility).roundToInt()
+                val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                layout(placeable.width, height) { placeable.place(0, 0) }
+            }
+            .clipToBounds()
+            .draggable(
+                state = rememberDraggableState { sheetState.dragBy(it) },
+                orientation = Orientation.Vertical,
+                enabled = expanded,
+                onDragStopped = { velocity -> sheetState.settle(velocity) },
+            )
+            .clickable(enabled = expanded, onClickLabel = "Collapse history") {
+                scope.launch { sheetState.collapse() }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(width = 32.dp, height = 4.dp)
+                .background(CalculatorTheme.colors.onDisplayMuted.copy(alpha = 0.5f), CircleShape),
+        )
     }
 }
 

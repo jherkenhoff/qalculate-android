@@ -7,7 +7,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -104,6 +103,7 @@ fun CalculatorScreenContent(
     val scope = rememberCoroutineScope()
     val localDensity = LocalDensity.current
     val keypads = remember(settings) { keypads(settings) }
+    val sheetState = rememberTopSheetState()
 
     val imeHeight = WindowInsets.ime.getBottom(localDensity)
     val imeFullyHidden = imeHeight == 0
@@ -116,69 +116,73 @@ fun CalculatorScreenContent(
     }
     val internalAutocompleteResult = if (autocompleteDismissed) AutocompleteResult() else activeCalculationData.autocompleteResult
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    CalculatorLayout(
+        sheetState = sheetState,
+        bottomInsetPx = WindowInsets.safeContent.getBottom(localDensity),
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 8.dp)
-    ) {
-        CalculatorDisplay(
-            input = activeCalculationData.input,
-            onInputChange = onInputFieldValueChange,
-            angleUnit = "RAD",
-            notation = "ENG",
-            onMenuClick = onMenuClick,
-            history = calculationHistory,
-            enableImeInput = keypads[activeKeypadIndex].imeEnabled,
-            onAngleUnitClick = { },
-            onNotationClick = { },
-            onHistoryClick = { },
-            parsedExpression = { Text(mathExpressionAnnotatedString(activeCalculationData.parsed)) },
-            result = {
-                AutoSizeText(
-                    text = mathExpressionAnnotatedString(activeCalculationData.result),
-                    alignment = Alignment.CenterEnd,
-                    minTextSize = 14.sp,
-                    maxTextSize = 40.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(
-                    top = WindowInsets.safeContent.getTop(localDensity).toDp()
-                )
-                .padding(vertical = 6.dp),
-        )
-        AnimatedContent(
-            activeKeypadIndex,
-            transitionSpec = {
-                val forward = targetState > initialState
-                slideInHorizontally(
-                    initialOffsetX = { if (forward) it else -it },
-                    animationSpec = tween(150, easing = FastOutSlowInEasing)
-                ) togetherWith
-                slideOutHorizontally(
-                    targetOffsetX = { if (forward) -it else it },
-                    animationSpec = tween(150, easing = FastOutSlowInEasing)
+            .padding(horizontal = 8.dp),
+        display = {
+            CalculatorDisplay(
+                input = activeCalculationData.input,
+                onInputChange = onInputFieldValueChange,
+                angleUnit = "RAD",
+                notation = "ENG",
+                onMenuClick = onMenuClick,
+                history = calculationHistory,
+                enableImeInput = keypads[activeKeypadIndex].imeEnabled,
+                onAngleUnitClick = { },
+                onNotationClick = { },
+                onHistoryClick = { },
+                parsedExpression = { Text(mathExpressionAnnotatedString(activeCalculationData.parsed)) },
+                result = {
+                    AutoSizeText(
+                        text = mathExpressionAnnotatedString(activeCalculationData.result),
+                        alignment = Alignment.CenterEnd,
+                        minTextSize = 14.sp,
+                        maxTextSize = 40.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+                sheetState = sheetState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = WindowInsets.safeContent.getTop(localDensity).toDp()
+                    )
+                    .padding(vertical = 6.dp),
+            )
+        },
+        keypad = {
+            AnimatedContent(
+                activeKeypadIndex,
+                transitionSpec = {
+                    val forward = targetState > initialState
+                    slideInHorizontally(
+                        initialOffsetX = { if (forward) it else -it },
+                        animationSpec = tween(150, easing = FastOutSlowInEasing)
+                    ) togetherWith
+                    slideOutHorizontally(
+                        targetOffsetX = { if (forward) -it else it },
+                        animationSpec = tween(150, easing = FastOutSlowInEasing)
+                    )
+                }
+            ) {
+                Keypad(
+                    keypads[it],
+                    onAction = onAction,
+                    keyVibration = settings.keyVibration,
+                    modifier = Modifier
+                        .padding(
+                            bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
+                        )
                 )
             }
-        ) {
-            Keypad(
-                keypads[it],
-                onAction = onAction,
-                keyVibration = settings.keyVibration,
-                modifier = Modifier
-                    .padding(
-                        bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
-                    )
-            )
-        }
-    }
+        },
+    )
 }
 
 
