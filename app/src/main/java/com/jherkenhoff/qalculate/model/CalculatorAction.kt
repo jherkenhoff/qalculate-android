@@ -21,6 +21,8 @@ sealed interface CalculatorAction {
             val postCursorText: String = "",
             val selectionPolicy: SelectionPolicy = SelectionPolicy.REPLACE,
         ) : Input {
+            enum class SelectionPolicy { REPLACE, SURROUND, PARENTHESES }
+
             companion object {
                 /** A digit 0–9. */
                 fun number(text: String) =

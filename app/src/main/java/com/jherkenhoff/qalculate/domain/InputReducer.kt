@@ -6,7 +6,7 @@ import androidx.compose.ui.text.input.getSelectedText
 import androidx.compose.ui.text.input.getTextAfterSelection
 import androidx.compose.ui.text.input.getTextBeforeSelection
 import com.jherkenhoff.qalculate.model.CalculatorAction
-import com.jherkenhoff.qalculate.model.SelectionPolicy
+import com.jherkenhoff.qalculate.model.CalculatorAction.Input.InsertText.SelectionPolicy
 import kotlin.math.absoluteValue
 
 /**

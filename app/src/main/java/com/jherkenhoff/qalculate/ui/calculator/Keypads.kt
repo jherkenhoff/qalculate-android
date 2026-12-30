@@ -159,7 +159,7 @@ private val casioFunctionRows = listOf(
             color = KeySpec.KeyColor.SECONDARY
         ),
         KeySpec(
-            CalculatorAction.Input.InsertText.plain("1/x"),
+            CalculatorAction.Input.SurroundExpression("(1/", ")"),
             KeySpec.Label.Text("1/x"),
             secondaryAction = CalculatorAction.Input.InsertText.function("abs"),
             secondaryLabel = KeySpec.Label.Text("|x|"),
@@ -280,7 +280,7 @@ private fun casioNumpadRows(settings: Settings) = listOf(
         KeySpec(
             CalculatorAction.Input.InsertText.operator(settings.getDivisionSignString()),
             KeySpec.Label.Text(settings.getDivisionSignString()),
-            secondaryAction = CalculatorAction.Input.InsertText.plain("1/"),
+            secondaryAction = CalculatorAction.Input.SurroundExpression("1/(", ")"),
             secondaryLabel = KeySpec.Label.Text("□⁻¹"),
             color = KeySpec.KeyColor.PRIMARY
         ),
@@ -311,7 +311,7 @@ private fun casioNumpadRows(settings: Settings) = listOf(
         KeySpec(
             CalculatorAction.Input.InsertText.operator("−"),
             KeySpec.Label.Text("−"),
-            secondaryAction = CalculatorAction.Input.InsertText.plain("-"),
+            secondaryAction = CalculatorAction.Input.SurroundExpression("-(", ")"),
             secondaryLabel = KeySpec.Label.Text("-□"),
             color = KeySpec.KeyColor.PRIMARY
         ),

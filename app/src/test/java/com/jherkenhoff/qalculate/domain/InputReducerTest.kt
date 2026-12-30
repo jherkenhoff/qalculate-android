@@ -2,7 +2,7 @@ package com.jherkenhoff.qalculate.domain
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import com.jherkenhoff.qalculate.model.SelectionPolicy
+import com.jherkenhoff.qalculate.model.CalculatorAction.Input.InsertText.SelectionPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
