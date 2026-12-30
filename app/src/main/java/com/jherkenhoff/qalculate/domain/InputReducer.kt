@@ -24,6 +24,8 @@ object InputReducer {
                 insert(input, action.preCursorText, action.postCursorText, action.selectionPolicy)
             is CalculatorAction.Input.DeleteChars -> delete(input, action.nChars)
             is CalculatorAction.Input.MoveCursor -> moveCursor(input, action.nChars)
+            is CalculatorAction.Input.SurroundExpression ->
+                surround(input, action.prefix, action.suffix, action.toggle)
             is CalculatorAction.Input.ClearAll -> TextFieldValue()
         }
     }
@@ -93,6 +95,26 @@ object InputReducer {
             text = "$before$after",
             selection = TextRange(before.length)
         )
+    }
+
+    /**
+     * Surrounds the whole input with [prefix] and [suffix], or removes the
+     * surrounding again when [toggle] is set and the input already starts with
+     * [prefix] and ends with [suffix]. The whole resulting text is selected.
+     */
+    fun surround(input: TextFieldValue, prefix: String, suffix: String, toggle: Boolean): TextFieldValue {
+        val text = input.text
+        val isWrapped = toggle &&
+            text.startsWith(prefix) &&
+            text.endsWith(suffix) &&
+            text.length >= prefix.length + suffix.length
+        val newText = if (isWrapped) {
+            text.removePrefix(prefix).removeSuffix(suffix)
+        } else {
+            "$prefix$text$suffix"
+        }
+
+        return TextFieldValue(text = newText, selection = TextRange(0, newText.length))
     }
 
     /**

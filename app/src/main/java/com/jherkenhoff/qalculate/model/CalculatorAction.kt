@@ -51,6 +51,19 @@ sealed interface CalculatorAction {
         data class DeleteChars(val nChars: Int) : Input
         data object ClearAll : Input
         data class MoveCursor(val nChars: Int) : Input
+
+        /**
+         * Surrounds the whole input with [prefix] and [suffix].
+         *
+         * If [toggle] is set and the input already starts with [prefix] and ends
+         * with [suffix], the surrounding is removed instead, which makes the
+         * action act as a toggle. The whole resulting text is selected.
+         */
+        data class SurroundExpression(
+            val prefix: String,
+            val suffix: String,
+            val toggle: Boolean = true,
+        ) : Input
     }
 
     data object SubmitCalculation : CalculatorAction

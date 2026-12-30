@@ -197,6 +197,63 @@ class InputReducerTest {
         assertEquals(tv("x()", 1), InputReducer.replaceRange(input, TextRange(0, 3), "x", "()"))
     }
 
+    // surround
+
+    @Test
+    fun `surround should wrap the whole expression in prefix and suffix`() {
+        val input = tv("1+2+3", 3)
+
+        // Selection is ignored; the whole text is wrapped and selected.
+        assertEquals(tv("-(1+2+3)", 0, 8), InputReducer.surround(input, "-(", ")", true))
+    }
+
+    @Test
+    fun `surround with toggle should remove the surrounding when present`() {
+        val input = tv("-(1+2+3)", 8)
+
+        assertEquals(tv("1+2+3", 0, 5), InputReducer.surround(input, "-(", ")", true))
+    }
+
+    @Test
+    fun `surround should toggle back and forth`() {
+        var input = tv("1+2+3")
+
+        input = InputReducer.surround(input, "-(", ")", true)
+        assertEquals("-(1+2+3)", input.text)
+
+        input = InputReducer.surround(input, "-(", ")", true)
+        assertEquals("1+2+3", input.text)
+    }
+
+    @Test
+    fun `surround with toggle disabled should wrap even when already wrapped`() {
+        val input = tv("-(1+2)")
+
+        assertEquals(tv("-(-(1+2))", 0, 9), InputReducer.surround(input, "-(", ")", false))
+    }
+
+    @Test
+    fun `surround should not unwrap when the text only matches one side`() {
+        val input = tv("-(1+2")
+
+        assertEquals(tv("-(-(1+2)", 0, 8), InputReducer.surround(input, "-(", ")", true))
+    }
+
+    @Test
+    fun `surround should not unwrap overlapping prefix and suffix`() {
+        // text is shorter than prefix + suffix, so it cannot be a wrapping
+        val input = tv("-")
+
+        assertEquals(tv("-(-)", 0, 4), InputReducer.surround(input, "-(", ")", true))
+    }
+
+    @Test
+    fun `surround should wrap an empty input`() {
+        val input = tv("")
+
+        assertEquals(tv("-()", 0, 3), InputReducer.surround(input, "-(", ")", true))
+    }
+
     // collapseSelectionToStart
 
     @Test
