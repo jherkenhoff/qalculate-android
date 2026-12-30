@@ -75,14 +75,14 @@ fun CalculatorLayout(
         }
 
         // Zero height while collapsed, so the keypad stays fully interactive
-        val scrimHeight = if (sheetState.fraction > 0f) height - displayHeight else 0
+        val scrimHeight = if (sheetState.fraction > 0f) height else 0
         val scrimPlaceables = scrimMeasurables.map {
             it.measure(Constraints.fixed(width, scrimHeight))
         }
 
         layout(width, height) {
             keypadPlaceables.forEach { it.placeRelative(0, height - it.height) }
-            scrimPlaceables.forEach { it.placeRelative(0, displayHeight) }
+            scrimPlaceables.forEach { it.placeRelative(0, 0) }
             displayPlaceables.forEach { it.placeRelative(0, 0) }
         }
     }

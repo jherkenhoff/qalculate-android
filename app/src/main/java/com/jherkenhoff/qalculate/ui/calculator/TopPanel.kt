@@ -2,6 +2,7 @@ package com.jherkenhoff.qalculate.ui.calculator
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -192,7 +193,7 @@ fun TopPanel(
                 reverseLayout = true,
                 // Disabled while the list fits, so a drag on it moves the sheet instead
                 userScrollEnabled = historyOverflowing,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.Bottom,
             ) {
                 items(history.asReversed(), key = { it.id }) { item ->
                     AdaptiveLeadTrailRow(
@@ -220,8 +221,7 @@ fun TopPanel(
                     )
                 }
             }
-            // Empty state, only visible while the sheet is open
-            if (expanded && history.isEmpty()) {
+            this@Column.AnimatedVisibility(expanded && history.isEmpty()) {
                 Text(
                     text = stringResource(R.string.history_empty),
                     color = c.onDisplayMuted,
@@ -232,7 +232,7 @@ fun TopPanel(
 
         // Input, parsed expression
         Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             @OptIn(ExperimentalComposeUiApi::class)
@@ -366,15 +366,15 @@ private fun DisplayPreviewContent() {
                 CalculationHistoryItem(1, "sin(pi/4)", "", "= 0.707107", LocalDateTime.now(), LocalDateTime.now()),
                 CalculationHistoryItem(2, "2^10", "", "= 1024", LocalDateTime.now(), LocalDateTime.now()),
             ),
-            modifier = Modifier.fillMaxWidth().height(250.dp),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
 
-@Preview(name = "Display – dark", widthDp = 390, heightDp = 280)
+@Preview(name = "Display – dark", widthDp = 390, heightDp = 500)
 @Composable
 private fun DisplayDarkPreview() = QalculateTheme(darkTheme = true) { DisplayPreviewContent() }
 
-@Preview(name = "Display – light", widthDp = 390, heightDp = 280)
+@Preview(name = "Display – light", widthDp = 390, heightDp = 500)
 @Composable
 private fun DisplayLightPreview() = QalculateTheme(darkTheme = false) { DisplayPreviewContent() }

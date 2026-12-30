@@ -126,8 +126,7 @@ fun CalculatorScreenContent(
         bottomInsetPx = WindowInsets.safeContent.getBottom(localDensity),
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 8.dp),
+            .background(MaterialTheme.colorScheme.background),
         display = {
             TopPanel(
                 input = activeCalculationData.input,
@@ -161,7 +160,7 @@ fun CalculatorScreenContent(
                     .padding(
                         top = WindowInsets.safeContent.getTop(localDensity).toDp()
                     )
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 6.dp, horizontal = 8.dp),
             )
         },
         keypad = {
@@ -184,6 +183,7 @@ fun CalculatorScreenContent(
                     onAction = onAction,
                     keyVibration = settings.keyVibration,
                     modifier = Modifier
+                        .padding(horizontal = 8.dp)
                         .padding(
                             bottom = WindowInsets.safeContent.getBottom(localDensity).toDp()
                         )
