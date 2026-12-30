@@ -8,7 +8,9 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
+import com.jherkenhoff.qalculate.ui.common.AdaptiveLeadTrailRow
 import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
@@ -106,16 +107,20 @@ fun CalculatorDisplay(
 ) {
     val c = CalculatorTheme.colors
     val scope = rememberCoroutineScope()
-    val historyScrollState = rememberScrollState()
+    val historyScrollState = rememberLazyListState()
     val expanded by remember(sheetState) { derivedStateOf { sheetState.fraction > 0f } }
+    // Whether the history list overflows and needs scrolling
+    val historyOverflowing by remember(historyScrollState) {
+        derivedStateOf { historyScrollState.layoutInfo.totalItemsCount != historyScrollState.layoutInfo.visibleItemsInfo.size }
+    }
 
     SideEffect { sheetState.enabled = history.isNotEmpty() }
     LaunchedEffect(history.isEmpty()) { if (history.isEmpty()) sheetState.collapse() }
     // Jump back to the newest entry when one is added
-    LaunchedEffect(history.lastOrNull()?.id) { historyScrollState.scrollTo(0) }
+    LaunchedEffect(history.lastOrNull()?.id) { if (history.isNotEmpty()) historyScrollState.requestScrollToItem(0) }
     // Scroll to the newest entry when the sheet is dragged back to its default size
     DisposableEffect(sheetState) {
-        sheetState.onSettled = { if (it <= 0f) scope.launch { historyScrollState.animateScrollTo(0) } }
+        sheetState.onSettled = { if (it <= 0f) scope.launch { if (historyScrollState.layoutInfo.totalItemsCount > 0) historyScrollState.animateScrollToItem(0) } }
         onDispose { sheetState.onSettled = null }
     }
     BackHandler(enabled = expanded) { scope.launch { sheetState.collapse() } }
@@ -154,31 +159,31 @@ fun CalculatorDisplay(
         }
 
         // Calculation history, newest at the bottom. Takes all height the input does not need.
-        Column(
+        LazyColumn(
+            state = historyScrollState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .nestedScroll(sheetState.nestedScrollConnection)
-                // Disabled while the list fits, so a drag on it moves the sheet instead
-                .verticalScroll(historyScrollState, reverseScrolling = true, enabled = historyScrollState.maxValue > 0),
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
+                .nestedScroll(sheetState.nestedScrollConnection),
+            reverseLayout = true,
+            // Disabled while the list fits, so a drag on it moves the sheet instead
+            userScrollEnabled = historyOverflowing,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            history.forEach { item ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+            items(history.asReversed(), key = { it.id }) { item ->
+                AdaptiveLeadTrailRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    leading = {
                         Text(
                             text = item.input,
-                            modifier = Modifier
-                                .weight(1f)
-                                .copyOnLongClick(item.input),
+                            modifier = Modifier.copyOnLongClick(item.input),
                             color = c.onDisplayMuted,
                             fontSize = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.width(12.dp))
+                    },
+                    trailing = {
                         Text(
                             text = mathExpressionAnnotatedString(item.result, color = false),
                             modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
@@ -187,7 +192,8 @@ fun CalculatorDisplay(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                    }
+                    },
+                )
             }
         }
 
