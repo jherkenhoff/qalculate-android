@@ -75,7 +75,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
+import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
+import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 import kotlinx.coroutines.awaitCancellation
@@ -168,7 +170,9 @@ fun CalculatorDisplay(
                     ) {
                         Text(
                             text = item.input,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .copyOnLongClick(item.input),
                             color = c.onDisplayMuted,
                             fontSize = 14.sp,
                             maxLines = 1,
@@ -177,6 +181,7 @@ fun CalculatorDisplay(
                         Spacer(Modifier.width(12.dp))
                         Text(
                             text = mathExpressionAnnotatedString(item.result, color = false),
+                            modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
                             color = c.onDisplayMuted,
                             fontSize = 14.sp,
                             maxLines = 1,

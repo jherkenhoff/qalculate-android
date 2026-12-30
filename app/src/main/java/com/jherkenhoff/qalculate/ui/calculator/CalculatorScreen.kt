@@ -41,7 +41,9 @@ import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.model.UndoState
+import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
 import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
+import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 import kotlinx.coroutines.launch
 
@@ -145,7 +147,9 @@ fun CalculatorScreenContent(
                         maxTextSize = 40.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .copyOnLongClick(mathExpressionPlainText(activeCalculationData.result)),
                     )
                 },
                 sheetState = sheetState,
