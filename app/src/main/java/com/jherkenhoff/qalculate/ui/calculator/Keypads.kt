@@ -279,6 +279,8 @@ private val casioNumpadRows = listOf(
         KeySpec(
             CalculatorAction.InsertText.InsertOperator("/"),
             KeySpec.Label.Text("/"),
+            secondaryAction = CalculatorAction.InsertText.PlainText("1/"),
+            secondaryLabel = KeySpec.Label.Text("□⁻¹"),
             color = KeySpec.KeyColor.PRIMARY
         ),
     ),
@@ -301,11 +303,15 @@ private val casioNumpadRows = listOf(
         KeySpec(
             CalculatorAction.InsertText.InsertOperator("+"),
             KeySpec.Label.Text("+"),
+            secondaryAction = CalculatorAction.InsertText.InsertOperator("±"),
+            secondaryLabel = KeySpec.Label.Text("±"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(
             CalculatorAction.InsertText.InsertOperator("−"),
             KeySpec.Label.Text("−"),
+            secondaryAction = CalculatorAction.InsertText.PlainText("-"),
+            secondaryLabel = KeySpec.Label.Text("-□"),
             color = KeySpec.KeyColor.PRIMARY
         ),
     ),
