@@ -259,10 +259,7 @@ private fun DragHandle(sheetState: TopSheetState, expanded: Boolean) {
                 orientation = Orientation.Vertical,
                 enabled = expanded,
                 onDragStopped = { velocity -> sheetState.settle(velocity) },
-            )
-            .clickable(enabled = expanded, onClickLabel = "Collapse history") {
-                scope.launch { sheetState.collapse() }
-            },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Box(

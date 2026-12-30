@@ -1,21 +1,29 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** How much of the keypad stays visible below the fully expanded display. */
 private val KeypadPeek: Dp = 72.dp
+
+/** How dark the scrim gets once the sheet is fully expanded. */
+private const val ScrimMaxAlpha = 0.6f
 
 /**
  * Display on top, keypad at the bottom. The display is a top sheet: it grows downwards
@@ -31,8 +39,22 @@ fun CalculatorLayout(
     keypad: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Placed after the keypad, so the display is drawn on top and gets touches first
-    Layout(contents = listOf(keypad, display), modifier = modifier) { (keypadMeasurables, displayMeasurables), constraints ->
+    val scope = rememberCoroutineScope()
+
+    // Backdrop behind the sheet: it covers everything the sheet does not, so the keys
+    // in the visible keypad strip stop working while the sheet is out. A tap collapses.
+    val scrim = @Composable {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = ScrimMaxAlpha * sheetState.fraction))
+                // detectTapGestures instead of clickable: no ripple on a full-screen scrim
+                .pointerInput(Unit) { detectTapGestures(onTap = { scope.launch { sheetState.collapse() } }) }
+        )
+    }
+
+    // Placed after the keypad and scrim, so the display is drawn on top and gets touches first
+    Layout(contents = listOf(keypad, scrim, display), modifier = modifier) { (keypadMeasurables, scrimMeasurables, displayMeasurables), constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
 
@@ -52,8 +74,15 @@ fun CalculatorLayout(
             it.measure(Constraints.fixed(width, displayHeight))
         }
 
+        // Zero height while collapsed, so the keypad stays fully interactive
+        val scrimHeight = if (sheetState.fraction > 0f) height - displayHeight else 0
+        val scrimPlaceables = scrimMeasurables.map {
+            it.measure(Constraints.fixed(width, scrimHeight))
+        }
+
         layout(width, height) {
             keypadPlaceables.forEach { it.placeRelative(0, height - it.height) }
+            scrimPlaceables.forEach { it.placeRelative(0, displayHeight) }
             displayPlaceables.forEach { it.placeRelative(0, 0) }
         }
     }
