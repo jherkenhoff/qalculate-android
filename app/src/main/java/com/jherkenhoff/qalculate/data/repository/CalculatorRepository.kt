@@ -16,12 +16,14 @@ import com.jherkenhoff.libqalculate.libqalculateConstants
 import com.jherkenhoff.qalculate.data.mapper.toModel
 import com.jherkenhoff.qalculate.model.AbstractMathFunction
 import com.jherkenhoff.qalculate.model.AbstractMathVariable
+import com.jherkenhoff.qalculate.model.ExpressionItem
 import com.jherkenhoff.qalculate.model.MathUnit
 import com.jherkenhoff.qalculate.model.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -44,6 +46,10 @@ class CalculatorRepository @Inject constructor(
 
     private var _functions = MutableStateFlow<List<AbstractMathFunction>>(emptyList())
     val functions: StateFlow<List<AbstractMathFunction>> = _functions.asStateFlow()
+
+    val expressionItems = combine(variables, units, functions) { variables, units, functions ->
+        (variables + units + functions).map { it as ExpressionItem }
+    }
 
     val ans = KnownVariable(calc.temporaryCategory(), "ans", "undefined")
 
