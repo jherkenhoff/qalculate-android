@@ -333,8 +333,8 @@ private fun casioNumpadRows(settings: Settings) = listOf(
         KeySpec(
             CalculatorAction.Input.InsertText.plain(settings.getDecimalSeparatorString()),
             KeySpec.Label.Text(settings.getDecimalSeparatorString()),
-            secondaryAction = CalculatorAction.Input.InsertText.plain("Ran#"),
-            secondaryLabel = KeySpec.Label.Text("Ran#"),
+            secondaryAction = CalculatorAction.Input.InsertText.plain(";"),
+            secondaryLabel = KeySpec.Label.Text(";"),
             color = KeySpec.KeyColor.PRIMARY
         ),
         KeySpec(

@@ -7,12 +7,18 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,7 +26,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -30,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.model.AutocompleteItem
@@ -60,6 +69,8 @@ fun CalculatorScreen(
         undoState = viewModel.undoState.collectAsStateWithLifecycle().value,
         onInputFieldValueChange = { viewModel.updateInput(it, true) },
         onDeleteCalculation = viewModel::deleteCalculation,
+        onRestoreCalculation = viewModel::restoreCalculation,
+        onUndo = viewModel::undo,
         onClearHistoryClick = viewModel::clearCalculationHistory,
         onMenuClick = openDrawer,
         onSettingsClick = openSettings,
@@ -82,6 +93,8 @@ fun CalculatorScreenContent(
     onAction: (CalculatorAction) -> Unit = { },
     onInputFieldValueChange: (TextFieldValue) -> Unit = { },
     onDeleteCalculation: (Long) -> Unit = { },
+    onRestoreCalculation: (CalculationHistoryItem) -> Unit = { },
+    onUndo: () -> Unit = { },
     onClearHistoryClick: () -> Unit = { },
     onAutocompleteClick: (AutocompleteItem) -> Unit = { },
     onMenuClick: () -> Unit = {  },
@@ -91,6 +104,7 @@ fun CalculatorScreenContent(
 ) {
     val scope = rememberCoroutineScope()
     val localDensity = LocalDensity.current
+    val snackbarHostState = remember { SnackbarHostState() }
     val keypads = remember(settings) { keypads(settings) }
     val sheetState = rememberTopPanelState()
 
@@ -107,7 +121,11 @@ fun CalculatorScreenContent(
         autocompleteDismissed = false
     }
     val internalAutocompleteResult = if (autocompleteDismissed) AutocompleteResult() else activeCalculationData.autocompleteResult
+    val historyEntryDeletedMessage = stringResource(R.string.history_entry_deleted)
+    val historyLoadedMessage = stringResource(R.string.history_loaded)
+    val undoLabel = stringResource(R.string.undo)
 
+    Box(modifier = Modifier.fillMaxSize()) {
     CalculatorLayout(
         sheetState = sheetState,
         bottomInsetPx = WindowInsets.safeContent.getBottom(localDensity),
@@ -127,6 +145,40 @@ fun CalculatorScreenContent(
                 onNumericalDisplayModeSelected = { mode -> onSettingsChanged(settings.copy(numericalDisplayMode = mode)) },
                 onHistoryClick = { scope.launch { sheetState.toggle() } },
                 onClearHistoryClick = onClearHistoryClick,
+                onHistoryItemClicked = { item ->
+                    val replacedDraft = activeCalculationData.input.text.isNotEmpty()
+                    // Load kicks off in its own coroutine, so the collapse runs concurrently
+                    onActiveCalculationChanged(item.id)
+                    scope.launch {
+                        sheetState.collapse()
+                        // Only offer undo when we actually replaced a non-empty draft. By the
+                        // time the collapse animation has finished, the load's undo snapshot
+                        // is guaranteed to be registered.
+                        if (replacedDraft) {
+                            val result = snackbarHostState.showSnackbar(
+                                message = historyLoadedMessage,
+                                actionLabel = undoLabel,
+                                duration = SnackbarDuration.Short,
+                            )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                onUndo()
+                            }
+                        }
+                    }
+                },
+                onHistoryItemDeleted = { item ->
+                    scope.launch {
+                        onDeleteCalculation(item.id)
+                        val result = snackbarHostState.showSnackbar(
+                            message = historyEntryDeletedMessage,
+                            actionLabel = undoLabel,
+                            duration = SnackbarDuration.Short,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            onRestoreCalculation(item)
+                        }
+                    }
+                },
                 parsedExpression = activeCalculationData.parsed,
                 resultExpression = activeCalculationData.result,
                 sheetState = sheetState,
@@ -175,6 +227,14 @@ fun CalculatorScreenContent(
             }
         },
     )
+
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.align(Alignment.BottomCenter),
+    ) { data ->
+        Snackbar(snackbarData = data)
+    }
+    }
 
     catalogCategory?.let {
         CatalogBottomSheet(

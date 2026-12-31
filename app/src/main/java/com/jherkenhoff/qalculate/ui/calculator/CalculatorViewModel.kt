@@ -137,19 +137,15 @@ class CalculatorViewModel @Inject constructor(
 
     /**
      * Loads a copy of a history item into the active calculation, ready to be edited.
-     * The history item itself is not modified.
+     * The history item itself is not modified. The input is selected, so typing replaces
+     * it. If the input field is not empty, the replacement is a normal undoable edit, so
+     * the previous draft can be recovered via undo.
      */
     fun loadCalculationFromHistory(id: Long) {
         viewModelScope.launch {
             calculationHistoryRepository.getItem(id)?.let { item ->
-                _activeCalculationInput.update {
-                    it.copy(
-                        input = TextFieldValue(item.input, TextRange(item.input.length)),
-                        doAutocomplete = true
-                    )
-                }
+                updateInput(TextFieldValue(item.input, TextRange(0, item.input.length)), doAutocomplete = true)
             }
-            undoManager.clear()
         }
     }
 
@@ -203,6 +199,13 @@ class CalculatorViewModel @Inject constructor(
             viewModelScope.launch {
                 calculationHistoryRepository.deleteItem(calculation)
             }
+        }
+    }
+
+    /** Re-inserts a previously deleted history item, for "undo". */
+    fun restoreCalculation(item: CalculationHistoryItem) {
+        viewModelScope.launch {
+            calculationHistoryRepository.addItem(item)
         }
     }
 

@@ -1,6 +1,7 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
-import android.widget.Space
+import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -9,14 +10,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,17 +25,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -46,7 +48,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -61,35 +62,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalCursorBlinkEnabled
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PlatformImeOptions
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,6 +146,8 @@ fun TopPanel(
     onNumericalDisplayModeSelected: (Settings.NumericalDisplayMode) -> Unit,
     onHistoryClick: () -> Unit,
     onClearHistoryClick: () -> Unit = {},
+    onHistoryItemClicked: (CalculationHistoryItem) -> Unit = {},
+    onHistoryItemDeleted: (CalculationHistoryItem) -> Unit = {},
     parsedExpression: String,
     resultExpression: String,
     sheetState: TopPanelState = rememberTopPanelState(),
@@ -221,6 +218,8 @@ fun TopPanel(
             historyScrollState = historyScrollState,
             historyOverflowing = historyOverflowing,
             sheetState = sheetState,
+            onHistoryItemClicked = onHistoryItemClicked,
+            onHistoryItemDeleted = onHistoryItemDeleted,
         )
 
         // Input, parsed expression
@@ -319,6 +318,8 @@ private fun HistoryList(
     historyScrollState: LazyListState,
     historyOverflowing: Boolean,
     sheetState: TopPanelState,
+    onHistoryItemClicked: (CalculationHistoryItem) -> Unit,
+    onHistoryItemDeleted: (CalculationHistoryItem) -> Unit,
 ) {
     val c = CalculatorTheme.colors
 
@@ -339,28 +340,11 @@ private fun HistoryList(
             verticalArrangement = Arrangement.Bottom,
         ) {
             items(history.asReversed(), key = { it.id }) { item ->
-                AdaptiveLeadTrailRow(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    leading = {
-                        Text(
-                            text = item.input,
-                            modifier = Modifier.copyOnLongClick(item.input),
-                            color = c.onDisplayMuted,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    trailing = {
-                        Text(
-                            text = mathExpressionAnnotatedString(item.result, color = false),
-                            modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
-                            color = c.onDisplayMuted,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+                HistoryItem(
+                    modifier = Modifier.fillMaxWidth(),
+                    item = item,
+                    onItemClicked = onHistoryItemClicked,
+                    onItemDeleted = onHistoryItemDeleted,
                 )
             }
             item {
@@ -387,6 +371,81 @@ private fun HistoryList(
                 )
         )
     }
+}
+
+@Composable
+private fun HistoryItem(
+    modifier: Modifier = Modifier,
+    item: CalculationHistoryItem,
+    onItemClicked: (CalculationHistoryItem) -> Unit,
+    onItemDeleted: (CalculationHistoryItem) -> Unit,
+) {
+    val c = CalculatorTheme.colors
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    var menuOpen by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        AdaptiveLeadTrailRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    onClick = { onItemClicked(item) },
+                    onLongClick = { menuOpen = true },
+                )
+                .padding(vertical = 4.dp),
+            leading = {
+                Text(
+                    text = item.input,
+                    color = c.onDisplayMuted,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            trailing = {
+                Text(
+                    text = mathExpressionAnnotatedString(item.result, color = false),
+                    color = c.onDisplayMuted,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+        )
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            if (item.input.isNotBlank()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.history_copy_input)) },
+                    onClick = {
+                        menuOpen = false
+                        copyToClipboard(clipboard, context, item.input)
+                    },
+                )
+            }
+            if (mathExpressionPlainText(item.result).isNotBlank()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.history_copy_result)) },
+                    onClick = {
+                        menuOpen = false
+                        copyToClipboard(clipboard, context, mathExpressionPlainText(item.result))
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_delete_entry)) },
+                onClick = {
+                    menuOpen = false
+                    onItemDeleted(item)
+                },
+            )
+        }
+    }
+}
+
+private fun copyToClipboard(clipboard: ClipboardManager, context: Context, text: String) {
+    clipboard.setText(AnnotatedString(text))
+    Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
 }
 
 @Composable
