@@ -3,10 +3,8 @@ package com.jherkenhoff.qalculate.domain
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.getTextBeforeSelection
-import com.jherkenhoff.qalculate.data.AutocompleteRepository
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.Trie
-import com.jherkenhoff.qalculate.model.Settings
 import javax.inject.Inject
 
 data class AutocompleteResult (

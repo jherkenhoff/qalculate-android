@@ -4,9 +4,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jherkenhoff.qalculate.data.AutocompleteRepository
-import com.jherkenhoff.qalculate.data.CalculatorRepository
-import com.jherkenhoff.qalculate.data.SettingsRepository
+import com.jherkenhoff.qalculate.data.repository.AutocompleteRepository
+import com.jherkenhoff.qalculate.data.repository.CalculatorRepository
+import com.jherkenhoff.qalculate.data.repository.SettingsRepository
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.data.repository.CalculationHistoryRepository
 import com.jherkenhoff.qalculate.domain.AutocompleteResult

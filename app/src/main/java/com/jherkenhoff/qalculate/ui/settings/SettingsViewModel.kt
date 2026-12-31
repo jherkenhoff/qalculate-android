@@ -2,7 +2,7 @@ package com.jherkenhoff.qalculate.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jherkenhoff.qalculate.data.SettingsRepository
+import com.jherkenhoff.qalculate.data.repository.SettingsRepository
 import com.jherkenhoff.qalculate.model.Settings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed

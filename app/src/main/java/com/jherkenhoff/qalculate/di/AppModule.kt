@@ -7,8 +7,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.jherkenhoff.libqalculate.Calculator
-import com.jherkenhoff.qalculate.data.CalculatorRepository
-import com.jherkenhoff.qalculate.data.SettingsRepository
+import com.jherkenhoff.qalculate.data.repository.CalculatorRepository
+import com.jherkenhoff.qalculate.data.repository.SettingsRepository
 import com.jherkenhoff.qalculate.data.database.QalculateDatabase
 import com.jherkenhoff.qalculate.data.database.dao.CalculationHistoryItemDao
 import com.jherkenhoff.qalculate.data.repository.CalculationHistoryRepository

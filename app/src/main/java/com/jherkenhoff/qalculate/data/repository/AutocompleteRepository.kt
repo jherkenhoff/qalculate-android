@@ -1,7 +1,5 @@
-package com.jherkenhoff.qalculate.data
+package com.jherkenhoff.qalculate.data.repository
 
-import androidx.lifecycle.viewModelScope
-import com.jherkenhoff.libqalculate.Calculator
 import com.jherkenhoff.libqalculate.MathFunction
 import com.jherkenhoff.libqalculate.Unit
 import com.jherkenhoff.libqalculate.Variable
@@ -9,12 +7,9 @@ import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.AutocompleteType
 import com.jherkenhoff.qalculate.model.MutableTrie
 import com.jherkenhoff.qalculate.model.Trie
-import com.jherkenhoff.qalculate.model.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton

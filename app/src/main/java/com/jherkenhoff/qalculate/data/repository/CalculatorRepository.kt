@@ -1,18 +1,17 @@
-package com.jherkenhoff.qalculate.data
+package com.jherkenhoff.qalculate.data.repository
 
-import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import com.jherkenhoff.libqalculate.AutomaticApproximation
 import com.jherkenhoff.libqalculate.AutomaticFractionFormat
 import com.jherkenhoff.libqalculate.Calculator
 import com.jherkenhoff.libqalculate.EvaluationOptions
 import com.jherkenhoff.libqalculate.KnownVariable
+import com.jherkenhoff.libqalculate.MathStructure
 import com.jherkenhoff.libqalculate.MathFunction
 import com.jherkenhoff.libqalculate.ParseOptions
 import com.jherkenhoff.libqalculate.PrintOptions
 import com.jherkenhoff.libqalculate.Unit
 import com.jherkenhoff.libqalculate.Variable
-import com.jherkenhoff.libqalculate.libqalculate
 import com.jherkenhoff.libqalculate.libqalculateConstants
 import com.jherkenhoff.qalculate.model.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -28,8 +27,8 @@ import java.net.URL
 import javax.inject.Inject
 
 class CalculatorRepository @Inject constructor(
-    private val settingsRepository: SettingsRepository,
-    private val appScope: CoroutineScope
+    settingsRepository: SettingsRepository,
+    appScope: CoroutineScope
 ) {
     private val calc = Calculator()
 
@@ -45,8 +44,9 @@ class CalculatorRepository @Inject constructor(
     val ans = KnownVariable(calc.temporaryCategory(), "ans", "undefined")
 
     init {
-        Log.i("MoinMoin", "Load global definitions")
+        Log.i("Qalculate", "Load global definitions")
         calc.loadGlobalDefinitions()
+        calc.loadLocalDefinitions()
 
         calc.addVariable(ans)
 
@@ -92,6 +92,22 @@ class CalculatorRepository @Inject constructor(
         _variables.value = calc.variables
         _units.value = calc.units
         _functions.value = calc.functions
+    }
+
+    fun findAllUnknowns(
+        input: String
+    ) : List<String> {
+        val unlocalizedInput = calc.unlocalizeExpression(input)
+
+        val ms = calc.parse(input)
+
+        val unknowns = MathStructure()
+
+        ms.findAllUnknowns(unknowns)
+
+        return (1..unknowns.countChildren()).map { i ->
+            unknowns.getChild(i).print()
+        }
     }
 
     fun setAnsExpression(expression: String) {

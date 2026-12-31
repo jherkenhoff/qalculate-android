@@ -1,4 +1,4 @@
-package com.jherkenhoff.qalculate.data
+package com.jherkenhoff.qalculate.data.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
