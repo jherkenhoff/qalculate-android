@@ -74,4 +74,7 @@ sealed interface CalculatorAction {
     data class DeleteCalculation(val id: Long) : CalculatorAction
     data class SwitchKeypad(val id: Int) : CalculatorAction
     data class OpenSelectionMenu(val type: SelectionMenuType) : CalculatorAction
+
+    /** Opens the catalog bottom sheet with the "All" filter. */
+    data object OpenCatalog : CalculatorAction
 }

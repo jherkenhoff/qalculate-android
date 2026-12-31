@@ -3,6 +3,7 @@ package com.jherkenhoff.qalculate.ui.calculator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
 import androidx.compose.material.icons.filled.PointOfSale
+import androidx.compose.material.icons.filled.Search
 import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.KeySpec
 import com.jherkenhoff.qalculate.model.KeypadSection
@@ -46,6 +47,11 @@ private val casioFunctionRows = listOf(
             secondaryAction = CalculatorAction.OpenSelectionMenu(SelectionMenuType.UNITS),
             secondaryLabel = KeySpec.Label.Text("UNIT"),
             color = KeySpec.KeyColor.SECONDARY
+        ),
+        KeySpec(
+            CalculatorAction.OpenCatalog,
+            KeySpec.Label.Icon(Icons.Filled.Search, "Open catalog"),
+            color = KeySpec.KeyColor.TERTIARY
         ),
     ),
     listOf(

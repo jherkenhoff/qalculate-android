@@ -156,8 +156,14 @@ fun CalculatorScreenContent(
                 Keypad(
                     keypads[it],
                     onAction = { action ->
-                        val category = (action as? CalculatorAction.OpenSelectionMenu)?.type?.catalogCategory()
-                        if (category != null) catalogCategory = category else onAction(action)
+                        when (action) {
+                            is CalculatorAction.OpenCatalog -> catalogCategory = CatalogCategory.ALL
+                            is CalculatorAction.OpenSelectionMenu -> {
+                                val category = action.type.catalogCategory()
+                                if (category != null) catalogCategory = category else onAction(action)
+                            }
+                            else -> onAction(action)
+                        }
                     },
                     keyVibration = settings.keyVibration,
                     modifier = Modifier

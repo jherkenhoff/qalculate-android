@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -68,7 +69,7 @@ import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 fun CatalogBottomSheet(
     items: List<CatalogItem>,
     onDismissRequest: () -> Unit,
-    initialCategory: CatalogCategory? = null,
+    initialCategory: CatalogCategory = CatalogCategory.ALL,
     onItemClick: (CatalogItem) -> Unit = {},
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -92,7 +93,7 @@ fun CatalogBottomSheet(
 private fun CatalogContent(
     items: List<CatalogItem>,
     modifier: Modifier = Modifier,
-    initialCategory: CatalogCategory? = null,
+    initialCategory: CatalogCategory = CatalogCategory.ALL,
     onItemClick: (CatalogItem) -> Unit = {},
     onSearchFocus: () -> Unit = {},
 ) {
@@ -103,7 +104,7 @@ private fun CatalogContent(
 
     val matches = remember(items, query, category) {
         items.filter { item ->
-            (category == null || item.category == category) &&
+            (category == CatalogCategory.ALL || item.category == category) &&
                 (item.title.contains(query, ignoreCase = true) ||
                     item.names.any { it.contains(query, ignoreCase = true) })
         }
@@ -183,18 +184,18 @@ private fun SearchField(
 }
 
 @Composable
-private fun CategoryChips(selected: CatalogCategory?, onCategoryChange: (CatalogCategory?) -> Unit) {
+private fun CategoryChips(selected: CatalogCategory, onCategoryChange: (CatalogCategory) -> Unit) {
     Row(
         modifier = Modifier
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        (listOf(null) + CatalogCategory.entries).forEach { category ->
+        CatalogCategory.entries.forEach { category ->
             FilterChip(
                 selected = category == selected,
                 onClick = { onCategoryChange(category) },
-                label = { Text(stringResource(category?.label ?: R.string.catalog_all)) },
+                label = { Text(stringResource(category.label)) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,

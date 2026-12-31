@@ -9,6 +9,7 @@ import com.jherkenhoff.qalculate.model.ExpressionItem
 import com.jherkenhoff.qalculate.model.MathUnit
 
 enum class CatalogCategory(@StringRes val label: Int) {
+    ALL(R.string.catalog_all),
     FUNCTION(R.string.navigation_functions),
     UNIT(R.string.navigation_units),
     CONSTANT(R.string.catalog_constants),
