@@ -34,6 +34,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -84,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
+import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.AdaptiveLeadTrailRow
 import com.jherkenhoff.qalculate.ui.common.ClearHistoryDialog
 import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
@@ -98,15 +101,45 @@ import kotlin.math.roundToInt
 
 private val DisplayShape = RoundedCornerShape(14.dp)
 
+/** Short label for the setting, as shown on the text button. */
+private val Settings.AngleUnit.label: String
+    get() = when (this) {
+        Settings.AngleUnit.DEGREES -> "DEG"
+        Settings.AngleUnit.RADIANS -> "RAD"
+        Settings.AngleUnit.GRADIANS -> "GRAD"
+    }
+
+private val Settings.NumericalDisplayMode.label: String
+    get() = when (this) {
+        Settings.NumericalDisplayMode.NORMAL -> "NORM"
+        Settings.NumericalDisplayMode.SCIENTIFIC -> "SCI"
+        Settings.NumericalDisplayMode.ENGINEERING -> "ENG"
+    }
+
+/** Full name for the setting, as shown in the dropdown menu. */
+private val Settings.AngleUnit.displayName: String
+    get() = when (this) {
+        Settings.AngleUnit.DEGREES -> "Degrees"
+        Settings.AngleUnit.RADIANS -> "Radians"
+        Settings.AngleUnit.GRADIANS -> "Gradians"
+    }
+
+private val Settings.NumericalDisplayMode.displayName: String
+    get() = when (this) {
+        Settings.NumericalDisplayMode.NORMAL -> "Normal"
+        Settings.NumericalDisplayMode.SCIENTIFIC -> "Scientific"
+        Settings.NumericalDisplayMode.ENGINEERING -> "Engineering"
+    }
+
 @Composable
 fun TopPanel(
     input: TextFieldValue,
     onInputChange: (TextFieldValue) -> Unit,
-    angleUnit: String,
-    notation: String,
+    angleUnit: Settings.AngleUnit,
+    notation: Settings.NumericalDisplayMode,
     onMenuClick: () -> Unit,
-    onAngleUnitClick: () -> Unit,
-    onNotationClick: () -> Unit,
+    onAngleUnitSelected: (Settings.AngleUnit) -> Unit,
+    onNumericalDisplayModeSelected: (Settings.NumericalDisplayMode) -> Unit,
     onHistoryClick: () -> Unit,
     onClearHistoryClick: () -> Unit = {},
     parsedExpression: String,
@@ -160,15 +193,13 @@ fun TopPanel(
             )
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        // Header: menu on the left, RAD / ENG as quiet text buttons on the right;
-        // while the history is open the RAD / ENG buttons are replaced by a clear button
         Header(
             angleUnit = angleUnit,
             notation = notation,
             expanded = expanded,
             onMenuClick = onMenuClick,
-            onAngleUnitClick = onAngleUnitClick,
-            onNotationClick = onNotationClick,
+            onAngleUnitSelected = onAngleUnitSelected,
+            onNumericalDisplayModeSelected = onNumericalDisplayModeSelected,
             onHistoryClick = onHistoryClick,
             onClearHistoryClick = { clearHistoryDialogOpen = true },
         )
@@ -222,12 +253,12 @@ fun TopPanel(
 
 @Composable
 private fun Header(
-    angleUnit: String,
-    notation: String,
+    angleUnit: Settings.AngleUnit,
+    notation: Settings.NumericalDisplayMode,
     expanded: Boolean,
     onMenuClick: () -> Unit,
-    onAngleUnitClick: () -> Unit,
-    onNotationClick: () -> Unit,
+    onAngleUnitSelected: (Settings.AngleUnit) -> Unit,
+    onNumericalDisplayModeSelected: (Settings.NumericalDisplayMode) -> Unit,
     onHistoryClick: () -> Unit,
     onClearHistoryClick: () -> Unit,
 ) {
@@ -250,8 +281,18 @@ private fun Header(
                 DisplayTextButton(stringResource(R.string.clear_history), onClearHistoryClick)
             } else {
                 Row() {
-                    DisplayTextButton(angleUnit, onAngleUnitClick)
-                    DisplayTextButton(notation, onNotationClick)
+                    SettingMenuButton(
+                        label = angleUnit.label,
+                        entries = Settings.AngleUnit.entries,
+                        entryName = { it.displayName },
+                        onEntrySelected = onAngleUnitSelected,
+                    )
+                    SettingMenuButton(
+                        label = notation.label,
+                        entries = Settings.NumericalDisplayMode.entries,
+                        entryName = { it.displayName },
+                        onEntrySelected = onNumericalDisplayModeSelected,
+                    )
                 }
             }
         }
@@ -415,6 +456,37 @@ private fun DisplayTextButton(text: String, onClick: () -> Unit) {
     }
 }
 
+/**
+ * A quiet text button showing the current value of a setting. Tapping it opens a
+ * dropdown menu with the values to choose from.
+ */
+@Composable
+private fun <T : Enum<T>> SettingMenuButton(
+    label: String,
+    entries: List<T>,
+    entryName: (T) -> String,
+    onEntrySelected: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    // The menu anchors to the layout node it is composed in, so it must live in the
+    // same Box as the button to open directly below it.
+    Box {
+        DisplayTextButton(label) { expanded = true }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            entries.forEach { entry ->
+                DropdownMenuItem(
+                    text = { Text(entryName(entry)) },
+                    onClick = {
+                        expanded = false
+                        onEntrySelected(entry)
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DisplayPreviewContent() {
     var input by remember { mutableStateOf(TextFieldValue("pi/2*sqrt((2/3)^2-2*sqrt(cos(2*pi)))")) }
@@ -422,11 +494,11 @@ private fun DisplayPreviewContent() {
         TopPanel(
             input = input,
             onInputChange = { input = it },
-            angleUnit = "RAD",
-            notation = "ENG",
+            angleUnit = Settings.AngleUnit.RADIANS,
+            notation = Settings.NumericalDisplayMode.ENGINEERING,
             onMenuClick = {},
-            onAngleUnitClick = {},
-            onNotationClick = {},
+            onAngleUnitSelected = {},
+            onNumericalDisplayModeSelected = {},
             onHistoryClick = {},
             parsedExpression = "π/2 × √((2/3)² − 2√cos(2π))",
             resultExpression = "= iπ√14 / 6",

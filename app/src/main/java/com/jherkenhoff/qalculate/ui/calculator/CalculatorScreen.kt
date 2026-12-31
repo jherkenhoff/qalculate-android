@@ -112,17 +112,17 @@ fun CalculatorScreenContent(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        display = {
+        topPanel = {
             TopPanel(
                 input = activeCalculationData.input,
                 onInputChange = onInputFieldValueChange,
-                angleUnit = "RAD",
-                notation = "ENG",
+                angleUnit = settings.angleUnit,
+                notation = settings.numericalDisplayMode,
                 onMenuClick = onMenuClick,
                 history = calculationHistory,
                 enableImeInput = keypads[activeKeypadIndex].imeEnabled,
-                onAngleUnitClick = { },
-                onNotationClick = { },
+                onAngleUnitSelected = { unit -> onSettingsChanged(settings.copy(angleUnit = unit)) },
+                onNumericalDisplayModeSelected = { mode -> onSettingsChanged(settings.copy(numericalDisplayMode = mode)) },
                 onHistoryClick = { scope.launch { sheetState.toggle() } },
                 onClearHistoryClick = onClearHistoryClick,
                 parsedExpression = activeCalculationData.parsed,

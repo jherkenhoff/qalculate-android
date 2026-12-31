@@ -35,7 +35,7 @@ private const val ScrimMaxAlpha = 0.6f
 fun CalculatorLayout(
     sheetState: TopPanelState,
     bottomInsetPx: Int,
-    display: @Composable () -> Unit,
+    topPanel: @Composable () -> Unit,
     keypad: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,7 +54,7 @@ fun CalculatorLayout(
     }
 
     // Placed after the keypad and scrim, so the display is drawn on top and gets touches first
-    Layout(contents = listOf(keypad, scrim, display), modifier = modifier) { (keypadMeasurables, scrimMeasurables, displayMeasurables), constraints ->
+    Layout(contents = listOf(keypad, scrim, topPanel), modifier = modifier) { (keypadMeasurables, scrimMeasurables, displayMeasurables), constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
 
@@ -94,7 +94,7 @@ private fun CalculatorLayoutPreview() {
     CalculatorLayout(
         sheetState = rememberTopPanelState(),
         bottomInsetPx = 0,
-        display = { Box(Modifier.background(Color.Green)) },
+        topPanel = { Box(Modifier.background(Color.Green)) },
         keypad = { Box(Modifier.fillMaxWidth().height(400.dp).background(Color.Red)) },
     )
 }
