@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
@@ -108,8 +109,8 @@ fun TopPanel(
     onNotationClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onClearHistoryClick: () -> Unit = {},
-    parsedExpression: @Composable () -> Unit,
-    result: @Composable () -> Unit,
+    parsedExpression: String,
+    resultExpression: String,
     sheetState: TopPanelState = rememberTopPanelState(),
     enableImeInput: Boolean = true,
     history: List<CalculationHistoryItem> = emptyList(),
@@ -161,126 +162,51 @@ fun TopPanel(
     ) {
         // Header: menu on the left, RAD / ENG as quiet text buttons on the right;
         // while the history is open the RAD / ENG buttons are replaced by a clear button
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onMenuClick, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(Icons.Default.Menu, contentDescription = "Menu", tint = c.onDisplay)
-            }
-            Box(Modifier.weight(1f))
-            AnimatedContent(
-                targetState = expanded,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "headerButtons",
-            ) { clearHistoryVisible ->
-                if (clearHistoryVisible) {
-                    DisplayTextButton(stringResource(R.string.clear_history)) { clearHistoryDialogOpen = true }
-                } else {
-                    Row() {
-                        DisplayTextButton(angleUnit, onAngleUnitClick)
-                        DisplayTextButton(notation, onNotationClick)
-                    }
-                }
-            }
-            IconButton(onClick = onHistoryClick) {
-                Icon(Icons.Filled.History, contentDescription = "History", tint = c.onDisplayMuted)
-            }
-        }
+        Header(
+            angleUnit = angleUnit,
+            notation = notation,
+            expanded = expanded,
+            onMenuClick = onMenuClick,
+            onAngleUnitClick = onAngleUnitClick,
+            onNotationClick = onNotationClick,
+            onHistoryClick = onHistoryClick,
+            onClearHistoryClick = { clearHistoryDialogOpen = true },
+        )
 
         // Calculation history, newest at the bottom. Takes all height the input does not need.
-        Box(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentAlignment = Alignment.Center,
-        ) {
-            LazyColumn(
-                state = historyScrollState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(sheetState.nestedScrollConnection),
-                reverseLayout = true,
-                // Disabled while the list fits, so a drag on it moves the sheet instead
-                userScrollEnabled = historyOverflowing,
-                verticalArrangement = Arrangement.Bottom,
-            ) {
-                items(history.asReversed(), key = { it.id }) { item ->
-                    AdaptiveLeadTrailRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        leading = {
-                            Text(
-                                text = item.input,
-                                modifier = Modifier.copyOnLongClick(item.input),
-                                color = c.onDisplayMuted,
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        trailing = {
-                            Text(
-                                text = mathExpressionAnnotatedString(item.result, color = false),
-                                modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
-                                color = c.onDisplayMuted,
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                    )
-                }
-            }
-            this@Column.AnimatedVisibility(expanded && history.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.history_empty),
-                    color = c.onDisplayMuted,
-                    fontSize = 14.sp,
-                )
-            }
-        }
+        HistoryList(
+            modifier = Modifier.weight(1f),
+            history = history,
+            expanded = expanded,
+            historyScrollState = historyScrollState,
+            historyOverflowing = historyOverflowing,
+            sheetState = sheetState,
+        )
 
         // Input, parsed expression
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            @OptIn(ExperimentalComposeUiApi::class)
-            InterceptPlatformTextInput(
-                interceptor = { request, nextHandler ->
-                    if (enableImeInput) {
-                        nextHandler.startInputMethod(request)
-                    } else {
-                        awaitCancellation()
-                    }
-                }
-            ) {
-                BasicTextField(
-                    value = input,
-                    onValueChange = onInputChange,
-                    textStyle = TextStyle(
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp,
-                        lineHeight = 26.sp,
-                        color = c.onDisplay,
-                    ),
-                    cursorBrush = SolidColor(c.displayResult),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(c.displayDivider))
-            Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                CompositionLocalProvider(
-                    LocalContentColor provides c.onDisplayMuted,
-                    LocalTextStyle provides TextStyle(fontSize = 16.sp),
-                ) { parsedExpression() }
-            }
-        }
+        InputSection(
+            input = input,
+            onInputChange = onInputChange,
+            enableImeInput = enableImeInput,
+            parsedExpression = parsedExpression,
+        )
 
         // Result
         Box(
             modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
             contentAlignment = Alignment.CenterEnd,
         ) {
-            result()
+            AutoSizeText(
+                text = mathExpressionAnnotatedString(resultExpression),
+                alignment = Alignment.CenterEnd,
+                minTextSize = 14.sp,
+                maxTextSize = 40.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .copyOnLongClick(mathExpressionPlainText(resultExpression)),
+            )
         }
 
         DragHandle(sheetState, expanded)
@@ -291,6 +217,155 @@ fun TopPanel(
             onClearHistoryClick = onClearHistoryClick,
             onDismissRequest = { clearHistoryDialogOpen = false },
         )
+    }
+}
+
+@Composable
+private fun Header(
+    angleUnit: String,
+    notation: String,
+    expanded: Boolean,
+    onMenuClick: () -> Unit,
+    onAngleUnitClick: () -> Unit,
+    onNotationClick: () -> Unit,
+    onHistoryClick: () -> Unit,
+    onClearHistoryClick: () -> Unit,
+) {
+    val c = CalculatorTheme.colors
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onMenuClick, modifier = Modifier.offset(x = (-12).dp)) {
+            Icon(Icons.Default.Menu, contentDescription = "Menu", tint = c.onDisplay)
+        }
+        Box(Modifier.weight(1f))
+        AnimatedContent(
+            targetState = expanded,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "headerButtons",
+        ) { clearHistoryVisible ->
+            if (clearHistoryVisible) {
+                DisplayTextButton(stringResource(R.string.clear_history), onClearHistoryClick)
+            } else {
+                Row() {
+                    DisplayTextButton(angleUnit, onAngleUnitClick)
+                    DisplayTextButton(notation, onNotationClick)
+                }
+            }
+        }
+        IconButton(onClick = onHistoryClick) {
+            Icon(Icons.Filled.History, contentDescription = "History", tint = c.onDisplayMuted)
+        }
+    }
+}
+
+@Composable
+private fun HistoryList(
+    modifier: Modifier = Modifier,
+
+    history: List<CalculationHistoryItem>,
+    expanded: Boolean,
+    historyScrollState: LazyListState,
+    historyOverflowing: Boolean,
+    sheetState: TopPanelState,
+) {
+    val c = CalculatorTheme.colors
+
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LazyColumn(
+            state = historyScrollState,
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(sheetState.nestedScrollConnection),
+            reverseLayout = true,
+            // Disabled while the list fits, so a drag on it moves the sheet instead
+            userScrollEnabled = historyOverflowing,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            items(history.asReversed(), key = { it.id }) { item ->
+                AdaptiveLeadTrailRow(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    leading = {
+                        Text(
+                            text = item.input,
+                            modifier = Modifier.copyOnLongClick(item.input),
+                            color = c.onDisplayMuted,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    trailing = {
+                        Text(
+                            text = mathExpressionAnnotatedString(item.result, color = false),
+                            modifier = Modifier.copyOnLongClick(mathExpressionPlainText(item.result)),
+                            color = c.onDisplayMuted,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
+        }
+        AnimatedVisibility(expanded && history.isEmpty()) {
+            Text(
+                text = stringResource(R.string.history_empty),
+                color = c.onDisplayMuted,
+                fontSize = 14.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun InputSection(
+    input: TextFieldValue,
+    onInputChange: (TextFieldValue) -> Unit,
+    enableImeInput: Boolean,
+    parsedExpression: String,
+) {
+    val c = CalculatorTheme.colors
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        @OptIn(ExperimentalComposeUiApi::class)
+        InterceptPlatformTextInput(
+            interceptor = { request, nextHandler ->
+                if (enableImeInput) {
+                    nextHandler.startInputMethod(request)
+                } else {
+                    awaitCancellation()
+                }
+            }
+        ) {
+            BasicTextField(
+                value = input,
+                onValueChange = onInputChange,
+                textStyle = TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 18.sp,
+                    lineHeight = 26.sp,
+                    color = c.onDisplay,
+                ),
+                cursorBrush = SolidColor(c.displayResult),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.displayDivider))
+        Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            CompositionLocalProvider(
+                LocalContentColor provides c.onDisplayMuted,
+                LocalTextStyle provides TextStyle(fontSize = 16.sp),
+            ) { Text(mathExpressionAnnotatedString(parsedExpression)) }
+        }
     }
 }
 
@@ -353,8 +428,8 @@ private fun DisplayPreviewContent() {
             onAngleUnitClick = {},
             onNotationClick = {},
             onHistoryClick = {},
-            parsedExpression = { Text("π/2 × √((2/3)² − 2√cos(2π))") },
-            result = { Text("= iπ√14 / 6") },
+            parsedExpression = "π/2 × √((2/3)² − 2√cos(2π))",
+            resultExpression = "= iπ√14 / 6",
             history = listOf(
                 CalculationHistoryItem(id = 0, "sqrt(2)+1", "", "2.41421", LocalDateTime.now(), LocalDateTime.now()),
                 CalculationHistoryItem(1, "sin(pi/4)", "", "= 0.707107", LocalDateTime.now(), LocalDateTime.now()),

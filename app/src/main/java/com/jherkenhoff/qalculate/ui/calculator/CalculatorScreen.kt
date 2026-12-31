@@ -9,12 +9,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,18 +20,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
@@ -43,9 +37,6 @@ import com.jherkenhoff.qalculate.model.CalculatorAction
 import com.jherkenhoff.qalculate.model.SelectionMenuType
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.model.UndoState
-import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
-import com.jherkenhoff.qalculate.ui.common.mathExpressionAnnotatedString
-import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 import kotlinx.coroutines.launch
 
@@ -134,20 +125,8 @@ fun CalculatorScreenContent(
                 onNotationClick = { },
                 onHistoryClick = { scope.launch { sheetState.toggle() } },
                 onClearHistoryClick = onClearHistoryClick,
-                parsedExpression = { Text(mathExpressionAnnotatedString(activeCalculationData.parsed)) },
-                result = {
-                    AutoSizeText(
-                        text = mathExpressionAnnotatedString(activeCalculationData.result),
-                        alignment = Alignment.CenterEnd,
-                        minTextSize = 14.sp,
-                        maxTextSize = 40.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .copyOnLongClick(mathExpressionPlainText(activeCalculationData.result)),
-                    )
-                },
+                parsedExpression = activeCalculationData.parsed,
+                resultExpression = activeCalculationData.result,
                 sheetState = sheetState,
                 modifier = Modifier
                     .fillMaxSize()
