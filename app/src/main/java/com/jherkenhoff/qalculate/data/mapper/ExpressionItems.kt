@@ -6,10 +6,12 @@ import com.jherkenhoff.libqalculate.ExpressionItem
 import com.jherkenhoff.libqalculate.ExpressionName
 import com.jherkenhoff.libqalculate.Unit
 import com.jherkenhoff.libqalculate.UnitSubtype
+import com.jherkenhoff.qalculate.model.AbstractMathFunction
 import com.jherkenhoff.qalculate.model.AliasUnit
 import com.jherkenhoff.qalculate.model.Assumptions
 import com.jherkenhoff.qalculate.model.BaseUnit
 import com.jherkenhoff.qalculate.model.CompositeUnit
+import com.jherkenhoff.qalculate.model.DataSet
 import com.jherkenhoff.qalculate.model.ExpressionItemName
 import com.jherkenhoff.qalculate.model.KnownVariable
 import com.jherkenhoff.qalculate.model.MathFunction
@@ -109,7 +111,18 @@ fun com.jherkenhoff.libqalculate.Unit.toModel(): MathUnit {
     }
 }
 
-fun com.jherkenhoff.libqalculate.MathFunction.toModel(): MathFunction {
+fun com.jherkenhoff.libqalculate.MathFunction.toModel(): AbstractMathFunction {
+    if (this is com.jherkenhoff.libqalculate.DataSet) {
+        return DataSet(
+            title = title(),
+            names = names(),
+            description = description(),
+            category = category(),
+            example = example(),
+            copyright = copyright(),
+        )
+    }
+
     return MathFunction(
         title = title(),
         names = names(),

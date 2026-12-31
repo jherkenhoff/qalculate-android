@@ -56,6 +56,7 @@ fun CalculatorScreen(
         settings = viewModel.settings.collectAsStateWithLifecycle().value,
         onSettingsChanged = viewModel::updateSettings,
         onAction = viewModel::handleAction,
+        catalogItems = viewModel.catalogItems.collectAsStateWithLifecycle().value,
         undoState = viewModel.undoState.collectAsStateWithLifecycle().value,
         onInputFieldValueChange = { viewModel.updateInput(it, true) },
         onDeleteCalculation = viewModel::deleteCalculation,
@@ -77,6 +78,7 @@ fun CalculatorScreenContent(
     onSettingsChanged : (Settings) -> Unit,
     calculationHistory: List<CalculationHistoryItem>,
     undoState: UndoState<TextFieldValue>,
+    catalogItems: List<CatalogItem> = emptyList(),
     onAction: (CalculatorAction) -> Unit = { },
     onInputFieldValueChange: (TextFieldValue) -> Unit = { },
     onDeleteCalculation: (Long) -> Unit = { },
@@ -170,6 +172,7 @@ fun CalculatorScreenContent(
 
     catalogCategory?.let {
         CatalogBottomSheet(
+            items = catalogItems,
             initialCategory = it,
             onDismissRequest = { catalogCategory = null },
             onItemClick = { item ->

@@ -20,10 +20,12 @@ import com.jherkenhoff.qalculate.model.UndoManager
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.ui.common.mathExpressionPlainText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -98,6 +100,20 @@ class CalculatorViewModel @Inject constructor(
                 autocompleteResult = AutocompleteResult()
             )
     )
+
+    val catalogItems = calculatorRepository.expressionItems
+        .map { items ->
+            items.map { it.toCatalogItem() }
+                // The list in the catalog needs unique keys
+                .distinctBy { it.category to it.name }
+                .sortedBy { it.title.lowercase() }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     val activeKeypadIndex = settings.map{
         it.activeKeypadIndex

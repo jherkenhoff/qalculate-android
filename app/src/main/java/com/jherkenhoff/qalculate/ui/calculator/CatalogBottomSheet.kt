@@ -56,21 +56,25 @@ import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 /**
  * Searchable catalog of everything the calculator knows: functions, units, constants etc.
  *
- * Mockup: shows [SampleCatalogItems], and favorites are forgotten when the sheet closes.
+ * Favorites are not persisted yet, they are forgotten when the sheet closes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogBottomSheet(
+    items: List<CatalogItem>,
     onDismissRequest: () -> Unit,
     initialCategory: CatalogCategory? = null,
     onItemClick: (CatalogItem) -> Unit = {},
 ) {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+        sheetState = state,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         CatalogContent(
+            items = items,
             initialCategory = initialCategory,
             onItemClick = onItemClick,
             // Fixed height, so the sheet does not jump while the results are filtered
@@ -81,6 +85,7 @@ fun CatalogBottomSheet(
 
 @Composable
 private fun CatalogContent(
+    items: List<CatalogItem>,
     modifier: Modifier = Modifier,
     initialCategory: CatalogCategory? = null,
     onItemClick: (CatalogItem) -> Unit = {},
@@ -88,11 +93,14 @@ private fun CatalogContent(
     var query by rememberSaveable { mutableStateOf("") }
     // null means "All"
     var category by rememberSaveable { mutableStateOf(initialCategory) }
-    var favoriteNames by remember { mutableStateOf(setOf("sqrt", "meter", "c")) }
+    var favoriteNames by remember { mutableStateOf(listOf("sqrt", "m", "c")) }
 
-    val matches = SampleCatalogItems.filter { item ->
-        (category == null || item.category == category) &&
-            (item.title.contains(query, ignoreCase = true) || item.name.contains(query, ignoreCase = true))
+    val matches = remember(items, query, category) {
+        items.filter { item ->
+            (category == null || item.category == category) &&
+                (item.title.contains(query, ignoreCase = true) ||
+                    item.names.any { it.contains(query, ignoreCase = true) })
+        }
     }
     val (favorites, others) = matches.partition { it.name in favoriteNames }
 
@@ -112,10 +120,10 @@ private fun CatalogContent(
             listOf(
                 R.string.catalog_favorites to favorites,
                 R.string.catalog_results to others,
-            ).forEach { (header, items) ->
-                if (items.isNotEmpty()) {
+            ).forEach { (header, sectionItems) ->
+                if (sectionItems.isNotEmpty()) {
                     item(key = header) { SectionHeader(stringResource(header)) }
-                    items(items, key = { "${it.category}/${it.name}" }) { item ->
+                    items(sectionItems, key = { "${it.category}/${it.name}" }) { item ->
                         val favorite = item.name in favoriteNames
                         CatalogRow(
                             item = item,
@@ -229,8 +237,8 @@ private fun CatalogRow(
 // The content is previewed on its own, because previews do not render the modal sheet
 @Preview(name = "Catalog – dark", widthDp = 390, heightDp = 700)
 @Composable
-private fun CatalogDarkPreview() = QalculateTheme(darkTheme = true) { Surface { CatalogContent() } }
+private fun CatalogDarkPreview() = QalculateTheme(darkTheme = true) { Surface { CatalogContent(SampleCatalogItems) } }
 
 @Preview(name = "Catalog – light", widthDp = 390, heightDp = 700)
 @Composable
-private fun CatalogLightPreview() = QalculateTheme(darkTheme = false) { Surface { CatalogContent() } }
+private fun CatalogLightPreview() = QalculateTheme(darkTheme = false) { Surface { CatalogContent(SampleCatalogItems) } }
