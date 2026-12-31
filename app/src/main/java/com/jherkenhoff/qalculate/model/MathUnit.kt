@@ -3,6 +3,7 @@ package com.jherkenhoff.qalculate.model
 sealed class MathUnit : ExpressionItem() {
     abstract val system: String
     open val exponent: Int = 1
+    abstract val isCurrency: Boolean
 }
 
 data class BaseUnit(
@@ -11,6 +12,7 @@ data class BaseUnit(
     override val description: String,
     override val category: String,
     override val system: String,
+    override val isCurrency: Boolean
 ) : MathUnit()
 
 data class AliasUnit(
@@ -20,6 +22,7 @@ data class AliasUnit(
     override val category: String,
     override val system: String,
     override val exponent: Int,
+    override val isCurrency: Boolean,
     val parentUnit: MathUnit
 ) : MathUnit()
 
@@ -35,5 +38,6 @@ data class CompositeUnit(
     override val description: String,
     override val category: String,
     override val system: String,
+    override val isCurrency: Boolean,
     val childUnits: List<ChildUnit>
 ) : MathUnit()

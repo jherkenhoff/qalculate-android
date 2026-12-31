@@ -13,6 +13,10 @@ import com.jherkenhoff.libqalculate.PrintOptions
 import com.jherkenhoff.libqalculate.Unit
 import com.jherkenhoff.libqalculate.Variable
 import com.jherkenhoff.libqalculate.libqalculateConstants
+import com.jherkenhoff.qalculate.data.mapper.toModel
+import com.jherkenhoff.qalculate.model.AbstractMathFunction
+import com.jherkenhoff.qalculate.model.AbstractMathVariable
+import com.jherkenhoff.qalculate.model.MathUnit
 import com.jherkenhoff.qalculate.model.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,14 +36,14 @@ class CalculatorRepository @Inject constructor(
 ) {
     private val calc = Calculator()
 
-    private var _variables = MutableStateFlow<List<Variable>>(calc.variables)
-    val variables: StateFlow<List<Variable>> = _variables.asStateFlow()
+    private var _variables = MutableStateFlow<List<AbstractMathVariable>>(emptyList())
+    val variables: StateFlow<List<AbstractMathVariable>> = _variables.asStateFlow()
 
-    private var _units = MutableStateFlow<List<Unit>>(calc.units)
-    val units: StateFlow<List<Unit>> = _units.asStateFlow()
+    private var _units = MutableStateFlow<List<MathUnit>>(emptyList())
+    val units: StateFlow<List<MathUnit>> = _units.asStateFlow()
 
-    private var _functions = MutableStateFlow<List<MathFunction>>(calc.functions)
-    val functions: StateFlow<List<MathFunction>> = _functions.asStateFlow()
+    private var _functions = MutableStateFlow<List<AbstractMathFunction>>(emptyList())
+    val functions: StateFlow<List<AbstractMathFunction>> = _functions.asStateFlow()
 
     val ans = KnownVariable(calc.temporaryCategory(), "ans", "undefined")
 
@@ -89,9 +93,9 @@ class CalculatorRepository @Inject constructor(
             calc.loadExchangeRates()
         }
 
-        _variables.value = calc.variables
-        _units.value = calc.units
-        _functions.value = calc.functions
+        _variables.value = calc.variables.map { it.toModel() }
+        _units.value = calc.units.map { it.toModel() }
+        _functions.value = calc.functions.map { it.toModel() }
     }
 
     fun findAllUnknowns(

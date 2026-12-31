@@ -70,6 +70,7 @@ fun com.jherkenhoff.libqalculate.Unit.toModel(): MathUnit {
                 category = category(),
                 system = system(),
                 exponent = baseExponent(),
+                isCurrency = isCurrency,
                 parentUnit = firstBaseUnit().toModel()
             )
         }
@@ -81,6 +82,7 @@ fun com.jherkenhoff.libqalculate.Unit.toModel(): MathUnit {
                 description = description(),
                 category = category(),
                 system = system(),
+                isCurrency = isCurrency,
                 childUnits = (1..countUnits()).map { i ->
                     val nativeChildUnit = getUnit(i)
                     val prefix : com.jherkenhoff.libqalculate.Prefix? = getPrefix(i)
@@ -100,7 +102,8 @@ fun com.jherkenhoff.libqalculate.Unit.toModel(): MathUnit {
                 names = names(),
                 description = description(),
                 category = category(),
-                system = system()
+                system = system(),
+                isCurrency = isCurrency
             )
         }
     }

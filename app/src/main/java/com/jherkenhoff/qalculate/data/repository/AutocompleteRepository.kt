@@ -3,8 +3,11 @@ package com.jherkenhoff.qalculate.data.repository
 import com.jherkenhoff.libqalculate.MathFunction
 import com.jherkenhoff.libqalculate.Unit
 import com.jherkenhoff.libqalculate.Variable
+import com.jherkenhoff.qalculate.model.AbstractMathFunction
+import com.jherkenhoff.qalculate.model.AbstractMathVariable
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.AutocompleteType
+import com.jherkenhoff.qalculate.model.MathUnit
 import com.jherkenhoff.qalculate.model.MutableTrie
 import com.jherkenhoff.qalculate.model.Trie
 import kotlinx.coroutines.CoroutineScope
@@ -17,8 +20,8 @@ import javax.inject.Singleton
 
 @Singleton
 class AutocompleteRepository @Inject constructor(
-    private val calculatorRepository: CalculatorRepository,
-    private val appScope: CoroutineScope
+    calculatorRepository: CalculatorRepository,
+    appScope: CoroutineScope
 ) {
     val trie = combine(
         calculatorRepository.variables,
@@ -32,33 +35,39 @@ class AutocompleteRepository @Inject constructor(
         initialValue = MutableTrie<AutocompleteItem>()
     )
 
-    fun buildTree(variables: List<Variable>, units: List<Unit>, functions: List<MathFunction>): Trie<AutocompleteItem> {
+    fun buildTree(variables: List<AbstractMathVariable>, units: List<MathUnit>, functions: List<AbstractMathFunction>): Trie<AutocompleteItem> {
         val trie = MutableTrie<AutocompleteItem>()
 
-        units.forEachIndexed { index, unit ->
-            val item = AutocompleteItem(
-                type = if (unit.isCurrency) AutocompleteType.CURRENCY else AutocompleteType.UNIT,
-                name = unit.print(false, true),
-                title = unit.title(),
-                abbreviations = emptyList(),
-                description = unit.description(),
-                typeBeforeCursor = unit.print(false, true),
-                typeAfterCursor = ""
-            )
-            trie.insert(unit.name(), item)
+        // TODO: Include variables
+
+        units.forEach { unit ->
+            unit.names.forEach { expressionName ->
+                val item = AutocompleteItem(
+                    type = if (unit.isCurrency) AutocompleteType.CURRENCY else AutocompleteType.UNIT,
+                    name = expressionName.name,
+                    title = unit.title,
+                    abbreviations = emptyList(),
+                    description = unit.description,
+                    typeBeforeCursor = expressionName.name,
+                    typeAfterCursor = ""
+                )
+                trie.insert(expressionName.name, item)
+            }
         }
 
-        functions.forEachIndexed { index, function ->
-            val item = AutocompleteItem(
-                type = AutocompleteType.FUNCTION,
-                name = function.name() + "()",
-                title = function.title(),
-                abbreviations = emptyList(),
-                description = function.description(),
-                typeBeforeCursor = function.name() + "(",
-                typeAfterCursor = ")"
-            )
-            trie.insert(function.name(), item)
+        functions.forEach { function ->
+            function.names.forEach { expressionName ->
+                val item = AutocompleteItem(
+                    type = AutocompleteType.FUNCTION,
+                    name = expressionName.name + "()",
+                    title = function.title,
+                    abbreviations = emptyList(),
+                    description = function.description,
+                    typeBeforeCursor = expressionName.name + "(",
+                    typeAfterCursor = ")"
+                )
+                trie.insert(expressionName.name, item)
+            }
         }
 
         return trie
