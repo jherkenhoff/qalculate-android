@@ -35,21 +35,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.jherkenhoff.qalculate.R
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
 
@@ -67,6 +72,7 @@ fun CatalogBottomSheet(
     onItemClick: (CatalogItem) -> Unit = {},
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val scope = rememberCoroutineScope()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -77,8 +83,7 @@ fun CatalogBottomSheet(
             items = items,
             initialCategory = initialCategory,
             onItemClick = onItemClick,
-            // Fixed height, so the sheet does not jump while the results are filtered
-            modifier = Modifier.fillMaxHeight(0.9f).imePadding(),
+            onSearchFocus = { scope.launch { state.expand() } },
         )
     }
 }
@@ -89,6 +94,7 @@ private fun CatalogContent(
     modifier: Modifier = Modifier,
     initialCategory: CatalogCategory? = null,
     onItemClick: (CatalogItem) -> Unit = {},
+    onSearchFocus: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     // null means "All"
@@ -105,7 +111,13 @@ private fun CatalogContent(
     val (favorites, others) = matches.partition { it.name in favoriteNames }
 
     Column(modifier.fillMaxWidth()) {
-        SearchField(query, onQueryChange = { query = it })
+        SearchField(
+            query,
+            onQueryChange = { query = it },
+            onFocusChanged = {
+                if (it.isFocused) onSearchFocus()
+            }
+        )
         CategoryChips(category, onCategoryChange = { category = it })
 
         if (matches.isEmpty()) {
@@ -141,7 +153,11 @@ private fun CatalogContent(
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onFocusChanged: (FocusState) -> Unit = {},
+) {
     TextField(
         value = query,
         onValueChange = onQueryChange,
@@ -162,7 +178,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
         ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).onFocusChanged(onFocusChanged),
     )
 }
 
