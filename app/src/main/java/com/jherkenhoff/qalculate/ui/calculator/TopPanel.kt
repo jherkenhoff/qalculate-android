@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -56,7 +55,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -66,6 +65,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -78,6 +78,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
@@ -145,10 +146,17 @@ fun TopPanel(
                 orientation = Orientation.Vertical,
                 onDragStopped = { velocity -> sheetState.settle(velocity) },
             )
-            .shadow(6.dp, DisplayShape)
             .background(c.display, DisplayShape)
             .border(1.dp, c.displayOutline, DisplayShape)
-            .insetShadow(DisplayShape, Color.Black.copy(alpha = 0.18f))
+            .innerShadow(
+                DisplayShape,
+                shadow = Shadow(
+                    radius = 9.dp,
+                    spread = 5.dp,
+                    color = Color.Black.copy(alpha = 0.15f),
+                    offset = DpOffset(x = 0.dp, 5.dp)
+                )
+            )
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
         // Header: menu on the left, RAD / ENG as quiet text buttons on the right;
@@ -331,20 +339,6 @@ private fun DisplayTextButton(text: String, onClick: () -> Unit) {
         Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
     }
 }
-
-/** Soft shadow along the top edge inside [shape], like a recessed panel. */
-private fun Modifier.insetShadow(shape: Shape, color: Color, height: Dp = 6.dp): Modifier =
-    drawWithContent {
-        drawContent()
-        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithContent)) }
-        clipPath(path) {
-            drawRect(
-                brush = Brush.verticalGradient(listOf(color, Color.Transparent), startY = 0f, endY = height.toPx()),
-                topLeft = Offset.Zero,
-                size = Size(size.width, height.toPx()),
-            )
-        }
-    }
 
 @Composable
 private fun DisplayPreviewContent() {

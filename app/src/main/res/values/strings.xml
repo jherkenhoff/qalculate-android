@@ -17,4 +17,13 @@
     <string name="dialog_clear_button">Clear</string>
     <string name="dialog_cancel_button">Cancel</string>
     <string name="open_navigation_menu">Open navigation menu</string>
+    <string name="catalog_constants">Constants</string>
+    <string name="catalog_all">All</string>
+    <string name="catalog_search_hint">Search catalog</string>
+    <string name="catalog_clear_search">Clear search</string>
+    <string name="catalog_favorites">Favorites</string>
+    <string name="catalog_results">Results</string>
+    <string name="catalog_no_results">No matching items</string>
+    <string name="catalog_add_favorite">Add to favorites</string>
+    <string name="catalog_remove_favorite">Remove from favorites</string>
 </resources>

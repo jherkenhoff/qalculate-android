@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
@@ -39,6 +40,7 @@ import com.jherkenhoff.qalculate.data.database.model.CalculationHistoryItem
 import com.jherkenhoff.qalculate.domain.AutocompleteResult
 import com.jherkenhoff.qalculate.model.AutocompleteItem
 import com.jherkenhoff.qalculate.model.CalculatorAction
+import com.jherkenhoff.qalculate.model.SelectionMenuType
 import com.jherkenhoff.qalculate.model.Settings
 import com.jherkenhoff.qalculate.model.UndoState
 import com.jherkenhoff.qalculate.ui.common.copyOnLongClick
@@ -75,17 +77,6 @@ fun CalculatorScreen(
     )
 }
 
-fun Modifier.shrinkHeightAbsolute(shrinkPx: Int): Modifier = this.then(
-    Modifier.layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val height = (placeable.height - shrinkPx).coerceAtLeast(0)
-        layout(placeable.width, height) {
-            // Place at top; clip the bottom part
-            placeable.place(0, 0)
-        }
-    }
-)
-
 @Composable
 fun CalculatorScreenContent(
     activeCalculationData: ActiveCalculationData,
@@ -114,6 +105,9 @@ fun CalculatorScreenContent(
     val imeFullyHidden = imeHeight == 0
 
     var keypadVisible by remember { mutableStateOf(true) }
+
+    // The category the catalog was opened with, null while it is closed
+    var catalogCategory by remember { mutableStateOf<CatalogCategory?>(null) }
 
     var autocompleteDismissed by remember { mutableStateOf(false) }
     if (activeCalculationData.autocompleteResult.relevantText.isEmpty()) {
@@ -180,7 +174,10 @@ fun CalculatorScreenContent(
             ) {
                 Keypad(
                     keypads[it],
-                    onAction = onAction,
+                    onAction = { action ->
+                        val category = (action as? CalculatorAction.OpenSelectionMenu)?.type?.catalogCategory()
+                        if (category != null) catalogCategory = category else onAction(action)
+                    },
                     keyVibration = settings.keyVibration,
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
@@ -191,6 +188,33 @@ fun CalculatorScreenContent(
             }
         },
     )
+
+    catalogCategory?.let {
+        CatalogBottomSheet(
+            initialCategory = it,
+            onDismissRequest = { catalogCategory = null },
+            onItemClick = { item ->
+                val input = activeCalculationData.input
+                val start = input.selection.start.coerceIn(0, input.text.length)
+                val text = input.text
+                onInputFieldValueChange(
+                    TextFieldValue(
+                        text = text.substring(0, start) + item.name + text.substring(start),
+                        selection = TextRange(start + item.name.length),
+                    )
+                )
+                catalogCategory = null
+            },
+        )
+    }
+}
+
+private fun SelectionMenuType.catalogCategory(): CatalogCategory? = when (this) {
+    SelectionMenuType.CONSTANTS -> CatalogCategory.CONSTANT
+    SelectionMenuType.VARIABLES -> CatalogCategory.VARIABLE
+    SelectionMenuType.UNITS -> CatalogCategory.UNIT
+    SelectionMenuType.FUNCTIONS -> CatalogCategory.FUNCTION
+    SelectionMenuType.KEY_LAYOUTS -> null
 }
 
 

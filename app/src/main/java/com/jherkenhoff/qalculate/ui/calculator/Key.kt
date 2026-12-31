@@ -1,6 +1,7 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -23,15 +24,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jherkenhoff.qalculate.R
@@ -42,7 +45,6 @@ import com.jherkenhoff.qalculate.ui.theme.CalculatorColors
 import com.jherkenhoff.qalculate.ui.theme.CalculatorTheme
 import com.jherkenhoff.qalculate.ui.theme.KeyColors
 import com.jherkenhoff.qalculate.ui.theme.QalculateTheme
-import com.jherkenhoff.qalculate.ui.theme.keySurface
 
 private val KeyShape = RoundedCornerShape(9.dp)
 
@@ -104,8 +106,27 @@ private fun PrimaryKeyButton(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .offset(y = if (pressed) 1.dp else 0.dp)
-            .keySurface(container, KeyShape)
-            .clip(KeyShape)
+            .background(container, KeyShape)
+            //.keySurface(container, KeyShape)
+            .border(1.dp, CalculatorTheme.colors.keyOutline, KeyShape)
+            .innerShadow(
+                KeyShape,
+                shadow = Shadow(
+                    radius = 2.dp,
+                    spread = -0.dp,
+                    color = CalculatorTheme.colors.bevelHighlight.copy(alpha = 0.2f),
+                    offset = DpOffset(x = 0.dp, 2.dp)
+                )
+            )
+            .innerShadow(
+                KeyShape,
+                shadow = Shadow(
+                    radius = 2.dp,
+                    spread = -0.dp,
+                    color = CalculatorTheme.colors.bevelShadow.copy(alpha = 0.2f),
+                    offset = DpOffset(x = 0.dp, -2.dp)
+                )
+            )
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
