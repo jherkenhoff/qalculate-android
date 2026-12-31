@@ -1,5 +1,6 @@
 package com.jherkenhoff.qalculate.ui.calculator
 
+import android.widget.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -312,7 +314,6 @@ private fun Header(
 @Composable
 private fun HistoryList(
     modifier: Modifier = Modifier,
-
     history: List<CalculationHistoryItem>,
     expanded: Boolean,
     historyScrollState: LazyListState,
@@ -320,6 +321,8 @@ private fun HistoryList(
     sheetState: TopPanelState,
 ) {
     val c = CalculatorTheme.colors
+
+    val fadeHeight = 48.dp
 
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -360,6 +363,9 @@ private fun HistoryList(
                     },
                 )
             }
+            item {
+                Spacer(Modifier.height(fadeHeight))
+            }
         }
         AnimatedVisibility(expanded && history.isEmpty()) {
             Text(
@@ -368,6 +374,18 @@ private fun HistoryList(
                 fontSize = 14.sp,
             )
         }
+        // Fade items out at the top edge, where the list overflows
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(fadeHeight)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(c.display, c.display.copy(alpha = 0f))
+                    )
+                )
+        )
     }
 }
 

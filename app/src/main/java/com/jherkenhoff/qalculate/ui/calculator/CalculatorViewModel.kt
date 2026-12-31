@@ -49,7 +49,7 @@ data class ActiveCalculationData(
  * The calculator always has a single active calculation, held only in memory
  * ([_activeCalculationInput]). It is separate from the calculation history
  * ([calculationHistory]): submitting appends the active calculation to the
- * history and starts a fresh one; tapping a history item loads a copy of it into the
+ * history and keeps the input selected in the text field for easy re-editing; tapping a history item loads a copy of it into the
  * active calculation, which can then be edited independently of the history.
  */
 @HiltViewModel
@@ -188,7 +188,14 @@ class CalculatorViewModel @Inject constructor(
             )
         }
 
-        resetActiveCalculation()
+        // Keep the submitted input in the text field and select it all, so the user
+        // can easily re-edit and re-submit it.
+        _activeCalculationInput.update {
+            it.copy(
+                input = it.input.copy(selection = TextRange(0, it.input.text.length)),
+                doAutocomplete = false
+            )
+        }
     }
 
     fun deleteCalculation(id: Long) {
